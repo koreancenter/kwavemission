@@ -33,7 +33,7 @@
         dateTerms.push(token.replace(/^date:/, ''));
       } else if (/^\d{4}[-/]\d{2}([-/]\d{2})?$/.test(token)) {
         dateTerms.push(token.replace(/\//g, '-'));
-      } else if (['news', 'notice', 'recruiting', 'ongoing', 'preparing'].includes(token)) {
+      } else if (['news', 'report', 'notice', 'recruiting', 'ongoing', 'preparing'].includes(token)) {
         statuses.push(token);
         types.push(token);
       } else {
@@ -52,6 +52,7 @@
 
     const haystack = [
       item.title || '',
+      item.excerpt || '',
       item.content || '',
       item.description || '',
       item.slug || '',
@@ -83,64 +84,51 @@
   function confirmModal(message, { title = '확인', confirmText = '확인', cancelText = '취소', danger = false } = {}) {
     return new Promise((resolve) => {
       try {
-        const overlay = document.createElement('div');
-        overlay.id = 'adminConfirmOverlay';
-        overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:1rem;background-color:rgba(15,23,42,0.65);backdrop-filter:blur(4px);opacity:0;transition:opacity 180ms ease;';
+        const dialog = document.createElement('dialog');
+        dialog.id = 'adminConfirmDialog';
+        dialog.style.cssText = 'border:1px solid #e2e8f0;border-radius:1rem;box-shadow:0 25px 50px -12px rgba(15,23,42,0.28);max-width:380px;width:calc(100% - 2rem);padding:1.5rem;background:#ffffff;color:#1e293b;margin:auto;font-family:inherit;';
 
-        const box = document.createElement('div');
-        box.style.cssText = 'background:#ffffff;border-radius:1rem;box-shadow:0 25px 50px -12px rgba(0,0,0,0.25);max-width:380px;width:100%;padding:1.5rem;color:#1e293b;transform:scale(0.95);transition:transform 180ms ease;font-family:inherit;';
-
-        box.innerHTML = `
+        dialog.innerHTML = `
           <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.75rem;">
-            <span style="font-size:1.25rem;">${danger ? '⚠️' : '❓'}</span>
+            <span style="font-size:1.15rem;" aria-hidden="true">${danger ? '⚠️' : '❓'}</span>
             <h3 style="margin:0;font-size:1rem;font-weight:700;color:#0f172a;line-height:1.4;">${escapeHtml(title)}</h3>
           </div>
           <p style="margin:0 0 1.25rem 0;font-size:0.875rem;color:#475569;line-height:1.6;white-space:pre-line;">${escapeHtml(message)}</p>
           <div style="display:flex;align-items:center;justify-content:flex-end;gap:0.5rem;">
-            <button type="button" class="btn-cancel" style="display:inline-flex;align-items:center;justify-content:center;padding:0.5rem 0.85rem;border-radius:0.5rem;font-size:0.75rem;font-weight:600;color:#475569;background:#f1f5f9;border:1px solid #cbd5e1;cursor:pointer;transition:all 150ms ease;min-height:unset;box-shadow:none;">${escapeHtml(cancelText)}</button>
-            <button type="button" class="btn-confirm" style="display:inline-flex;align-items:center;justify-content:center;padding:0.5rem 1rem;border-radius:0.5rem;font-size:0.75rem;font-weight:600;color:#ffffff;background:${danger ? '#e11d48' : '#0f172a'};border:none;cursor:pointer;transition:all 150ms ease;min-height:unset;box-shadow:none;">${escapeHtml(confirmText)}</button>
+            <button type="button" class="btn-cancel" style="display:inline-flex;align-items:center;justify-content:center;padding:0.5rem 0.85rem;border-radius:0.5rem;font-size:0.75rem;font-weight:600;color:#475569;background:#f1f5f9;border:1px solid #cbd5e1;cursor:pointer;min-height:unset;box-shadow:none;">${escapeHtml(cancelText)}</button>
+            <button type="button" class="btn-confirm" style="display:inline-flex;align-items:center;justify-content:center;padding:0.5rem 1rem;border-radius:0.5rem;font-size:0.75rem;font-weight:600;color:#ffffff;background:${danger ? '#e11d48' : '#0f172a'};border:none;cursor:pointer;min-height:unset;box-shadow:none;">${escapeHtml(confirmText)}</button>
           </div>
         `;
 
-        overlay.appendChild(box);
-        document.body.appendChild(overlay);
-
-        requestAnimationFrame(() => {
-          overlay.style.opacity = '1';
-          box.style.transform = 'scale(1)';
-        });
+        document.body.appendChild(dialog);
 
         let resolved = false;
         const cleanup = (result) => {
           if (resolved) return;
           resolved = true;
-          overlay.style.opacity = '0';
-          box.style.transform = 'scale(0.95)';
-          setTimeout(() => {
-            overlay.remove();
-            resolve(result);
-          }, 150);
+          try {
+            if (dialog.open && typeof dialog.close === 'function') dialog.close();
+          } catch (_) {}
+          dialog.remove();
+          resolve(result);
         };
 
-        const cancelBtn = box.querySelector('.btn-cancel');
-        const confirmBtn = box.querySelector('.btn-confirm');
+        const cancelBtn = dialog.querySelector('.btn-cancel');
+        const confirmBtn = dialog.querySelector('.btn-confirm');
 
-        if (cancelBtn) cancelBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); cleanup(false); });
-        if (confirmBtn) confirmBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); cleanup(true); });
-        overlay.addEventListener('click', (e) => {
-          if (e.target === overlay) cleanup(false);
+        if (cancelBtn) cancelBtn.addEventListener('click', (e) => { e.preventDefault(); cleanup(false); });
+        if (confirmBtn) confirmBtn.addEventListener('click', (e) => { e.preventDefault(); cleanup(true); });
+        dialog.addEventListener('cancel', (e) => { e.preventDefault(); cleanup(false); });
+        dialog.addEventListener('click', (e) => {
+          if (e.target === dialog) cleanup(false);
         });
 
-        const onKeyDown = (e) => {
-          if (e.key === 'Escape') {
-            window.removeEventListener('keydown', onKeyDown);
-            cleanup(false);
-          } else if (e.key === 'Enter') {
-            window.removeEventListener('keydown', onKeyDown);
-            cleanup(true);
-          }
-        };
-        window.addEventListener('keydown', onKeyDown, { once: true });
+        if (typeof dialog.showModal === 'function') {
+          dialog.showModal();
+          if (confirmBtn) confirmBtn.focus();
+        } else {
+          dialog.setAttribute('open', '');
+        }
       } catch (err) {
         console.error('confirmModal error, fallback to confirm:', err);
         resolve(window.confirm(message));
@@ -161,7 +149,9 @@
 window.unwrapItems = function(response) {
   if (!response) return [];
   if (Array.isArray(response)) return response;
+  if (Array.isArray(response.posts)) return response.posts;
   if (response.data && Array.isArray(response.data)) return response.data;
+  if (response.data && Array.isArray(response.data.posts)) return response.data.posts;
   if (response.items && Array.isArray(response.items)) return response.items;
   return [];
 };

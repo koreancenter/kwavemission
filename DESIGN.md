@@ -1,98 +1,125 @@
-# [DESIGN CONSTITUTION] K-Wave Mission Web System
+# K-Wave Mission (`kwavemission.org`) Design System & Architecture Specification
 
-본 문서는 K-Wave Mission 웹 플랫폼의 시각적 완성도, 사용자 경험, 엔지니어링 표준을 규정하는 절대 원칙이다. 모든 UI/UX 리팩토링 및 신규 컴포넌트 개발은 본 헌법의 조항을 엄격히 준수해야 한다.
-
----
-
-### 제1장. 핵심 철학 및 시각적 정체성 (Core Identity)
-
-1. **감성적 몰입과 영적 무게감 (Cinematic & Sacred Gravity)**
-* 공공기관 브로슈어나 학술 보고서 형태의 무미건조한 텍스트 나열을 영구히 금지한다.
-* 선교 현장의 인격적 온기(아이들, 현지 교회, 파견자)를 첫 화면부터 시각적으로 체감할 수 있도록 미디어(Hero 비주얼, 현장 이미지)를 전면에 배치한다.
-
-2. **폐쇄적 모달 지양 (No Hidden Stories)**
-* 단체의 핵심 가치와 현장 스토리를 작은 버튼 뒤의 모달(Modal) 팝업에 격리하지 않는다. 벤토 그리드(Bento Grid) 및 스토리텔링 카드 형태로 본문에 직접 통합한다.
-
-3. **명확한 시각적 앵커 (Visual Anchor)**
-* 한 화면 내에서 사용자의 시선이 머물러야 할 핵심 요소(Hero Head, Primary CTA, Impact Metrics)는 반드시 명도와 크기 대비를 통해 1초 내에 인지되도록 설계한다.
-
+**Status:** Approved Baseline (v2.0 Refactor)  
+**Benchmark & Editorial Voice:** Narrative structure of `acumen.org` (Mission → Approach → Impact → Journal → Governance/Partner) paired with the typographic restraint of *Monocle*, *The Economist*, and *Stripe Press*.
 
 ---
 
-### 제2장. 컬러 및 명도 체계 (Color Tokens)
+## 1. Brand Positioning & Visual Philosophy
+K-Wave Mission is a **"Full-Stack Mission Platform & Higher-Education Mission Specialist Group" (풀스택 미션 플랫폼 · 고등교육선교 전문가 그룹)** connecting South Korean churches and Indonesian campuses/communities.
 
-배경과 텍스트의 명도 대비(Contrast Ratio)는 WCAG AA 규격을 준수하며, 밋밋함을 유발하는 저대비 배색을 철저히 배제한다.
-
-| 역할 | Tailwind Token | Hex / 값 | 사용 규칙 |
-| --- | --- | --- | --- |
-| **Canvas (기본 배경)** | `bg-[#F4F1EA]` | `#F4F1EA` | 플랫폼 고유의 따뜻하고 차분한 페이퍼 톤 유지 |
-| **Surface (카드/패널)** | `bg-white` or `bg-white/80 backdrop-blur` | `#FFFFFF` | 캔버스와 명확히 분리되는 순백색 또는 블러 표면 |
-| **Primary Text (기본 본문)** | `text-stone-900` | `#1C1917` | 먹물처럼 단단하고 가독성 높은 잉크 블랙 |
-| **Muted Text (보조 정보)** | `text-stone-500` | `#78716C` | 캡션, 영문 카테고리, 성경 구절 출처 등 |
-| **Brand Accent (포인트)** | `amber-500` ~ `amber-600` | `#F59E0B` ~ `#D97706` | Primary 버튼, 비전 강조, 배지 등 시선 집중용 |
-| **Dark Contrast (반전 배경)** | `bg-slate-950` / `bg-stone-900` | `#020617` / `#1C1917` | K-Drawer 패널, Invest CTA 배너 등 피날레 영역 |
-| **Border / Divider (경계선)** | `border-stone-200/80` | `rgba(231,229,228,0.8)` | 면을 가르는 딱딱한 실선 대신 은은한 경계감만 부여 |
+- **Tone:** Confident, intellectual, disciplined, and warm-editorial.
+  - **Avoid:** Soft/cute NGO clichés, neon/glassmorphism SaaS tropes, and cold technical-manual aesthetics (`FIG. 01`, `STATUS`, geographic coordinates).
+- **Security-First Editorial Photography:**
+  - Zero AI-generated images. Zero unverified/identifiable field beneficiary photos on public pages.
+  - Public editorial anchors rely on a curated, license-verified 7-photo manifest with explicit photographer/source attribution.
+  - Internal security guidelines are strictly operational—**never** expose internal protocol labels (e.g., `PHOTO-FREE PROTOCOL`, `SECURITY PROTOCOL VERIFIED`) in public UI copy.
 
 ---
 
-### 제3장. 타이포그래피 위계 (Typography Hierarchy)
+## 2. Color System
 
-본문 전체에 명조 볼드를 일괄 적용하는 오류를 배제하고, 품격과 가독성을 이원화한다.
+### A. Fixed Core Brand Architecture (Never Changes Across Seasons)
+**Golden Rule:** At most **1 primary accent + neutrals per section band** to preserve calm editorial authority.
 
-1. **헤드라인 (Title & Display)**
-* 서체: 품격 있는 세리프(Serif) 계열 (예: *Noto Serif KR, Pretendard Serif, Playfair*)
-* 용도: 히어로 헤드카피, 각 섹션 대제목(`h1`, `h2`), 성경 인용구
-* 원칙: 자간(`tracking-tight`)을 좁히고 행간을 여유 있게 설계하여 클래식한 권위를 부여한다.
+| Role | Light Mode (Hanji Master) | Dark Mode (Warm Charcoal) | Usage |
+| :--- | :--- | :--- | :--- |
+| **Canvas Primary** | `#F9F7F2` (Hanji) | `#141514` (Warm Charcoal) | Base page surface (NEVER `#000000`) |
+| **Canvas Alternate** | `#EFECE3` (Warm Sand) | `#1B1C1A` (Warm Stone-Charcoal) | Alternating section bands (`dark:border-t dark:border-white/[0.08]`) |
+| **Authority Band** | `#1C2733` (Deep Indigo Slate) | `#1B232D` (Deep Slate, border `#2D3744`) | `OUR IMPACT` (`index.html`), `SINCE 2011` (`/about/`), light `K-Alliance` |
+| **Dark Contrast Anchor** | `#1C2733` (Light mode) | `#E8E3D8` (Warm Stone, ink `#181816`) | Intentional inverted visual anchor on `K-Alliance` band in Dark Mode |
+| **Ink Primary** | `#181816` | `#F2EFE9` | Headlines, body text |
+| **Ink Secondary** | `#45433E` | `#C4C0B7` | Subtitles, decks, descriptions |
+| **Ink Muted** | `#636058` | `#969288` | Metadata, captions, dates (WCAG AA `>= 4.5:1`) |
+| **Hairline Divider** | `#DCD7CC` | `#2D2E2B` | 1px horizontal/structural rules |
+| **Primary CTA** | `#B83227` (hover `#96271E`) | `#D14334` (hover `#E05344`) | Terracotta Crimson primary actions |
+| **Secondary Accent** | `#9A6B2F` | `#D4A86A` | Warm Ochre numerals, pull-quote accents |
 
+*Retired Colors:* Deep Forest Green (`#16362F`, `#132B26`) is permanently retired to prevent color-temperature clashes.
 
-2. **본문 및 UI 텍스트 (Body, Labels, Metrics)**
-* 서체: 명료한 산세리프(Sans-serif) 계열 (예: *Pretendard, Inter*)
-* 용도: 카드 본문, 버튼 라벨, 네비게이션, 인포그래픽 수치(`295+`, `19+`, `63+`), 계좌번호
-* 원칙: 일반 본문에 무분별한 `font-bold` 남용을 금지하며 `font-normal` 및 `font-medium`으로 텍스트 피로도를 낮춘다.
+### B. Quarterly Korean Four-Seasons Accent System (계간지형 절기 악센트)
+Implemented via `<html data-season="spring|summer|autumn|winter">` auto-detected by month in the `<head>` inline FOUC-prevention script (with `?season=` query override for QA). **Do NOT add a 4-season UI picker for visitors; keep only the Light/Dark toggle.**
 
+| Season | Months | Edition Label | `--season-accent` (Light) | `--season-accent` (Dark) |
+| :--- | :--- | :--- | :--- | :--- |
+| `spring` (청자 춘계) | Mar–May | `SPRING EDITION` | `#2F6F62` | `#6FA89B` |
+| `summer` (송엽 하계) | Jun–Aug | `SUMMER EDITION` | `#2B5B4C` | `#5FA38B` |
+| `autumn` (황토 추계) | Sep–Nov | `AUTUMN EDITION` | `#9A6B2F` | `#D4A86A` |
+| `winter` (설청 동계) | Dec–Feb | `WINTER EDITION` | `#3A546E` | `#7FA0C2` |
 
-3. **마이크로 카테고리 (Category Eyebrow)**
-* 대문자 영문 + 볼드 + 넓은 자간(`text-[10px] tracking-widest font-mono font-bold uppercase`) 공식을 엄격히 적용한다.
-
----
-
-### 제4장. 컴포넌트 설계 표준 (Component Standards)
-
-1. **CTA 버튼 (Call to Action)**
-* **Primary Action:** 고대비 솔리드 배경(`bg-amber-500` or `bg-slate-900 text-white`) + 라운드(`rounded-xl`) + 호버 시 미세 리프트(`hover:-translate-y-0.5 transition-transform`).
-* **Secondary Action:** 고스트 버튼(`border border-stone-400/40 hover:bg-black/5`).
-* 배경과 구분이 안 되는 옅은 회색 버튼 배치는 엄격히 금지한다.
-
-
-2. **카드 및 컨테이너 (Cards)**
-* 모서리 곡률: `rounded-2xl` 또는 `rounded-3xl`을 적용해 현대적인 앱 터치감을 확보한다.
-* 그림자 및 보더: 과도한 드롭 섀도우를 지양하고 미세한 보더(`border border-stone-200/70`)와 부드러운 앰비언트 섀도우(`shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300`)를 결합한다.
-
-
-3. **K-Drawer (Brand DNA)**
-* 핸들과 패널은 `absolute -right-11`로 물리적 일체형으로 결합한다.
-* 트리거(핸들)에는 반드시 시각적 피포드(K 로고 + 점자 그립 + 방향 지시 화살표)를 부여한다.
-* 활성화 시 화면 전고(`h-full min-h-screen`)를 차지하며, 배경 딤드(`backdrop-blur-[2px] bg-black/40`)를 동반해야 한다.
-
-
-4. **전환 및 후원 (Conversion)**
-* 계좌번호는 반드시 **원클릭 복사 버튼**과 피드백 토스트가 수반되어야 한다.
-* 단순 회색 박스를 금지하고 다크 모드 풀 와이드 배너를 채택하여 페이지의 완결성을 부여한다.
+*Permitted Scope:* Quarterly edition eyebrow, ultra-subtle masthead ambient radial wash (`5%–8%` opacity), active tab underlines, pull-quote accent bars, and editorial numerals.
 
 ---
 
-### 제5장. 엔지니어링 및 성능 원칙 (Engineering & Performance)
+## 3. Typography & Layout Grammar
+- **Primary Korean Display & Body:** `Pretendard` (optimized webfont subset + crisp system fallback). Never use heavy Korean serif fonts for body copy.
+- **Editorial Accent Serif:** `Newsreader` (Latin subset only) strictly for large impact numerals (`233+`, `15`, `49+`, `40%`), English editorial titles (`K-Alliance`), and pull-quote marks.
+- **Monospace:** Used sparingly only for dates or compact issue labels (never terminal-like metadata blocks).
+- **Type Scale:**
+  - **Landing Display H1 (`.editorial-display-h1`):** `clamp(2.25rem, 4.4vw, 3.5rem)` (`36px–56px`), `font-semibold` (`600`), `leading-[1.15]`, `tracking-[-0.035em]`, `word-break: keep-all`.
+  - **Subpage Display H1 (`.editorial-subpage-h1`):** `clamp(2rem, 3.8vw, 3.25rem)` (`32px–52px`), `font-semibold` (`600`), `leading-[1.18]`, `tracking-[-0.035em]`, `word-break: keep-all`.
+  - **English Editorial Display Accent (`Newsreader`):** Preserved for the `K-Alliance` hero (`text-5xl sm:text-7xl lg:text-[5.5rem]`, `font-normal`, `leading-[1.08]`), large impact numerals, and pull-quote marks; unified with `.editorial-eyebrow` accent hairline across all 6 primary mastheads.
+  - **Subtitle / Deck (`.editorial-deck`):** `18px–20px`, `leading-[1.65]`, `mt-4 md:mt-5` underneath subpage H1s.
+  - **Section H2:** `clamp(1.625rem, 2.6vw, 2.25rem)`, `word-break: keep-all`.
+  - **Body Copy:** `16px`, `leading-[1.75]`. Reading measure on articles & legal docs: `max-w-[68ch]`.
+  - **Header Nav:** `15px–16px`. **Pull Quotes:** `17px–18px`.
+  - **Minimum Metadata/Caption:** `12px–13px` (ban `10px–11px` micro-text).
+- **Grid & Surface Discipline:**
+  - Open editorial columns (e.g., 4:8, 5:7, 40/30/30) separated by `1px` horizontal hairlines and generous vertical rhythm (`py-20`–`py-28`).
+  - Avoid repeating 4-sided wireframe card boxes or `rounded-2xl shadow-lg` cards.
+  - Subtle radii: `rounded-md` (`6px`) for buttons and image frames; `rounded` (`4px`) for badges.
+- **Tactile Depth (Dark Mode & Authority Bands):**
+  - `.editorial-grain`: Lightweight inline SVG `feTurbulence` data-URI texture (`0.025–0.03` Light, `0.035–0.045` Dark/Slate). No scroll-blocking `position: fixed` overlays; no loud linear SaaS gradients.
+  - Abstract K-Wave Wave-Contour SVG (`stroke-width="1"`, `opacity-[0.06]` Light / `opacity-[0.08]` Dark) strictly limited to `OUR IMPACT` flank and subpage masthead backdrops.
 
-1. **Lighthouse 95+ 점수 방어**
-* 무거운 서드파티 UI/애니메이션 라이브러리(Framer Motion, Swiper 등 대용량 번들) 도입을 전면 배제한다.
-* 모든 트랜지션과 모션은 순수 Tailwind 클래스 및 CSS GPU 가속 속성(`transform`, `opacity`)으로 구현한다.
+---
 
+## 4. Information Architecture & Page Blueprints
+- **Top Navigation (5 Items Max):**
+  1. `소개` (`/about/`)
+  2. `사역` (`/ministry/` — single rich editorial hub consolidating `01`–`05` with sticky/horizontal anchor nav `#for-spirit` .. `#mission-resource` + large serif index numbers)
+  3. `저널` (`/blog/` — standalone archive + `/blog/[id]` reader with `HTMLRewriter` OG tags)
+  4. `K-Alliance` (`/k-alliance.html` — unified theme & header/footer, URL preserved)
+  5. `동역` (`/partner/` — inquiry, account/contact copy with toast feedback)
+  - Utilities: Light/Dark Theme Toggle + 1 Terracotta Primary CTA.
+- **Footer / Utility Pages:** `/programs/`, `/privacy/`, `/terms/`, `/contact/` (`문의하기`).
+- **Landing Page (`index.html`) Narrative Rhythm (6 Bands):**
+  1. **Wide Masthead Hero + Panoramic Strip** (`aspect-[21/9]` desktop, `aspect-[16/10]` mobile; compressed top padding so photo upper half appears above the fold).
+  2. **Our Approach** (Warm Sand / Elevated Charcoal alternate band, teaser linking to `/ministry/`).
+  3. **Our Impact** (Deep Indigo Slate band, verified baseline metrics `233+ / 15 / 49+`, subtle wave-contour SVG).
+  4. **Latest from the Journal & Active Programs** (live `/api/get-posts?limit=4` & `/api/get-programs` with calm offline fallback; clicking any post navigates to `/blog/[id]`).
+  5. **Voices & Perspectives** (open hairline pull-quotes, no card boxes).
+  6. **K-Alliance & Partnership CTA** (Deep Indigo Slate in Light Mode / Warm Stone `#E8E3D8` in Dark Mode; `>` chevrons ONLY on actual clickable links).
+- **Modal Policy:** All content modals and slide-out content drawers (`modal-handler.js`, `kwave-drawer.js`) are permanently eliminated. Only lightweight utility `<dialog>` or non-blocking toasts (confirmations, copy feedback, QR in `official.html`) are permitted.
 
-2. **반응형 및 모바일 우선**
-* 터치 디바이스 기준 터치 타깃 크기(최소 44x44px)를 보장한다.
-* 모바일 스와이프 제스처(`touchstart`, `touchend`)는 스크롤 간섭 없이 좌우 45px 임계값을 기준으로 정밀하게 작동해야 한다.
+---
 
+## 5. Journal Archive (`/blog/`) & Media Governance
+- **Categories (3 Distinct Layouts):**
+  - `news` (`인도네시아 소식`): Magazine feature layout (headline, 2-line deck, date, read time, `3:2` image frame).
+  - `report` (`주간 리포트`): Structured briefing log (week/date eyebrow, concise 2-column hairline rows).
+  - `notice` (`공지사항`): Utilitarian editorial index table.
+- **Data Hygiene:** Strip raw bracket prefixes (`[RECRUITMENT]`, `[PROGRAM ANNOUNCEMENT]`) into structured monochrome/ochre badges; strip decorative emojis (`📌`, `⚠️`, `✅`, `🗓️`) from public headings/excerpts.
+- **Scalable Archive API (`functions/api/get-posts.js`):**
+  - Server-side pagination (`?page=1&limit=12&type=all|news|report|notice&q=`) returning lightweight metadata + 160-char plain-text excerpts (no full `content` in list responses).
+  - Full-text search across `title` and `content` with `300ms` frontend debounce + `AbortController`.
+  - Single-article fetch (`?id=`) supporting both legacy Markdown and raw HTML with allowlist XSS sanitization.
+- **Curated 7-Photo Manifest (`assets/js/editorial-media.js`):**
+  - All 7 verified images in `assets/images/editorial/` participate in rotation with accurate Korean captions and explicit `Photo by [Name] · [Unsplash/Pexels]` credits:
+    1. `landscape-01` — Fikri Rasyid (Unsplash)
+    2. `landscape-02` — Florian Giorgio (Unsplash)
+    3. `landscape-03` — Deris Sanker (Pexels)
+    4. `landscape-04` / `landscape-4` — Robert Collins (Unsplash)
+    5. `landscape-05` — Tyler Morgan (Unsplash)
+    6. `journal-placeholder` — Gading Ihsan (Unsplash)
+    7. `hero-indonesia-landscape` — Zulfikar Arifuzzaki (Unsplash) — `“빠순단(반둥)의 땅은 신이 미소 짓고 계실 때 태어났다.” — 반둥 거리 벽화(M.A.W. 브라우어)` (`Photo by Zulfikar Arifuzzaki · Unsplash`)
+  - Landing Hero and Journal banner must never show the same index simultaneously. Posts without custom images use deterministic `post.id % 7`.
 
-3. **Edge 친화성**
-* Cloudflare Pages 및 Workers 정적 서빙 환경에 최적화된 Vanilla JS 로직을 유지하며, 런타임 에러가 없는 순수 DOM 조작 방식을 고수한다.
+---
 
+## 6. Operational Workspace (`admin.html`), Official Docs & Security
+- **Admin UI:** High-density, neutral desktop workspace (no oversized magazine headings or seasonal decorations). Supports `news`, `report`, `notice`.
+- **Mandatory Fail-Closed EXIF Stripping:** All image uploads in `admin.html` are re-encoded client-side via `<canvas>` to WebP (`max 1600px`, quality `0.85`) before upload. If re-encoding fails, block the upload—never silently upload raw files.
+- **Zero-AI Policy:** No AI generation endpoints, persona docs, or AI UI buttons anywhere in the repository.
+- **Preserved Subsystems:** `official.html` (tokenized official documents + Print CSS + QR), `functions/api/official*`, `functions/api/_admin-auth.js`, `login.js`, `logout.js`, `refresh.js`, `docs/schema.sql`, and `wrangler.toml` bindings remain intact.
+- **Edge Protection:** `robots.txt` disallows `/admin.html`, `/official.html`, `/api/`. Protect `/admin*` with Cloudflare Zero Trust Access in production.

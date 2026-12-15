@@ -1,42 +1,74 @@
-document.addEventListener('DOMContentLoaded', () => {
-  const metricValues = document.querySelectorAll('.metric-value');
+(function () {
+  'use strict';
 
-  const animateCount = (element) => {
-    const target = +element.getAttribute('data-target');
-    const duration = 2000; // 애니메이션 지속 시간 (2초)
-    const frameDuration = 1000 / 60; // 60fps
-    const totalFrames = Math.round(duration / frameDuration);
-    let frame = 0;
+  /** Verified K-Wave Mission baseline impact constants */
+  var VERIFIED_METRICS = {
+    faculty: 233,
+    partners: 15,
+    universities: 49
+  };
 
-    const counter = setInterval(() => {
-      frame++;
-      // Ease-out 수식 적용 (마지막에 숫자가 천천히 채워지도록)
-      const progress = frame / totalFrames;
-      const easeOutProgress = 1 - Math.pow(1 - progress, 3);
-      const currentCount = Math.floor(easeOutProgress * target);
+  function resolveTarget(el) {
+    var key = el.getAttribute('data-metric');
+    if (key && Object.prototype.hasOwnProperty.call(VERIFIED_METRICS, key)) {
+      return VERIFIED_METRICS[key];
+    }
+    return Number(el.getAttribute('data-target') || 0);
+  }
 
-      element.innerText = currentCount.toLocaleString();
+  function initMetricsCounter() {
+    var metricValues = document.querySelectorAll('.metric-value[data-target], .metric-value[data-metric]');
+    if (!metricValues.length) return;
 
-      if (frame === totalFrames) {
-        element.innerText = target.toLocaleString();
-        clearInterval(counter);
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function renderFinal(el) {
+      el.textContent = resolveTarget(el).toLocaleString();
+    }
+
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      metricValues.forEach(renderFinal);
+      return;
+    }
+
+    function animateCount(el) {
+      var target = resolveTarget(el);
+      var duration = 1100;
+      var startTime = null;
+
+      function step(now) {
+        if (startTime === null) startTime = now;
+        var elapsed = now - startTime;
+        var progress = Math.min(elapsed / duration, 1);
+        var eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.round(eased * target).toLocaleString();
+        if (progress < 1) {
+          window.requestAnimationFrame(step);
+        } else {
+          el.textContent = target.toLocaleString();
+        }
       }
-    }, frameDuration);
-  };
 
-  // 사용자가 해당 섹션 스크롤에 도달했을 때 동작 (Intersection Observer)
-  const observerOptions = {
-    threshold: 0.3 // 카드 영역이 화면에 30% 보일 때 작동
-  };
+      el.textContent = '0';
+      window.requestAnimationFrame(step);
+    }
 
-  const observer = new IntersectionObserver((entries, observer) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
+    var observer = new IntersectionObserver(function (entries, obs) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
         animateCount(entry.target);
-        observer.unobserve(entry.target); // 한 번 실행 후 관찰 중단
-      }
-    });
-  }, observerOptions);
+        obs.unobserve(entry.target);
+      });
+    }, { threshold: 0.3 });
 
-  metricValues.forEach(value => observer.observe(value));
-});
+    metricValues.forEach(function (el) {
+      observer.observe(el);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initMetricsCounter);
+  } else {
+    initMetricsCounter();
+  }
+})();

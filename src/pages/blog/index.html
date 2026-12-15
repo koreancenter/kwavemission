@@ -1,0 +1,79 @@
+<!-- @meta {
+  "output": "blog/index.html",
+  "title": "미션 저널 | K-WAVE MISSION",
+  "description": "인도네시아 현장 소식, 주간 미션 리포트, 공식 공지사항을 기록하는 K-Wave Mission 공식 저널입니다.",
+  "canonicalPath": "/blog/",
+  "activeNav": "blog",
+  "scripts": [
+    "/assets/js/editorial-media.min.js?v=20261215-v9",
+    "/assets/js/api.min.js?v=20261215-v9",
+    "/assets/js/blog-index.min.js?v=20261215-v9"
+  ]
+} -->
+
+    <!-- Editorial Journal Masthead -->
+    <section class="editorial-masthead editorial-grain">
+      <div class="editorial-wave-wrap -right-12 -top-6 w-[520px] max-w-[80vw]">
+        {{waveContour}}
+      </div>
+      <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 py-16 sm:py-24">
+        <div class="max-w-4xl">
+          <p data-season-edition data-season-prefix="MISSION JOURNAL" class="editorial-eyebrow text-[13px] font-semibold tracking-[0.08em] uppercase text-season">
+            MISSION JOURNAL · 2026 WINTER EDITION
+          </p>
+          <h1 class="editorial-subpage-h1 text-ink-primary mt-4">
+            미션 저널 · 현장 리포트
+          </h1>
+          <p class="editorial-deck text-ink-secondary max-w-3xl mt-4 md:mt-5">
+            인도네시아 현지 대학과 교회의 이야기, 매주 전하는 주간 선교 브리핑, 그리고 동역자를 위한 공식 공지사항을 기록합니다.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Category Navigation & Hairline Search -->
+    <section id="blog-controls" class="bg-surface-primary border-t border-hairline">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 pt-8 pb-20 sm:pb-28">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-5 border-b border-hairline">
+          <!-- 4 Category Filter Tabs -->
+          <div class="flex flex-wrap items-center gap-6 sm:gap-8 text-[15px] font-medium" role="tablist" aria-label="저널 카테고리">
+            <button type="button" data-blog-tab="all" role="tab" aria-selected="true" class="editorial-filter-btn active pb-2 cursor-pointer bg-transparent border-x-0 border-t-0">전체</button>
+            <button type="button" data-blog-tab="news" role="tab" aria-selected="false" class="editorial-filter-btn pb-2 cursor-pointer bg-transparent border-x-0 border-t-0">인도네시아 소식</button>
+            <button type="button" data-blog-tab="report" role="tab" aria-selected="false" class="editorial-filter-btn pb-2 cursor-pointer bg-transparent border-x-0 border-t-0">주간 리포트</button>
+            <button type="button" data-blog-tab="notice" role="tab" aria-selected="false" class="editorial-filter-btn pb-2 cursor-pointer bg-transparent border-x-0 border-t-0">공지사항</button>
+          </div>
+
+          <!-- Editorial Hairline Search -->
+          <div class="w-full md:w-72 flex items-center gap-2 border-b border-hairline focus-within:border-ink-primary transition-colors pb-1.5">
+            <svg class="w-4 h-4 text-ink-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <label for="blog-search" class="sr-only">저널 검색</label>
+            <input
+              id="blog-search"
+              type="search"
+              placeholder="제목 및 본문 키워드 검색"
+              autocomplete="off"
+              class="w-full bg-transparent border-0 text-[15px] text-ink-primary placeholder:text-ink-muted focus:outline-none"
+            >
+          </div>
+        </div>
+
+        <!-- Status Summary Line -->
+        <div class="flex items-center justify-between py-4 text-[13px] text-ink-muted">
+          <p id="blog-result-meta">저널 목록을 불러오는 중입니다...</p>
+          <button id="blog-clear-search" type="button" class="hidden text-xs font-semibold text-ink-secondary hover:text-accent cursor-pointer bg-transparent border-0">검색 초기화</button>
+        </div>
+
+        <!-- Dynamic Editorial Feed Container -->
+        <div id="blog-feed" class="mt-4" aria-live="polite">
+          <div class="py-16 text-[15px] text-ink-muted">
+            최신 미션 저널을 준비하고 있습니다...
+          </div>
+        </div>
+
+        <!-- Editorial Hairline Pagination -->
+        <nav id="blog-pagination" aria-label="저널 페이지 이동" class="mt-12 hidden"></nav>
+      </div>
+    </section>

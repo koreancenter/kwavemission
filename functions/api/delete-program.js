@@ -36,16 +36,19 @@ export async function onRequestPost(context) {
       }
     }
 
-    // 공백 제거 및 유효한 ID 필터링
+    // 공백 제거 및 유효한 정수 ID 필터링
     idList = idList.map((i) => String(i).trim()).filter(Boolean);
 
     if (idList.length === 0) {
       return jsonError("삭제할 프로그램 ID가 필요합니다.", 400);
     }
+    if (idList.some((i) => !/^\d+$/.test(i))) {
+      return jsonError("유효하지 않은 프로그램 ID가 포함되어 있습니다.", 400);
+    }
 
     // D1 DB 일괄 삭제 (batch 사용)
     const statements = idList.map((id) =>
-      env.DB.prepare("DELETE FROM programs WHERE id = ?").bind(id)
+      env.DB.prepare("DELETE FROM programs WHERE id = ?").bind(Number(id))
     );
     await env.DB.batch(statements);
 

@@ -13,7 +13,7 @@
     if (!source) {
       source = document.createElement('textarea');
       source.className = 'blogger-html-source w-full min-h-[300px] p-4 font-mono text-xs text-slate-900 bg-slate-50 border border-slate-300 rounded-b-xl focus:outline-none focus:ring-2 focus:ring-slate-800 resize-y leading-relaxed';
-      source.placeholder = 'HTML 코드를 직접 입력하거나 AI로 생성하세요.';
+      source.placeholder = 'HTML 코드 또는 본문 내용을 직접 입력하세요.';
       container.parentNode.insertBefore(source, container.nextSibling);
     }
 

@@ -1,5 +1,125 @@
 import { errorMessage, jsonError, jsonResponse, missingBinding } from './_api-utils.js';
 
+const VALID_TYPES = new Set(['all', 'news', 'report', 'notice']);
+const DEFAULT_LIMIT = 12;
+const MAX_LIMIT = 50;
+const EXCERPT_MAX_LEN = 160;
+
+function decodeHtmlEntities(text) {
+  return String(text || '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&#(\d+);/g, (_, code) => {
+      const n = Number(code);
+      return Number.isFinite(n) && n > 0 && n < 0x110000 ? String.fromCodePoint(n) : ' ';
+    });
+}
+
+function stripEmojis(text) {
+  return String(text || '')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function toPlainText(rawContent) {
+  const withoutBlocks = String(rawContent || '')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]+\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/<\/?(?:p|div|br|li|tr|h[1-6]|blockquote|section|article|hr)[^>]*>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ');
+
+  const decoded = decodeHtmlEntities(withoutBlocks)
+    .replace(/^[ \t]*#{1,6}\s+/gm, '')
+    .replace(/[`*_~>|]+/g, ' ')
+    .replace(/[-=]{3,}/g, ' ');
+
+  return stripEmojis(decoded);
+}
+
+function buildExcerpt(plainText, maxLen = EXCERPT_MAX_LEN) {
+  if (!plainText) return '';
+  if (plainText.length <= maxLen) return plainText;
+  return `${plainText.slice(0, maxLen - 1).trimEnd()}…`;
+}
+
+function estimateReadMinutes(plainText) {
+  const chars = String(plainText || '').replace(/\s+/g, '').length;
+  return Math.max(1, Math.round(chars / 450));
+}
+
+function isSafeImageUrl(url) {
+  const trimmed = String(url || '').trim();
+  if (!trimmed) return false;
+  if (/^(javascript|vbscript|data):/i.test(trimmed)) return false;
+  if (trimmed.includes('indonesia-landscape')) return false;
+  return /^(https?:\/\/|\/)/i.test(trimmed);
+}
+
+function extractThumbnail(thumbnailUrl, rawContent) {
+  if (isSafeImageUrl(thumbnailUrl)) {
+    return String(thumbnailUrl).trim();
+  }
+
+  const content = String(rawContent || '');
+  const htmlImgMatch = content.match(/<img\b[^>]*\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))/i);
+  if (htmlImgMatch) {
+    const candidate = htmlImgMatch[1] || htmlImgMatch[2] || htmlImgMatch[3] || '';
+    if (isSafeImageUrl(candidate)) return candidate.trim();
+  }
+
+  const mdImgMatch = content.match(/!\[[^\]]*\]\(\s*([^)\s]+)(?:\s+"[^"]*")?\s*\)/);
+  if (mdImgMatch && isSafeImageUrl(mdImgMatch[1])) {
+    return mdImgMatch[1].trim();
+  }
+
+  return null;
+}
+
+function extractTakeaways(rawContent) {
+  const content = String(rawContent || '');
+  const items = [];
+
+  const liRegex = /<li\b[^>]*>([\s\S]*?)<\/li>/gi;
+  let match;
+  while ((match = liRegex.exec(content)) !== null && items.length < 3) {
+    const clean = toPlainText(match[1]);
+    if (clean) {
+      items.push(clean.length > 90 ? `${clean.slice(0, 89).trimEnd()}…` : clean);
+    }
+  }
+  if (items.length) return items;
+
+  const lines = content.split(/\r?\n/);
+  for (const line of lines) {
+    if (items.length >= 3) break;
+    const trimmed = line.trim();
+    if (/^[-*+]\s+/.test(trimmed)) {
+      const clean = toPlainText(trimmed.replace(/^[-*+]\s+/, ''));
+      if (clean) {
+        items.push(clean.length > 90 ? `${clean.slice(0, 89).trimEnd()}…` : clean);
+      }
+    }
+  }
+  return items;
+}
+
+function escapeLikePattern(term) {
+  return term.replace(/[\\%_]/g, '\\$&');
+}
+
+function parsePositiveInt(value, fallback) {
+  const parsed = Number.parseInt(String(value ?? ''), 10);
+  return Number.isFinite(parsed) && parsed >= 1 ? parsed : fallback;
+}
+
 export async function onRequestGet(context) {
   try {
     const { env, request } = context;
@@ -8,35 +128,106 @@ export async function onRequestGet(context) {
     }
 
     const url = new URL(request.url);
+    const rawId = url.searchParams.get('id');
 
-    const id = url.searchParams.get('id');
-    const type = url.searchParams.get('type');
+    // 1. Single Article Mode (GET /api/get-posts?id=<id>)
+    if (rawId !== null && rawId.trim() !== '') {
+      const idStr = rawId.trim();
+      if (!/^\d+$/.test(idStr)) {
+        return jsonError('유효하지 않은 게시글 ID입니다.', 400);
+      }
 
-    // 1. 특정 글 1개 가져오기
-    if (id) {
       const post = await env.DB.prepare(
-        "SELECT * FROM posts WHERE id = ?"
-      ).bind(id).first();
+        "SELECT * FROM posts WHERE id = ? AND (status IS NULL OR status != 'deleted') LIMIT 1"
+      ).bind(Number(idStr)).first();
 
-      return jsonResponse({ success: true, data: post || null });
+      if (!post) {
+        return jsonError('요청하신 게시글을 찾을 수 없습니다.', 404);
+      }
+
+      return jsonResponse({ success: true, data: post });
     }
 
-    // 2. 글 목록 가져오기 (전체 또는 news/notice 구분)
-    let stmt;
-    if (type && type !== 'all') {
-      stmt = env.DB.prepare(
-        "SELECT id, type, title, content, thumbnail_url, created_at FROM posts WHERE type = ? ORDER BY created_at DESC"
-      ).bind(type);
-    } else {
-      stmt = env.DB.prepare(
-        "SELECT id, type, title, content, thumbnail_url, created_at FROM posts ORDER BY created_at DESC"
-      );
+    // 2. Paginated Archive List Mode (GET /api/get-posts?page=1&limit=12&type=all&q=)
+    const page = parsePositiveInt(url.searchParams.get('page'), 1);
+    const requestedLimit = parsePositiveInt(url.searchParams.get('limit'), DEFAULT_LIMIT);
+    const limit = Math.min(Math.max(requestedLimit, 1), MAX_LIMIT);
+
+    const rawType = String(url.searchParams.get('type') || 'all').trim().toLowerCase();
+    const type = VALID_TYPES.has(rawType) ? rawType : 'all';
+
+    const rawQuery = String(url.searchParams.get('q') || '').trim().slice(0, 120);
+
+    const whereClauses = ["(status IS NULL OR status != 'deleted')"];
+    const filterBindings = [];
+
+    if (type !== 'all') {
+      whereClauses.push('type = ?');
+      filterBindings.push(type);
     }
 
-    const { results } = await stmt.all();
+    if (rawQuery) {
+      const likeTerm = `%${escapeLikePattern(rawQuery)}%`;
+      whereClauses.push("(title LIKE ? ESCAPE '\\' OR content LIKE ? ESCAPE '\\')");
+      filterBindings.push(likeTerm, likeTerm);
+    }
 
-    return jsonResponse({ success: true, data: results || [] });
+    const whereSql = `WHERE ${whereClauses.join(' AND ')}`;
 
+    const countRow = await env.DB.prepare(
+      `SELECT COUNT(*) AS total FROM posts ${whereSql}`
+    ).bind(...filterBindings).first();
+
+    const total = Number(countRow?.total || 0);
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const offset = (page - 1) * limit;
+
+    const { results } = await env.DB.prepare(
+      `SELECT id, type, title, content, thumbnail_url, created_at
+       FROM posts
+       ${whereSql}
+       ORDER BY created_at DESC, id DESC
+       LIMIT ? OFFSET ?`
+    ).bind(...filterBindings, limit, offset).all();
+
+    const posts = (results || []).map((row) => {
+      const plainText = toPlainText(row.content);
+      const normalizedType = VALID_TYPES.has(String(row.type || '').toLowerCase()) && row.type !== 'all'
+        ? String(row.type).toLowerCase()
+        : 'news';
+
+      const item = {
+        id: row.id,
+        title: row.title || '',
+        type: normalizedType,
+        created_at: row.created_at || null,
+        thumbnail: extractThumbnail(row.thumbnail_url, row.content),
+        excerpt: buildExcerpt(plainText, EXCERPT_MAX_LEN),
+        read_time_min: estimateReadMinutes(plainText)
+      };
+
+      if (row.updated_at !== undefined) {
+        item.updated_at = row.updated_at;
+      }
+
+      if (normalizedType === 'report') {
+        item.takeaways = extractTakeaways(row.content);
+      }
+
+      return item;
+    });
+
+    return jsonResponse({
+      success: true,
+      posts,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages,
+        hasMore: page < totalPages
+      }
+    });
   } catch (error) {
     return jsonError(errorMessage(error, '게시글 조회 중 오류가 발생했습니다.'), 500);
   }

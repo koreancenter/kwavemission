@@ -1,20 +1,25 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# K-WAVE MISSION (`kwavemission.org`)
 
-# Run and deploy your AI Studio app
+한국학 기반 고등교육선교 전문가 그룹 공식 웹사이트 및 사역 플랫폼입니다.  
+Cloudflare Pages + Pages Functions + D1 + R2 기반의 정적/하이브리드 아키텍처로 운영됩니다.
 
-This contains everything you need to run your app locally.
+## Local Development
 
-View your app in AI Studio: https://ai.studio/apps/f3976af8-27f1-4526-bd1e-ca9490138bb6
+```bash
+npm install
+npm run build
+npm run dev
+```
 
-## Run Locally
+Or preview with Cloudflare Pages Functions locally:
 
-**Prerequisites:**  Node.js
+```bash
+npx wrangler pages dev .
+```
 
+## Build Pipeline
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+- `npm run build:pages` — Compiles `src/pages/` + `src/partials/` into clean static HTML routes.
+- `npm run build:css` — Compiles Tailwind CSS bundles (`public`, `admin`, `official`).
+- `npm run build:js` — Minifies JavaScript modules in `assets/js/`.
+- `npm run build` — Runs all three steps in sequence.

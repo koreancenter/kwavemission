@@ -1,37 +1,56 @@
 import { requireAdminAuth } from './_admin-auth.js';
-import { errorMessage, jsonError, jsonSuccess, missingBinding } from './_api-utils.js';
+import {
+  errorMessage,
+  jsonError,
+  jsonSuccess,
+  missingBinding,
+  normalizeOptionalCreatedAt,
+  sanitizeThumbnailUrl,
+  validateAndUploadImage
+} from './_api-utils.js';
+
+const VALID_POST_TYPES = new Set(['news', 'report', 'notice']);
 
 export async function onRequestPost(context) {
   try {
     const { env, request } = context;
-
     const formData = await request.formData();
-    const id = formData.get("id");
-    const type = formData.get("type") || "news";
-    const title = formData.get("title");
-    const content = formData.get("content");
-    const imageFile = formData.get("image");
-    const thumbnailUrl = formData.get("thumbnail_url");
 
     const authContext = await requireAdminAuth(context, formData);
     if (!authContext.ok) {
-      return jsonError(authContext.error || "관리자 인증이 필요합니다.", authContext.status || 401);
+      return jsonError(authContext.error || '관리자 인증이 필요합니다.', authContext.status || 401);
     }
     if (!env.DB) {
       return missingBinding('DB', 'D1');
     }
-    if (!id) {
-      return jsonError("수정할 글 ID가 없습니다.", 400);
+
+    const rawId = String(formData.get('id') || '').trim();
+    if (!/^\d+$/.test(rawId)) {
+      return jsonError('수정할 유효한 글 ID가 없습니다.', 400);
+    }
+    const postId = Number(rawId);
+
+    const rawType = String(formData.get('type') || 'news').trim().toLowerCase();
+    if (!VALID_POST_TYPES.has(rawType)) {
+      return jsonError('유효하지 않은 게시글 분류입니다. (news, report, notice 중 선택)', 400);
     }
 
+    const title = String(formData.get('title') || '').trim();
+    const content = String(formData.get('content') || '').trim();
+    const imageFile = formData.get('image');
+    const thumbnailUrl = formData.get('thumbnail_url');
+    const parsedDate = normalizeOptionalCreatedAt(formData.get('created_at'));
+
+    if (!parsedDate.ok) {
+      return jsonError(parsedDate.error, 400);
+    }
     if (!title || !content) {
-      return jsonError("제목과 본문은 필수 입력 항목입니다.", 400);
+      return jsonError('제목과 본문은 필수 입력 항목입니다.', 400);
     }
 
     let imageUrl = null;
-    // 새 이미지가 첨부된 경우만 R2에 신규 업로드
     const hasUpload = imageFile
-      && typeof imageFile.arrayBuffer === "function"
+      && typeof imageFile.arrayBuffer === 'function'
       && Number(imageFile.size || 0) > 0;
 
     if (hasUpload) {
@@ -39,45 +58,48 @@ export async function onRequestPost(context) {
         return missingBinding('BUCKET', 'R2');
       }
 
-      const mimeToExt = {
-        "image/jpeg": "jpg",
-        "image/png": "png",
-        "image/gif": "gif",
-        "image/webp": "webp",
-        "image/svg+xml": "svg",
-        "image/avif": "avif"
-      };
-
-      const fallbackExt = mimeToExt[imageFile.type] || "bin";
-      const nameExt = typeof imageFile.name === "string" && imageFile.name.includes(".")
-        ? imageFile.name.split('.').pop().toLowerCase()
-        : "";
-      const fileExtension = nameExt || fallbackExt;
-      const fileName = `images/${Date.now()}-${crypto.randomUUID()}.${fileExtension}`;
-      const fileBody = await imageFile.arrayBuffer();
-
-      await env.BUCKET.put(fileName, fileBody, {
-        httpMetadata: { contentType: imageFile.type || "application/octet-stream" }
-      });
-
-      imageUrl = `/api/image/${fileName}`;
-    } else if (typeof thumbnailUrl === "string" && thumbnailUrl.trim()) {
-      imageUrl = thumbnailUrl.trim();
+      const uploadResult = await validateAndUploadImage(env.BUCKET, imageFile);
+      if (!uploadResult.ok) {
+        return jsonError(uploadResult.error, uploadResult.status || 400);
+      }
+      imageUrl = uploadResult.url;
+    } else if (typeof thumbnailUrl === 'string' && thumbnailUrl.trim()) {
+      imageUrl = sanitizeThumbnailUrl(thumbnailUrl);
+      if (!imageUrl) {
+        return jsonError('유효하지 않은 썸네일 URL입니다.', 400);
+      }
     }
 
-    // 새 이미지가 올려진 경우 thumbnail_url 변경, 없으면 기존 이미지 유지
-    if (imageUrl) {
+    let nextCreatedAt = null;
+    if (parsedDate.value) {
+      const existing = await env.DB.prepare(
+        'SELECT created_at FROM posts WHERE id = ? LIMIT 1'
+      ).bind(postId).first();
+      const existingDateOnly = String(existing?.created_at || '').slice(0, 10);
+      if (existingDateOnly !== parsedDate.dateOnly) {
+        nextCreatedAt = parsedDate.value;
+      }
+    }
+
+    if (imageUrl && nextCreatedAt) {
       await env.DB.prepare(
-        "UPDATE posts SET type = ?, title = ?, content = ?, thumbnail_url = ? WHERE id = ?"
-      ).bind(type, title, content, imageUrl, id).run();
+        'UPDATE posts SET type = ?, title = ?, content = ?, thumbnail_url = ?, created_at = ? WHERE id = ?'
+      ).bind(rawType, title, content, imageUrl, nextCreatedAt, postId).run();
+    } else if (imageUrl) {
+      await env.DB.prepare(
+        'UPDATE posts SET type = ?, title = ?, content = ?, thumbnail_url = ? WHERE id = ?'
+      ).bind(rawType, title, content, imageUrl, postId).run();
+    } else if (nextCreatedAt) {
+      await env.DB.prepare(
+        'UPDATE posts SET type = ?, title = ?, content = ?, created_at = ? WHERE id = ?'
+      ).bind(rawType, title, content, nextCreatedAt, postId).run();
     } else {
       await env.DB.prepare(
-        "UPDATE posts SET type = ?, title = ?, content = ? WHERE id = ?"
-      ).bind(type, title, content, id).run();
+        'UPDATE posts SET type = ?, title = ?, content = ? WHERE id = ?'
+      ).bind(rawType, title, content, postId).run();
     }
 
-    return jsonSuccess();
-
+    return jsonSuccess({ url: imageUrl });
   } catch (err) {
     return jsonError(errorMessage(err, '게시글 수정 중 오류가 발생했습니다.'), 500);
   }

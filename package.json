@@ -3,11 +3,12 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "node server.js",
-    "build": "node scripts/minify-js.js",
+    "dev": "npx wrangler pages dev .",
+    "build": "npm run build:pages && npm run build:css && npm run build:js",
+    "build:pages": "node scripts/build-pages.js",
     "build:js": "node scripts/minify-js.js",
-    "lint": "node --check server.js",
-    "start": "node server.js",
+    "lint": "node --check scripts/build-pages.js && node --check scripts/minify-js.js",
+    "start": "npx wrangler pages dev .",
     "build:css": "tailwindcss -i ./assets/css/tailwind.input.css -o ./assets/css/tailwind.public.css --minify && tailwindcss -i ./assets/css/tailwind.admin.input.css -o ./assets/css/tailwind.admin.css --minify && tailwindcss -i ./assets/css/tailwind.official.input.css -o ./assets/css/tailwind.official.css --minify"
   },
   "dependencies": {
