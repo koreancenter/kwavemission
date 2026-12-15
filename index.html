@@ -8,7 +8,7 @@
   <script>!function(){try{var d=document.documentElement,s=localStorage.getItem('kwave-theme');if(s==='dark'||s==='light'){var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=s;d.dataset.theme=s;}var valid={spring:1,summer:1,autumn:1,winter:1},q=new URLSearchParams(location.search).get('season'),sn=null;if(q==='auto'){sessionStorage.removeItem('kwave-season-preview');}else if(q&&valid[q.toLowerCase()]){sn=q.toLowerCase();sessionStorage.setItem('kwave-season-preview',sn);}else{var sv=sessionStorage.getItem('kwave-season-preview');if(sv&&valid[sv])sn=sv;}if(!sn){var mo=new Date().getMonth()+1;sn=mo>=3&&mo<=5?'spring':mo>=6&&mo<=8?'summer':mo>=9&&mo<=11?'autumn':'winter';}d.dataset.season=sn;}catch(e){}}();</script>
   <link rel="icon" href="/assets/images/favicon.ico">
   <title>K-WAVE MISSION — 한국학 기반 고등교육선교 전문가 그룹</title>
-  <meta name="description" content="선교 현장과 한국교회를 잇는 고등교육선교 전문가 그룹. 대한민국의 경제발전과 교회부흥의 경험을 교육을 통해 인도네시아와 세계선교의 자원으로 연결합니다.">
+  <meta name="description" content="선교 현장과 한국교회를 잇는 풀스택 미션 플랫폼. 대한민국의 경제발전과 교회부흥의 경험을 교육을 통해 인도네시아와 세계선교의 자원으로 연결합니다.">
   <link rel="canonical" href="https://kwavemission.org/">
   <meta property="og:site_name" content="K-WAVE MISSION">
   <meta property="og:type" content="website">
@@ -17,11 +17,10 @@
   <meta property="og:url" content="https://kwavemission.org/">
 
   <!-- Critical Public Stylesheet -->
-  <link rel="preload" href="/assets/css/tailwind.public.css?v=20261215-v10" as="style">
-  <link rel="stylesheet" href="/assets/css/tailwind.public.css?v=20261215-v10">
+  <link rel="preload" href="/assets/css/tailwind.public.css?v=20261216-v11" as="style">
+  <link rel="stylesheet" href="/assets/css/tailwind.public.css?v=20261216-v11">
 
   <!-- Trimmed Font Loading (Pretendard dynamic subset + Latin-only editorial serif & mono) -->
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap" media="print" onload="this.media='all'">
@@ -83,7 +82,7 @@
           <span class="sr-only theme-label-dark">다크 모드로 전환</span>
         </button>
 
-        <a href="/partner/" class="hidden sm:inline-flex items-center justify-center gap-1.5 h-10 px-5 bg-accent hover:bg-accent-hover text-[#F9F7F2] text-sm font-semibold rounded-md transition-colors whitespace-nowrap">
+        <a href="/partner/" class="hidden sm:inline-flex items-center justify-center gap-1.5 h-10 px-5 bg-accent hover:bg-accent-hover text-white text-sm font-semibold rounded-md transition-colors whitespace-nowrap">
           <span>동역하기</span>
         </a>
 
@@ -164,7 +163,7 @@
             </div>
 
             <div class="lg:col-span-5 flex flex-wrap lg:justify-end items-center gap-6">
-              <a href="/partner/" class="inline-flex items-center justify-center gap-2 h-11 px-6 bg-accent hover:bg-accent-hover text-[#F9F7F2] text-[15px] font-semibold rounded-md transition-colors">
+              <a href="/partner/" class="inline-flex items-center justify-center gap-2 h-11 px-6 bg-accent hover:bg-accent-hover text-white text-[15px] font-semibold rounded-md transition-colors">
                 <span>선교 동역하기</span>
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M5 12h14"></path>
@@ -184,18 +183,18 @@
           <figure data-editorial-media="hero">
             <div class="editorial-photo-frame aspect-[16/10] lg:aspect-[21/9] w-full rounded-md overflow-hidden bg-surface-secondary">
               <img
-                src="/assets/images/editorial/hero-indonesia-landscape.webp"
-                alt="반둥 거리 벽화가 자리한 인도네시아 빠순단(반둥) 거리 풍경"
-                width="1920"
-                height="1280"
+                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 960'%3E%3C/svg%3E"
+                alt="인도네시아 고등교육선교 현장 풍경"
+                width="1440"
+                height="960"
                 fetchpriority="high"
                 decoding="async"
                 class="editorial-photo w-full h-full object-cover"
               >
             </div>
             <figcaption class="mt-2.5 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs md:text-[13px] text-ink-muted leading-relaxed">
-              <span data-media-caption>“빠순단(반둥)의 땅은 신이 미소 짓고 계실 때 태어났다.” — 반둥 거리 벽화(M.A.W. 브라우어)</span>
-              <span data-media-credit>Photo by Zulfikar Arifuzzaki · Unsplash</span>
+              <span data-media-caption>인도네시아 현장과 한국교회를 잇는 고등교육선교 기록</span>
+              <span data-media-credit>K-Wave Mission</span>
             </figcaption>
           </figure>
         </div>
@@ -365,10 +364,10 @@
               <figure>
                 <div class="editorial-photo-frame aspect-[3/2] w-full rounded-md overflow-hidden bg-surface-secondary">
                   <img
-                    src="/assets/images/editorial/journal-placeholder.webp"
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 960'%3E%3C/svg%3E"
                     alt="현장의 시선으로 기록한 오늘의 인도네시아 풍경"
-                    width="1920"
-                    height="1280"
+                    width="1440"
+                    height="960"
                     loading="lazy"
                     decoding="async"
                     class="editorial-photo w-full h-full object-cover"
@@ -376,7 +375,7 @@
                 </div>
                 <figcaption class="mt-2.5 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs md:text-[13px] text-ink-muted">
                   <span>현장의 시선으로 차분히 기록하는 오늘의 인도네시아</span>
-                  <span>Photo by Gading Ihsan · Unsplash</span>
+                  <span>K-Wave Mission</span>
                 </figcaption>
               </figure>
               <div class="space-y-3 pt-1">
@@ -604,10 +603,10 @@
   </footer>
 
   <script src="/assets/js/theme.min.js?v=20261214-v5" defer></script>
-  <script src="/assets/js/editorial-media.min.js?v=20261215-v9" defer></script>
-  <script src="/assets/js/api.min.js?v=20261215-v9" defer></script>
-  <script src="/assets/js/metrics-counter.min.js?v=20261215-v9" defer></script>
-  <script src="/assets/js/program-loader.min.js?v=20261215-v9" defer></script>
-  <script src="/assets/js/news-loader.min.js?v=20261215-v9" defer></script>
+  <script src="/assets/js/editorial-media.min.js?v=20261216-v11"></script>
+  <script src="/assets/js/api.min.js?v=20261216-v11" defer></script>
+  <script src="/assets/js/metrics-counter.min.js?v=20261216-v11" defer></script>
+  <script src="/assets/js/program-loader.min.js?v=20261216-v11" defer></script>
+  <script src="/assets/js/news-loader.min.js?v=20261216-v11" defer></script>
 </body>
 </html>

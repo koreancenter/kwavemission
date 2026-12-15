@@ -32,7 +32,7 @@ K-Wave Mission is a **"Full-Stack Mission Platform & Higher-Education Mission Sp
 | **Ink Secondary** | `#45433E` | `#C4C0B7` | Subtitles, decks, descriptions |
 | **Ink Muted** | `#636058` | `#969288` | Metadata, captions, dates (WCAG AA `>= 4.5:1`) |
 | **Hairline Divider** | `#DCD7CC` | `#2D2E2B` | 1px horizontal/structural rules |
-| **Primary CTA** | `#B83227` (hover `#96271E`) | `#D14334` (hover `#E05344`) | Terracotta Crimson primary actions |
+| **Primary CTA** | `#B83227` (hover `#96271E`) | `#BF3428` (hover `#A82B20`) | Terracotta Crimson primary actions (`#FFFFFF` ink, WCAG AA `>= 5.6:1`) |
 | **Secondary Accent** | `#9A6B2F` | `#D4A86A` | Warm Ochre numerals, pull-quote accents |
 
 *Retired Colors:* Deep Forest Green (`#16362F`, `#132B26`) is permanently retired to prevent color-temperature clashes.

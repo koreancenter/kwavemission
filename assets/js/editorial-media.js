@@ -11,6 +11,8 @@
   var EDITORIAL_MANIFEST = [
     {
       src: '/assets/images/editorial/landscape-01.webp',
+      width: 1440,
+      height: 960,
       alt: '인도네시아 일상의 거리와 지역 공동체 풍경',
       caption: '인도네시아 일상의 거리와 지역 공동체의 생생한 숨결',
       credit: 'Photo by Fikri Rasyid · Unsplash',
@@ -18,6 +20,8 @@
     },
     {
       src: '/assets/images/editorial/landscape-02.webp',
+      width: 1440,
+      height: 960,
       alt: '전통과 영적 갈망이 공존하는 인도네시아 문화 풍경',
       caption: '오랜 전통과 깊은 영적 갈망이 공존하는 인도네시아 문화의 현장',
       credit: 'Photo by Florian Giorgio · Unsplash',
@@ -25,6 +29,8 @@
     },
     {
       src: '/assets/images/editorial/landscape-03.webp',
+      width: 1280,
+      height: 853,
       alt: '인도네시아의 다음 세대와 청년 공동체',
       caption: '내일을 열어 가는 인도네시아의 다음 세대와 청년 공동체',
       credit: 'Photo by Deris Sanker · Pexels',
@@ -32,6 +38,8 @@
     },
     {
       src: '/assets/images/editorial/landscape-04.webp',
+      width: 1440,
+      height: 960,
       alt: '인도네시아 열도의 내일을 품은 아이들',
       caption: '인도네시아 열도의 내일을 품은 아이들의 밝은 미소',
       credit: 'Photo by Robert Collins · Unsplash',
@@ -39,6 +47,8 @@
     },
     {
       src: '/assets/images/editorial/landscape-05.webp',
+      width: 1440,
+      height: 960,
       alt: '세대를 넘어 지역 사회를 지켜 온 인도네시아 이웃들의 삶',
       caption: '세대를 넘어 지역 사회의 뿌리를 지켜 온 현지 이웃들의 삶',
       credit: 'Photo by Tyler Morgan · Unsplash',
@@ -46,6 +56,8 @@
     },
     {
       src: '/assets/images/editorial/journal-placeholder.webp',
+      width: 1440,
+      height: 960,
       alt: '현장의 시선으로 기록한 오늘의 인도네시아 풍경',
       caption: '현장의 시선으로 차분히 기록하는 오늘의 인도네시아',
       credit: 'Photo by Gading Ihsan · Unsplash',
@@ -53,6 +65,8 @@
     },
     {
       src: '/assets/images/editorial/hero-indonesia-landscape.webp',
+      width: 1440,
+      height: 960,
       alt: '반둥 거리 벽화가 자리한 인도네시아 빠순단(반둥) 거리 풍경',
       caption: '“빠순단(반둥)의 땅은 신이 미소 짓고 계실 때 태어났다.” — 반둥 거리 벽화(M.A.W. 브라우어)',
       credit: 'Photo by Zulfikar Arifuzzaki · Unsplash',
@@ -102,6 +116,8 @@
     return {
       index: safeIdx,
       src: item.src,
+      width: item.width || 1440,
+      height: item.height || 960,
       alt: item.alt,
       caption: item.caption,
       credit: item.credit,
@@ -206,6 +222,8 @@
 
     if (img) {
       attachFallback(img, media.fallbackSrc);
+      img.width = media.width;
+      img.height = media.height;
       img.src = media.src;
       img.alt = media.alt;
     }
@@ -219,7 +237,10 @@
     hydrateHeroFrame();
   }
 
-  if (document.readyState === 'loading') {
+  // Execute synchronously right away if the hero figure is already in the DOM (prevents LCP delay & double downloads)
+  if (document.querySelector('[data-editorial-media="hero"]')) {
+    init();
+  } else if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {
     init();

@@ -194,7 +194,7 @@
                   '<a href="' + post.href + '" class="block">' +
                     '<figure>' +
                       '<div class="editorial-photo-frame aspect-[3/2] w-full rounded-md overflow-hidden bg-surface-secondary">' +
-                        '<img src="' + escapeHtml(media.src) + '" alt="' + escapeHtml(media.alt || post.title) + '" data-fallback-src="' + escapeHtml(media.fallbackSrc || '') + '" loading="lazy" decoding="async" class="editorial-photo w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]">' +
+                        '<img src="' + escapeHtml(media.src) + '" alt="' + escapeHtml(media.alt || post.title) + '" width="' + (media.width || 1440) + '" height="' + (media.height || 960) + '" data-fallback-src="' + escapeHtml(media.fallbackSrc || '') + '" loading="lazy" decoding="async" class="editorial-photo w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]">' +
                       '</div>' +
                       (media.caption || media.credit
                         ? '<figcaption class="mt-2.5 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs md:text-[13px] text-ink-muted">' +
@@ -266,7 +266,7 @@
               takeawaysHtml +
               '<div class="pt-2">' +
                 '<a href="' + post.href + '" class="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-primary group-hover:text-accent transition-colors">' +
-                  '<span>리포트 열람</span><span aria-hidden="true">→</span>' +
+                  '<span>더 보기</span><span aria-hidden="true">→</span>' +
                 '</a>' +
               '</div>' +
             '</article>'

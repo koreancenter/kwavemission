@@ -19,7 +19,7 @@
    Fixed Core Surfaces:
      Light: Hanji (#F9F7F2) · Warm Sand (#EFECE3) · Deep Indigo Slate (#1C2733)
      Dark:  Warm Charcoal (#141514) · Stone-Charcoal (#1B1C1A) · Deep Slate (#17202A / #1B232D) · Warm Stone (#E8E3D8)
-   Fixed Primary CTA: Warm Terracotta (#B83227 Light / #D14334 Dark)
+   Fixed Primary CTA: Warm Terracotta (#B83227 Light / #BF3428 Dark)
    Seasonal Accents (data-season):
      spring (청자 춘계) #2F6F62 / #6FA89B · summer (송엽 하계) #2B5B4C / #5FA38B
      autumn (황토 추계) #9A6B2F / #D4A86A · winter (설청 동계) #3A546E / #7FA0C2
@@ -48,8 +48,8 @@
   --kw-dark-ink-secondary: #C4C0B7;
   --kw-dark-ink-muted: #969288;
   --kw-dark-border-hairline: #2B2D2A;
-  --kw-dark-accent: #D14334;
-  --kw-dark-accent-hover: #E05344;
+  --kw-dark-accent: #BF3428;
+  --kw-dark-accent-hover: #A82B20;
   --kw-dark-ochre: #D4A86A;
 
   /* Quarterly Season Defaults (Winter fallback before JS/attribute) */

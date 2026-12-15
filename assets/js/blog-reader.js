@@ -337,7 +337,7 @@
         '<h1 class="text-3xl font-bold tracking-[-0.025em] text-ink-primary break-keep">' + escapeHtml(title) + '</h1>' +
         '<p class="text-[16px] text-ink-secondary leading-[1.8] break-keep">' + escapeHtml(description) + '</p>' +
         '<div class="pt-4">' +
-          '<a href="/blog/" class="inline-flex items-center justify-center gap-2 h-11 px-5 bg-accent hover:bg-accent-hover text-[#F9F7F2] text-[15px] font-semibold rounded-md transition-colors">저널 전체 보기 →</a>' +
+          '<a href="/blog/" class="inline-flex items-center justify-center gap-2 h-11 px-5 bg-accent hover:bg-accent-hover text-white text-[15px] font-semibold rounded-md transition-colors">저널 전체 보기 →</a>' +
         '</div>' +
       '</div>';
   }
@@ -431,7 +431,7 @@
         ? (
             '<figure class="my-10">' +
               '<div class="editorial-photo-frame aspect-[16/10] w-full rounded-md overflow-hidden bg-surface-secondary">' +
-                '<img id="article-hero-img" src="' + escapeHtml(articleMedia.src) + '" alt="' + escapeHtml(articleMedia.alt) + '" class="editorial-photo w-full h-full object-cover">' +
+                '<img id="article-hero-img" src="' + escapeHtml(articleMedia.src) + '" alt="' + escapeHtml(articleMedia.alt) + '" width="' + (articleMedia.width || 1440) + '" height="' + (articleMedia.height || 960) + '" decoding="async" class="editorial-photo w-full h-full object-cover">' +
               '</div>' +
               '<figcaption class="mt-2.5 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs md:text-[13px] text-ink-muted">' +
                 '<span>' + escapeHtml(articleMedia.caption) + '</span>' +

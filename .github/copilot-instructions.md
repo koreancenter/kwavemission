@@ -26,7 +26,7 @@ Follow these rules strictly on every edit, refactor, or feature addition in this
 - **Themes:** Maintain dual **Hanji Light** (`#F9F7F2` / `#EFECE3`) and **Warm Charcoal Dark** (`#141514` / `#1B1C1A`) modes with the FOUC-preventing inline `<head>` script. NEVER use pure `#000000` for Dark Mode backgrounds.
 - **Color Discipline:**
   - Authority bands use **Deep Indigo Slate** (`#1C2733` Light / `#1B232D` Dark). Do NOT reintroduce retired Forest Green (`#16362F` / `#132B26`).
-  - Primary CTA is always **Terracotta Crimson** (`#B83227` Light / `#D14334` Dark).
+  - Primary CTA is always **Terracotta Crimson** (`#B83227` Light / `#BF3428` Dark, `#FFFFFF` ink for WCAG AA `>= 5.6:1`).
   - Preserve the **Warm Stone (`#E8E3D8`)** Dark Mode contrast anchor on the `K-Alliance` band.
   - **Quarterly Korean Seasons (`data-season`):** Keep auto-detected CSS variable accents (`--season-accent`) subtle and limited to edition labels, 5–8% header ambient wash, active tab underlines, pull-quote bars, and numerals. NEVER add a visitor-facing 4-season theme switcher.
 - **Anti-Patterns to Reject:**

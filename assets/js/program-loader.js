@@ -216,7 +216,7 @@
         '<div class="mt-6 pt-6 border-t border-hairline max-w-3xl space-y-6">' +
           '<div class="editorial-prose">' + detailHtml + '</div>' +
           '<div class="pt-4 flex flex-wrap items-center gap-4">' +
-            '<a href="/partner/" class="inline-flex items-center justify-center gap-2 h-10 px-5 bg-accent hover:bg-accent-hover text-[#F9F7F2] text-sm font-semibold rounded-md transition-colors">' +
+            '<a href="/partner/" class="inline-flex items-center justify-center gap-2 h-10 px-5 bg-accent hover:bg-accent-hover text-white text-sm font-semibold rounded-md transition-colors">' +
               '<span>참여 및 동역 문의</span><span aria-hidden="true">→</span>' +
             '</a>' +
             '<button type="button" data-copy-text="' + escapeHtml(shareUrl) + '" data-copy-message="프로그램 안내 링크가 복사되었습니다." class="inline-flex items-center justify-center gap-1.5 h-10 px-4 border border-hairline hover:border-ink-primary text-ink-primary text-xs font-semibold rounded-md transition-colors cursor-pointer bg-transparent">' +

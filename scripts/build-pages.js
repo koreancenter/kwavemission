@@ -74,7 +74,13 @@ function renderScripts(scripts = []) {
   const list = ['/assets/js/theme.min.js?v=20261214-v5', ...scripts];
   const unique = [...new Set(list)];
   return unique
-    .map((src) => `  <script src="${src}" defer></script>`)
+    .map((src) => {
+      // Execute editorial-media synchronously at end of <body> so Hero image starts loading immediately with zero duplicate downloads
+      const isSyncHeroMedia = src.includes('/assets/js/editorial-media');
+      return isSyncHeroMedia
+        ? `  <script src="${src}"></script>`
+        : `  <script src="${src}" defer></script>`;
+    })
     .join('\n');
 }
 
