@@ -164,7 +164,7 @@
         '<a href="' + post.href + '" class="block">' +
           '<figure>' +
             '<div class="editorial-photo-frame aspect-[3/2] w-full rounded-md overflow-hidden bg-surface-secondary">' +
-              '<img src="' + escapeHtml(media.src) + '" alt="' + escapeHtml(media.alt) + '" width="' + (media.width || 1440) + '" height="' + (media.height || 960) + '" loading="lazy" decoding="async" class="editorial-photo w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.015]">' +
+              '<img src="' + escapeHtml(media.src) + '" alt="' + escapeHtml(media.alt) + '" width="' + (media.width || 1440) + '" height="' + (media.height || 960) + '" style="object-position:' + escapeHtml(media.objectPosition || 'center') + '" loading="lazy" decoding="async" class="editorial-photo w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.015]">' +
             '</div>' +
             '<figcaption class="mt-2.5 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs md:text-[13px] text-ink-muted">' +
               '<span>' + escapeHtml(media.caption) + '</span>' +
@@ -235,7 +235,7 @@
         '<article class="space-y-5">' +
           '<figure>' +
             '<div class="editorial-photo-frame aspect-[3/2] w-full rounded-md overflow-hidden bg-surface-secondary">' +
-              '<img src="' + escapeHtml(media.src) + '" alt="' + escapeHtml(media.alt) + '" width="' + (media.width || 1440) + '" height="' + (media.height || 960) + '" loading="lazy" decoding="async" class="editorial-photo w-full h-full object-cover">' +
+              '<img src="' + escapeHtml(media.src) + '" alt="' + escapeHtml(media.alt) + '" width="' + (media.width || 1440) + '" height="' + (media.height || 960) + '" style="object-position:' + escapeHtml(media.objectPosition || 'center') + '" loading="lazy" decoding="async" class="editorial-photo w-full h-full object-cover">' +
             '</div>' +
             '<figcaption class="mt-2.5 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs md:text-[13px] text-ink-muted">' +
               '<span>' + escapeHtml(media.caption) + '</span>' +

@@ -5,18 +5,19 @@
   var SESSION_JOURNAL_KEY = 'kwave-journal-media-idx';
 
   /**
-   * Single-source curated editorial manifest (12-photo ready).
+   * Single-source curated editorial manifest (12 verified photos).
    * Pool size is derived dynamically from EDITORIAL_MANIFEST.length (no fixed-count assumptions).
-   * Paths strictly match verified WebP files in assets/images/editorial/.
+   * Paths strictly match EXIF-stripped WebP files in assets/images/editorial/.
    *
    * Schema:
-   * - src:        '/assets/images/editorial/<filename>.webp'
-   * - width/height: intrinsic pixel dimensions (for CLS-safe aspect ratio)
-   * - alt:        descriptive Korean alt text
-   * - caption:    concise editorial caption
-   * - credit:     verified photographer & source attribution
-   * - seasonHint: 'spring' | 'summer' | 'autumn' | 'winter' | 'all'
-   * - category:   'people' | 'landscape' | 'campus'
+   * - src:            '/assets/images/editorial/<filename>.webp'
+   * - width/height:   intrinsic pixel dimensions (for CLS-safe aspect ratio)
+   * - alt:            descriptive Korean alt text
+   * - caption:        concise editorial caption
+   * - credit:         verified photographer & source attribution
+   * - seasonHint:     'spring' | 'summer' | 'autumn' | 'winter' | 'all'
+   * - category:       'people' | 'landscape' | 'campus' | 'architecture' | 'sanctuary' | 'cityscape'
+   * - objectPosition: optional CSS object-position (e.g. '50% 55%') for clean 21:9 hero framing
    */
   var EDITORIAL_MANIFEST = [
     {
@@ -27,7 +28,8 @@
       caption: '인도네시아 일상의 거리와 지역 공동체의 생생한 숨결',
       credit: 'Photo by Fikri Rasyid · Unsplash',
       seasonHint: 'autumn',
-      category: 'landscape'
+      category: 'landscape',
+      objectPosition: 'center'
     },
     {
       src: '/assets/images/editorial/landscape-02.webp',
@@ -37,7 +39,8 @@
       caption: '오랜 전통과 깊은 영적 갈망이 공존하는 인도네시아 문화의 현장',
       credit: 'Photo by Florian Giorgio · Unsplash',
       seasonHint: 'spring',
-      category: 'landscape'
+      category: 'landscape',
+      objectPosition: 'center'
     },
     {
       src: '/assets/images/editorial/landscape-03.webp',
@@ -47,7 +50,8 @@
       caption: '내일을 열어 가는 인도네시아의 다음 세대와 청년 공동체',
       credit: 'Photo by Deris Sanker · Pexels',
       seasonHint: 'summer',
-      category: 'people'
+      category: 'people',
+      objectPosition: 'center'
     },
     {
       src: '/assets/images/editorial/landscape-04.webp',
@@ -57,7 +61,8 @@
       caption: '인도네시아 열도의 내일을 품은 아이들의 밝은 미소',
       credit: 'Photo by Robert Collins · Unsplash',
       seasonHint: 'spring',
-      category: 'people'
+      category: 'people',
+      objectPosition: 'center'
     },
     {
       src: '/assets/images/editorial/landscape-05.webp',
@@ -67,7 +72,8 @@
       caption: '세대를 넘어 지역 사회의 뿌리를 지켜 온 현지 이웃들의 삶',
       credit: 'Photo by Tyler Morgan · Unsplash',
       seasonHint: 'autumn',
-      category: 'people'
+      category: 'people',
+      objectPosition: 'center'
     },
     {
       src: '/assets/images/editorial/journal-placeholder.webp',
@@ -77,7 +83,8 @@
       caption: '현장의 시선으로 차분히 기록하는 오늘의 인도네시아',
       credit: 'Photo by Gading Ihsan · Unsplash',
       seasonHint: 'winter',
-      category: 'landscape'
+      category: 'landscape',
+      objectPosition: 'center'
     },
     {
       src: '/assets/images/editorial/hero-indonesia-landscape.webp',
@@ -87,20 +94,64 @@
       caption: '“빠순단(반둥)의 땅은 신이 미소 짓고 계실 때 태어났다.” — 반둥 거리 벽화(M.A.W. 브라우어)',
       credit: 'Photo by Zulfikar Arifuzzaki · Unsplash',
       seasonHint: 'winter',
-      category: 'landscape'
-    }
-    /* --- 12-Photo Expansion Template (Drop in landscape-06.webp .. landscape-10.webp) ---
-    ,{
+      category: 'landscape',
+      objectPosition: 'center'
+    },
+    {
       src: '/assets/images/editorial/landscape-06.webp',
       width: 1440,
-      height: 960,
-      alt: '인도네시아 현지 대학 캠퍼스 또는 사역 현장 설명',
-      caption: '짧고 차분한 에디토리얼 캡션',
-      credit: 'Photo by [Photographer Name] · [Unsplash|Pexels]',
-      seasonHint: 'all',      // 'spring' | 'summer' | 'autumn' | 'winter' | 'all'
-      category: 'campus'      // 'people' | 'landscape' | 'campus'
+      height: 648,
+      alt: '성탄절을 앞둔 어느 마을 작은 교회 예배당',
+      caption: '성탄절을 앞둔 어느 마을 작은 교회 예배당',
+      credit: 'Photo by K-Wave Mission',
+      seasonHint: 'spring',
+      category: 'sanctuary',
+      objectPosition: '50% 55%'
+    },
+    {
+      src: '/assets/images/editorial/landscape-07.webp',
+      width: 1440,
+      height: 648,
+      alt: '어려운 환경 속에서도 예배의 자리를 지켜 가는 발리 산간의 작은 교회',
+      caption: '어려운 환경 속에서도 예배의 자리를 지켜 가는 발리 산간의 작은 교회',
+      credit: 'Photo by K-Wave Mission',
+      seasonHint: 'winter',
+      category: 'sanctuary',
+      objectPosition: '50% 50%'
+    },
+    {
+      src: '/assets/images/editorial/landscape-08.webp',
+      width: 1280,
+      height: 577,
+      alt: '1938년 세워져 고난 속에서도 믿음을 지켜 온 발리 기독교의 상징, 브니엘 교회',
+      caption: '1938년 세워져 고난 속에서도 믿음을 지켜 온 발리 기독교의 상징, 브니엘 교회',
+      credit: 'Photo by K-Wave Mission',
+      seasonHint: 'summer',
+      category: 'architecture',
+      objectPosition: '50% 45%'
+    },
+    {
+      src: '/assets/images/editorial/landscape-09.webp',
+      width: 1440,
+      height: 649,
+      alt: '전쟁의 폐허를 딛고 일어나 세계 선교의 통로로 쓰임 받는 오늘의 대한민국',
+      caption: '전쟁의 폐허를 딛고 일어나 세계 선교의 통로로 쓰임 받는 오늘의 대한민국',
+      credit: 'Photo by K-Wave Mission',
+      seasonHint: 'winter',
+      category: 'cityscape',
+      objectPosition: '50% 65%'
+    },
+    {
+      src: '/assets/images/editorial/landscape-10.webp',
+      width: 1440,
+      height: 811,
+      alt: '발리 짐바란 해안의 저녁 노을과 인도양의 수평선',
+      caption: '발리 짐바란 해안의 저녁 노을과 인도양의 수평선',
+      credit: 'Photo by K-Wave Mission',
+      seasonHint: 'autumn',
+      category: 'landscape',
+      objectPosition: '50% 58%'
     }
-    ------------------------------------------------------------------------------------- */
   ];
 
   var FALLBACK_SVG_PALETTES = [
@@ -152,6 +203,7 @@
       credit: item.credit,
       seasonHint: item.seasonHint || 'all',
       category: item.category || 'landscape',
+      objectPosition: item.objectPosition || 'center',
       fallbackSrc: buildFallbackDataUri(safeIdx)
     };
   }
@@ -254,6 +306,7 @@
       attachFallback(img, media.fallbackSrc);
       img.width = media.width;
       img.height = media.height;
+      img.style.objectPosition = media.objectPosition || 'center';
       img.src = media.src;
       img.alt = media.alt;
     }

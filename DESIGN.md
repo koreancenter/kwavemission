@@ -12,7 +12,7 @@ K-Wave Mission is a **"Full-Stack Mission Platform & Higher-Education Mission Sp
   - **Avoid:** Soft/cute NGO clichés, neon/glassmorphism SaaS tropes, and cold technical-manual aesthetics (`FIG. 01`, `STATUS`, geographic coordinates).
 - **Security-First Editorial Photography:**
   - Zero AI-generated images. Zero unverified/identifiable field beneficiary photos on public pages.
-  - Public editorial anchors rely on a curated, license-verified 7-photo manifest with explicit photographer/source attribution.
+  - Public editorial anchors rely on a curated, license-verified 12-photo manifest (EXIF-stripped WebP) with explicit photographer/source attribution.
   - Internal security guidelines are strictly operational—**never** expose internal protocol labels (e.g., `PHOTO-FREE PROTOCOL`, `SECURITY PROTOCOL VERIFIED`) in public UI copy.
 
 ---
@@ -108,16 +108,21 @@ Implemented via `<html data-season="spring|summer|autumn|winter">` auto-detected
   - Server-side pagination (`?page=1&limit=12&type=all|news|report|notice&q=`) returning lightweight metadata + 160-char plain-text excerpts (no full `content` in list responses).
   - Full-text search across `title` and `content` with `300ms` frontend debounce + `AbortController`.
   - Single-article fetch (`?id=`) supporting both legacy Markdown and raw HTML with allowlist XSS sanitization.
-- **Curated Editorial Manifest (`assets/js/editorial-media.js`, 12-Photo Ready):**
-  - All verified WebP images in `assets/images/editorial/` (currently 7 active, extensible to 12+ via the manifest template with `seasonHint` and `category`) participate in rotation with accurate Korean captions and explicit `Photo by [Name] · [Unsplash/Pexels]` credits:
+- **Curated 12-Photo Manifest (`assets/js/editorial-media.js`):**
+  - All 12 verified, EXIF-stripped WebP images in `assets/images/editorial/` participate in dynamic rotation (`EDITORIAL_MANIFEST.length === 12`, with `seasonHint`, `category`, and `objectPosition`) with accurate Korean captions and explicit credits:
     1. `landscape-01` — Fikri Rasyid (Unsplash)
     2. `landscape-02` — Florian Giorgio (Unsplash)
     3. `landscape-03` — Deris Sanker (Pexels)
-    4. `landscape-04` / `landscape-4` — Robert Collins (Unsplash)
+    4. `landscape-04` — Robert Collins (Unsplash)
     5. `landscape-05` — Tyler Morgan (Unsplash)
     6. `journal-placeholder` — Gading Ihsan (Unsplash)
     7. `hero-indonesia-landscape` — Zulfikar Arifuzzaki (Unsplash) — `“빠순단(반둥)의 땅은 신이 미소 짓고 계실 때 태어났다.” — 반둥 거리 벽화(M.A.W. 브라우어)` (`Photo by Zulfikar Arifuzzaki · Unsplash`)
-  - Pool size is derived dynamically from `EDITORIAL_MANIFEST.length` (no hardcoded `% 7`). Landing Hero and Journal banner must never show the same index simultaneously. Posts without custom images use deterministic `post.id % EDITORIAL_MANIFEST.length`.
+    8. `landscape-06` — `성탄절을 앞둔 어느 마을 작은 교회 예배당` (`Photo by K-Wave Mission`)
+    9. `landscape-07` — `어려운 환경 속에서도 예배의 자리를 지켜 가는 발리 산간의 작은 교회` (`Photo by K-Wave Mission`)
+    10. `landscape-08` — `1938년 세워져 고난 속에서도 믿음을 지켜 온 발리 기독교의 상징, 브니엘 교회` (`Photo by K-Wave Mission`)
+    11. `landscape-09` — `전쟁의 폐허를 딛고 일어나 세계 선교의 통로로 쓰임 받는 오늘의 대한민국` (`Photo by K-Wave Mission`)
+    12. `landscape-10` — `발리 짐바란 해안의 저녁 노을과 인도양의 수평선` (`Photo by K-Wave Mission`)
+  - Pool size is derived dynamically from `EDITORIAL_MANIFEST.length` (no hardcoded counts). Landing Hero and Journal banner must never show the same index simultaneously. Posts without custom images use deterministic `post.id % EDITORIAL_MANIFEST.length`.
 
 ---
 
