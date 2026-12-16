@@ -479,6 +479,84 @@
     showLoginOverlay();
   }
 
+  function initCustomDropzones() {
+    document.querySelectorAll('[data-dropzone-for]').forEach((zone) => {
+      const inputId = zone.getAttribute('data-dropzone-for');
+      const input = inputId ? document.getElementById(inputId) : null;
+      if (!input) return;
+
+      const nameEl = document.querySelector(`[data-dropzone-filename="${inputId}"]`);
+      const clearBtn = document.querySelector(`[data-dropzone-clear="${inputId}"]`);
+      const defaultLabel = nameEl ? nameEl.textContent : '선택된 파일 없음';
+
+      const syncFilename = () => {
+        const file = input.files && input.files[0];
+        if (nameEl) {
+          nameEl.textContent = file ? `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)` : defaultLabel;
+        }
+        if (clearBtn) {
+          clearBtn.classList.toggle('hidden', !file);
+        }
+      };
+
+      input.addEventListener('change', syncFilename);
+
+      if (clearBtn) {
+        clearBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          input.value = '';
+          if (inputId === 'postImage') {
+            const preview = document.getElementById('preview-img');
+            if (preview) {
+              preview.src = '';
+              preview.style.display = 'none';
+              preview.classList.add('hidden');
+            }
+          }
+          syncFilename();
+          input.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+      }
+
+      ['dragenter', 'dragover'].forEach((evt) => {
+        zone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          zone.classList.add('is-dragover');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach((evt) => {
+        zone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          zone.classList.remove('is-dragover');
+        });
+      });
+
+      zone.addEventListener('drop', (e) => {
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (!files || !files.length) return;
+        try {
+          const dt = new DataTransfer();
+          dt.items.add(files[0]);
+          input.files = dt.files;
+          input.dispatchEvent(new Event('change', { bubbles: true }));
+        } catch (_) {
+          syncFilename();
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-trigger-preview]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-trigger-preview');
+        const target = targetId ? document.getElementById(targetId) : null;
+        if (target) target.click();
+      });
+    });
+  }
+
   function initAdminShell() {
     hideAdminWorkspace();
 
@@ -498,6 +576,7 @@
     }
 
     bindStaticActions();
+    initCustomDropzones();
     initLoginFlow();
     initModalPreview();
     hidePostEditor();

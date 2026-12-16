@@ -127,7 +127,7 @@ Implemented via `<html data-season="spring|summer|autumn|winter">` auto-detected
 ---
 
 ## 6. Operational Workspace (`admin.html`), Official Docs & Security
-- **Admin UI:** High-density, neutral desktop workspace (no oversized magazine headings or seasonal decorations). Supports `news`, `report`, `notice`.
+- **Admin UI:** High-density desktop operational console aligned with the brand palette (Hanji `#F6F4EE` canvas, Paper White `#FFFFFF` hairline panels, Deep Indigo Slate `#1C2733` top navigation with Terracotta `#B83227` active tab/CTA accents, Warm Sand `#F3F0E8` toolbars). Supports `news`, `report`, `notice`, unified compact table row grammar across all 3 tabs, custom drag-and-drop image uploaders, and a 2-column wide-screen editor (`lg:grid-cols-12`) with a Lexical-ready content mount (`#postContentEditorMount` / `data-editor-mount="lexical-ready"`).
 - **Mandatory Fail-Closed EXIF Stripping:** All image uploads in `admin.html` are re-encoded client-side via `<canvas>` to WebP (`max 1600px`, quality `0.85`) before upload. If re-encoding fails, block the upload—never silently upload raw files.
 - **Zero-AI Policy:** No AI generation endpoints, persona docs, or AI UI buttons anywhere in the repository.
 - **Preserved Subsystems:** `official.html` (tokenized official documents + Print CSS + QR), `functions/api/official*`, `functions/api/_admin-auth.js`, `login.js`, `logout.js`, `refresh.js`, `docs/schema.sql`, and `wrangler.toml` bindings remain intact.

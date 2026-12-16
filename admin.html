@@ -4,17 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="/assets/images/favicon.ico">
-    <title>K-Wave Mission - 통합 관리자 Center</title>
-  <meta name="description" content="K-Wave Mission 통합 관리자 센터 - 게시글, 고등교육선교 프로그램 및 사역 콘텐츠 관리 시스템">
+  <title>K-WAVE MISSION — Admin Console</title>
+  <meta name="description" content="K-Wave Mission 통합 관리자 콘솔 - 게시글, 고등교육선교 프로그램 및 비공개 공문 관리 시스템">
   <meta name="robots" content="noindex, nofollow">
 
-  <!-- Performance Resource Hints -->
-  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 
-  <!-- Defer non-critical external web fonts (minified locally) -->
   <script>
     (function() {
       function loadDeferredFonts() {
@@ -33,9 +30,7 @@
       if ('requestIdleCallback' in window) {
         requestIdleCallback(loadDeferredFonts, { timeout: 2500 });
       } else {
-        window.addEventListener('load', function() {
-          setTimeout(loadDeferredFonts, 100);
-        });
+        window.addEventListener('load', function() { setTimeout(loadDeferredFonts, 100); });
       }
     })();
   </script>
@@ -44,720 +39,590 @@
     <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
   </noscript>
 
-  <link rel="preload" href="./assets/css/tailwind.admin.css?v=20261215-v9" as="style">
-  <link rel="stylesheet" href="./assets/css/tailwind.admin.css?v=20261215-v9">
-
-  <link rel="stylesheet" href="./assets/css/admin.css?v=20261215-v9">
-
+  <link rel="preload" href="./assets/css/tailwind.admin.css?v=20261216-v14" as="style">
+  <link rel="stylesheet" href="./assets/css/tailwind.admin.css?v=20261216-v14">
+  <link rel="stylesheet" href="./assets/css/admin.css?v=20261216-v14">
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen font-sans overflow-x-hidden">
+<body class="bg-[#F6F4EE] text-[#181816] min-h-screen font-sans overflow-x-hidden">
 
-  <!-- 1. 로그인 전용 레이어 (인증 성공 전까지 배경 관리자 DOM 완전 은닉) -->
+  <!-- 1. 로그인 게이트 (인증 성공 전까지 #adminWorkspace 완전 은닉) -->
   <div id="loginOverlay">
-    <div class="login-box">
-      <div class="login-title">🔒 K-Wave Mission 관리자</div>
-      <form id="loginForm">
-        <div class="form-group">
-          <label for="loginEmail">아이디</label>
-          <input type="email" id="loginEmail" value="admin@kwavemission.org" required readonly class="readonly-field">
+    <div class="w-full max-w-[400px] bg-white border border-[#E2DDD2] rounded-lg overflow-hidden">
+      <div class="h-1.5 bg-[#1C2733]"></div>
+      <div class="p-7 space-y-6">
+        <div class="space-y-1.5">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold tracking-[0.12em] uppercase text-[#1C2733]">K-WAVE MISSION</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-semibold tracking-wider uppercase rounded bg-[#EFECE3] text-[#45433E]">ADMIN CONSOLE</span>
+          </div>
+          <h1 class="text-lg font-bold text-[#181816] tracking-tight">관리자 로그인</h1>
+          <p class="text-xs text-[#636058]">게시글, 프로그램 및 보안 공문 관리를 위해 인증해 주세요.</p>
         </div>
-        <div class="form-group">
-          <label for="loginPassword">비밀번호</label>
-          <input type="password" id="loginPassword" placeholder="비밀번호를 입력하세요" required autofocus>
-        </div>
-        <button type="submit" class="full-width-action">로그인</button>
-      </form>
+
+        <form id="loginForm" class="space-y-4">
+          <div class="space-y-1.5">
+            <label for="loginEmail" class="block text-xs font-semibold text-[#45433E]">관리자 계정</label>
+            <input type="email" id="loginEmail" value="admin@kwavemission.org" required readonly class="admin-input readonly-field h-10 px-3 text-sm font-mono">
+          </div>
+          <div class="space-y-1.5">
+            <label for="loginPassword" class="block text-xs font-semibold text-[#45433E]">비밀번호</label>
+            <input type="password" id="loginPassword" placeholder="비밀번호를 입력하세요" required autofocus class="admin-input h-10 px-3 text-sm">
+          </div>
+          <button type="submit" class="admin-btn-primary w-full h-10 text-sm">로그인</button>
+        </form>
+      </div>
     </div>
   </div>
 
-  <!-- 2. 인증된 관리자 전용 워크스페이스 래퍼 (인증 확인 전까지 hidden 유지) -->
+  <!-- 2. 인증된 관리자 전용 워크스페이스 (인증 확인 전까지 hidden 유지) -->
   <div id="adminWorkspace" class="hidden min-w-0 overflow-x-hidden">
 
-  <!-- 메인 관리자 상단 헤더 (고밀도 데스크톱 운영 워크스페이스) -->
-  <div class="admin-header flex justify-between items-center px-6 py-3 bg-white border-b border-slate-200">
-    <div class="flex items-center gap-3 min-w-0">
-      <h1 class="text-base font-bold text-slate-900 tracking-tight truncate">K-Wave Mission 관리자 센터</h1>
-      <span class="hidden sm:inline-block text-xs text-slate-400">·</span>
-      <a href="/" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors shrink-0">공개 사이트 열기 ↗</a>
-    </div>
-    <button type="button" class="px-3 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md transition-colors border border-slate-300 cursor-pointer shrink-0" id="logoutBtn">로그아웃</button>
-  </div>
-
-  <div class="max-w-6xl mx-auto px-4 py-4 space-y-3 min-w-0 overflow-x-hidden">
-
-    <!-- 메인 탭 선택 -->
-    <div class="nav-tabs flex gap-1.5 border-b border-slate-200 pb-2">
-      <button type="button" class="nav-tab-btn active px-3.5 py-1.5 font-semibold text-sm rounded-md transition-all cursor-pointer" data-tab="posts" onclick="window.switchTab ? window.switchTab('posts') : null">게시글 관리</button>
-      <button type="button" class="nav-tab-btn px-3.5 py-1.5 font-semibold text-sm rounded-md transition-all cursor-pointer" data-tab="programs" onclick="window.switchTab ? window.switchTab('programs') : null">프로그램 관리</button>
-      <button type="button" class="nav-tab-btn px-3.5 py-1.5 font-semibold text-sm rounded-md transition-all cursor-pointer" data-tab="official" onclick="window.switchTab ? window.switchTab('official') : null">공문 관리</button>
-    </div>
-
-    <!-- ================= 탭 1: 게시글 관리 ================= -->
-    <div id="tab-posts" class="tab-content active">
-      
-      <!-- A. 게시글 목록 뷰 -->
-      <div id="postListView" class="view-section active min-w-0">
-        <div class="card bg-white p-5 sm:p-6 rounded-2xl shadow-xs space-y-4 min-w-0 overflow-x-hidden">
-          
-          <!-- 상단 통합 액션 헤더 -->
-          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
-            <div class="flex items-center gap-2.5">
-              <h2 class="text-lg font-bold text-slate-900 tracking-tight">게시글 목록</h2>
-              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600" id="postHeaderBadge">0개</span>
-            </div>
-            <span class="text-xs text-slate-400">💡 제목을 클릭하면 라이트/다크 미리보기가 열립니다.</span>
+    <!-- 상단 네비게이션 바 (Deep Indigo Slate + Integrated Tabs) -->
+    <header class="sticky top-0 z-30 bg-[#1C2733] text-[#F2EFE9] border-b border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-12 flex items-center justify-between gap-4 min-w-0">
+        <div class="flex items-center gap-5 min-w-0">
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-sm font-bold tracking-[0.06em] uppercase text-white">K-WAVE MISSION</span>
+            <span class="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-semibold tracking-wider uppercase rounded bg-white/10 text-[#C4C0B7]">ADMIN CONSOLE</span>
           </div>
 
-          <!-- 필터 & 검색 툴바 통합 바 (가로 스크롤 방지 flex-wrap) -->
-          <div class="bg-slate-50/70 p-2.5 rounded-xl border border-slate-200/60 min-w-0">
-            <div class="flex flex-wrap items-center gap-2 min-w-0">
-              <label for="postTypeFilter" class="sr-only">분류 필터</label>
-              <select id="postTypeFilter" class="toolbar-select w-auto h-9 px-2.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-800 shadow-2xs cursor-pointer shrink-0">
-                <option value="all">전체 분류</option>
-                <option value="news">인도네시아 소식</option>
-                <option value="report">주간 리포트</option>
-                <option value="notice">공지사항</option>
-              </select>
-              <div class="search-box flex-1 min-w-[200px] h-9 flex items-center bg-white rounded-lg px-3 gap-2 border border-slate-200 focus-within:ring-2 focus-within:ring-slate-800 transition-all shadow-2xs">
-                <span class="text-slate-400 text-xs shrink-0">🔍</span>
-                <input id="postSearchInput" type="search" placeholder="제목 및 본문 키워드 검색" class="w-full min-w-0 bg-transparent text-xs sm:text-sm text-slate-800 border-0 outline-none focus:outline-none focus:ring-0 py-0.5 placeholder:text-slate-400">
-              </div>
-              <div class="flex items-center gap-2 shrink-0 ml-auto sm:ml-0">
-                <button type="button" class="h-9 px-3 bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 text-xs font-semibold rounded-lg border border-slate-200 shadow-2xs transition-all cursor-pointer shrink-0 whitespace-nowrap flex items-center justify-center" id="postResetBtn" title="검색어 및 필터 초기화">초기화</button>
-                <button type="button" class="h-9 px-3.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg shadow-2xs transition-colors flex items-center justify-center gap-1 cursor-pointer shrink-0 whitespace-nowrap" data-action="show-post-editor">
-                  <span class="text-sm leading-none font-bold">+</span> 새 글 작성
-                </button>
-              </div>
-            </div>
-          </div>
+          <!-- 통합 탭 스위처 -->
+          <nav class="nav-tabs flex items-center gap-0.5 overflow-x-auto no-scrollbar" aria-label="관리자 메뉴">
+            <button type="button" class="nav-tab-btn active" data-tab="posts" onclick="window.switchTab ? window.switchTab('posts') : null">게시글 관리</button>
+            <button type="button" class="nav-tab-btn" data-tab="programs" onclick="window.switchTab ? window.switchTab('programs') : null">프로그램 관리</button>
+            <button type="button" class="nav-tab-btn" data-tab="official" onclick="window.switchTab ? window.switchTab('official') : null">공문 관리</button>
+          </nav>
+        </div>
 
-          <!-- 다중 선택 일괄 작업 바 -->
-          <div id="postBatchBar" class="batch-action-bar hidden bg-slate-900 text-white rounded-xl p-3 px-4 flex flex-wrap items-center justify-between gap-3 shadow-md text-xs font-semibold transition-all">
-            <div class="flex items-center gap-2">
-              <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span id="selectedPostCountText" class="text-slate-100 font-bold">0개 항목 선택됨</span>
-            </div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <button type="button" id="btnBatchChangeTypeNews" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-100 rounded-lg transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap">
-                '인도네시아 소식'으로 변경
-              </button>
-              <button type="button" id="btnBatchChangeTypeReport" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-100 rounded-lg transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap">
-                '주간 리포트'로 변경
-              </button>
-              <button type="button" id="btnBatchChangeTypeNotice" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-100 rounded-lg transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap">
-                '공지사항'으로 변경
-              </button>
-              <button type="button" id="btnBatchDeletePosts" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-lg transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap">
-                🗑️ 선택 항목 삭제
-              </button>
-              <button type="button" id="btnDeselectAllPosts" class="px-2.5 py-1.5 text-slate-400 hover:text-white transition-colors cursor-pointer whitespace-nowrap">
-                선택 해제
-              </button>
-            </div>
-          </div>
-
-          <!-- 고정 레이아웃(table-fixed) 테이블 — 가로 스크롤 제로 -->
-          <div class="w-full overflow-x-auto rounded-xl border border-slate-200/70">
-            <table class="w-full table-fixed text-left border-collapse">
-              <thead>
-                <tr class="border-b border-slate-200 text-xs font-bold text-slate-600 bg-slate-50/90 tracking-wide uppercase">
-                  <th class="p-3 w-10 text-center">
-                    <input type="checkbox" id="selectAllPosts" class="w-4 h-4 rounded text-slate-900 focus:ring-slate-800 cursor-pointer" title="전체 선택/해제">
-                  </th>
-                  <th class="p-3 w-14 text-center">ID</th>
-                  <th class="p-3 w-14 text-center">사진</th>
-                  <th class="p-3 w-20 text-center">분류</th>
-                  <th class="p-3">제목 및 본문 요약</th>
-                  <th class="p-3 w-28 text-center">작성일</th>
-                  <th class="p-3 w-32 text-center">관리</th>
-                </tr>
-              </thead>
-              <tbody id="postTableBody" class="divide-y divide-slate-100 text-sm">
-                <tr><td colspan="7" class="table-message p-6 text-center text-slate-400">게시글을 불러오는 중...</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="list-footer flex flex-wrap justify-between items-center gap-3 pt-3 border-t border-slate-100">
-            <div class="list-meta text-xs font-medium text-slate-600" id="postListMeta">0개 항목</div>
-            <div id="postPaginationControls" class="flex flex-wrap items-center gap-1.5"></div>
-          </div>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <a href="/" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1 text-xs font-medium text-[#C4C0B7] hover:text-white transition-colors px-2 py-1">
+            사이트 보기 <span aria-hidden="true">↗</span>
+          </a>
+          <button type="button" id="logoutBtn" class="h-7 px-2.5 text-xs font-medium text-[#E8E3D8] hover:text-white bg-white/10 hover:bg-white/15 border border-white/15 rounded transition-colors cursor-pointer">
+            로그아웃
+          </button>
         </div>
       </div>
+    </header>
 
-      <!-- B. 게시글 작성/수정 에디터 뷰 -->
-      <div id="postEditorView" class="view-section">
-        <div class="card bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5 max-w-4xl mx-auto">
-          <div class="editor-heading flex flex-wrap justify-between items-center gap-3 pb-4 border-b border-slate-100">
-            <h2 id="postFormTitle" class="text-xl font-bold text-slate-800">새 글 작성</h2>
-            <button type="button" class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg border border-slate-300 transition-colors cursor-pointer" data-action="hide-post-editor">← 목록으로 돌아가기</button>
-          </div>
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 min-w-0 overflow-x-hidden">
 
-          <!-- 로컬 임시저장 초안 복구 배너 -->
-          <div id="postDraftNotice" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
-            <span id="postDraftNoticeText" class="font-medium">저장되지 않은 임시 초안이 있습니다.</span>
-            <div class="flex items-center gap-2 shrink-0">
-              <button type="button" id="btnRestorePostDraft" class="px-2.5 py-1 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-md transition-colors cursor-pointer">초안 불러오기</button>
-              <button type="button" id="btnDiscardPostDraft" class="px-2.5 py-1 bg-white hover:bg-amber-100 text-amber-800 font-medium rounded-md border border-amber-300 transition-colors cursor-pointer">초안 삭제</button>
+      <!-- ================= 탭 1: 게시글 관리 ================= -->
+      <div id="tab-posts" class="tab-content active">
+
+        <!-- A. 게시글 목록 뷰 -->
+        <div id="postListView" class="view-section active min-w-0">
+          <div class="bg-white border border-[#E2DDD2] rounded-lg overflow-hidden min-w-0">
+            <!-- 헤더 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-b border-[#E2DDD2]">
+              <div class="flex items-center gap-2.5">
+                <h2 class="text-[15px] font-bold text-[#181816] tracking-tight">게시글 관리</h2>
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold font-mono bg-[#EFECE3] text-[#45433E]" id="postHeaderBadge">0개</span>
+              </div>
+              <span class="text-xs text-[#636058]">제목을 클릭하면 한지 라이트 / 웜 차콜 다크 미리보기가 열립니다.</span>
             </div>
-          </div>
 
-          <form id="postForm" class="space-y-4">
-            <input type="hidden" id="postId" value="">
-
-            <!-- Compact Metadata Grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 p-3.5 sm:p-4 bg-slate-50/80 rounded-xl border border-slate-200">
-              <!-- Field 1: 게시글 분류 (sm:col-span-6) -->
-              <div class="sm:col-span-6 space-y-1">
-                <label for="postType" class="block text-xs font-bold text-slate-700">게시글 분류 <span class="text-red-500">*</span></label>
-                <select id="postType" class="w-full h-9 px-3 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-800 transition-all">
-                  <option value="news">인도네시아 소식 (news)</option>
-                  <option value="report">주간 리포트 (report)</option>
-                  <option value="notice">공지사항 (notice)</option>
+            <!-- 필터 & 검색 툴바 -->
+            <div class="px-5 py-3 bg-[#F3F0E8] border-b border-[#E2DDD2] min-w-0">
+              <div class="flex flex-wrap items-center gap-2 min-w-0">
+                <label for="postTypeFilter" class="sr-only">분류 필터</label>
+                <select id="postTypeFilter" class="admin-select w-auto min-w-[132px] h-8 px-2.5 text-xs font-semibold cursor-pointer shrink-0">
+                  <option value="all">전체 분류</option>
+                  <option value="news">인도네시아 소식</option>
+                  <option value="report">주간 리포트</option>
+                  <option value="notice">공지사항</option>
                 </select>
-              </div>
-
-              <!-- Field 2: 발행일 created_at (sm:col-span-6) -->
-              <div class="sm:col-span-6 space-y-1">
-                <label for="postDate" class="block text-xs font-bold text-slate-700">발행일 <span class="font-normal text-slate-500">(선택 · 주간 리포트 소급 지정 가능)</span></label>
-                <input type="date" id="postDate" class="w-full h-9 px-3 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-800 transition-all">
-              </div>
-
-              <!-- Field 3: 제목 (sm:col-span-12) -->
-              <div class="sm:col-span-12 space-y-1">
-                <label for="postTitle" class="block text-xs font-bold text-slate-700">게시글 제목 <span class="text-red-500">*</span></label>
-                <input type="text" id="postTitle" required placeholder="제목을 입력하세요" class="w-full h-9 px-3 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-800 transition-all">
-                <p class="text-[11px] text-slate-500">제목에 [태그]나 이모지를 넣지 마시고, 본문 첫 줄에 제목을 중복 입력하지 마세요.</p>
-              </div>
-
-              <!-- Field 4: 대표 썸네일 이미지 (sm:col-span-12) -->
-              <div class="sm:col-span-12 space-y-1 pt-1 border-t border-slate-200/70">
-                <label for="postImage" class="block text-xs font-bold text-slate-700">대표 썸네일 <span class="font-normal text-slate-500">(업로드 전 EXIF/GPS 자동 제거 · WebP 1600px 최적화)</span></label>
-                <div class="flex items-center gap-3">
-                  <input type="file" id="postImage" accept="image/*" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-200 file:text-slate-700 hover:file:bg-slate-300 transition-all cursor-pointer">
-                  <img id="preview-img" alt="대표 이미지 미리보기" width="64" height="36" class="h-9 w-16 object-cover rounded border border-slate-200 hidden shadow-xs shrink-0">
+                <div class="flex-1 min-w-[200px] h-8 flex items-center bg-white rounded-lg px-2.5 gap-2 border border-[#D4CFC4] focus-within:border-[#B83227] focus-within:ring-2 focus-within:ring-[#B83227]/15">
+                  <svg class="w-3.5 h-3.5 text-[#636058] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input id="postSearchInput" type="search" placeholder="제목 및 본문 키워드 검색" class="w-full min-w-0 bg-transparent text-xs text-[#181816] border-0 outline-none focus:outline-none placeholder:text-[#8A857C]">
                 </div>
-                <p class="text-[11px] text-slate-500">보안에 문제가 없는 사진만 사용하시고, 첨부 시 본문 하단에 출처(예: Photo by / 제공)를 표기해 주세요.</p>
-                <p id="postImageStatus" class="text-[11px] font-medium text-emerald-700 hidden"></p>
-              </div>
-            </div>
-
-            <!-- Field 5: 본문 내용 (AI-HTML Safe Workflow + Inline EXIF-Stripped Image Insertion) -->
-            <div class="space-y-2 pt-1">
-              <div class="flex flex-wrap justify-between items-center gap-2">
-                <div>
-                  <label class="block text-xs font-bold text-slate-700">본문 HTML / 마크다운 <span class="text-red-500">*</span></label>
-                  <p class="text-[11px] text-slate-500">외부 AI에서 복사한 HTML 붙여넣기 후 ‘HTML 자동 정제’를 누르면 다크모드 충돌 스타일과 위험 태그가 정리됩니다.</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 shrink-0">
-                  <label for="postBodyImage" class="inline-flex items-center gap-1 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg border border-slate-300 shadow-2xs transition-colors cursor-pointer">
-                    <span>🖼️</span> 본문 이미지 삽입
-                  </label>
-                  <input type="file" id="postBodyImage" accept="image/*" class="sr-only">
-                  <button type="button" id="btnCleanPostHtml" class="inline-flex items-center gap-1 px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold rounded-lg border border-amber-300 shadow-2xs transition-colors cursor-pointer">
-                    <span>✨</span> HTML 자동 정제
+                <div class="flex items-center gap-2 shrink-0 ml-auto sm:ml-0">
+                  <button type="button" id="postResetBtn" class="admin-btn-secondary h-8 px-3 text-xs" title="검색어 및 필터 초기화">초기화</button>
+                  <button type="button" class="admin-btn-primary h-8 px-3.5 text-xs" data-action="show-post-editor">
+                    <span>+ 새 글 작성</span>
                   </button>
                 </div>
               </div>
-              <p id="postBodyImageStatus" class="text-[11px] font-medium text-emerald-700 hidden"></p>
-              <div class="w-full space-y-1.5">
-                <input type="hidden" id="postContent">
-
-                <!-- Blogger Editor Container -->
-                <div class="blogger-editor-container w-full">
-                  <!-- Blogger Toolbar -->
-                  <div id="postTiptapToolbar" class="blogger-toolbar flex flex-wrap items-center gap-1 p-1.5 border-b border-slate-200 text-xs text-slate-700 select-none">
-                    <!-- HTML Mode & Undo / Redo -->
-                    <div class="flex items-center gap-1 pr-1.5 border-r border-slate-200">
-                      <button type="button" data-cmd="toggleHtmlView" title="HTML 소스 코드 / 시각적 작성 전환" class="editor-btn font-mono font-bold text-slate-800 bg-slate-100 hover:bg-slate-200 rounded border border-slate-300 transition-colors">&lt;/&gt;</button>
-                      <button type="button" data-cmd="undo" title="실행 취소 (Ctrl+Z)" class="editor-btn">↩️</button>
-                      <button type="button" data-cmd="redo" title="다시 실행 (Ctrl+Y)" class="editor-btn">↪️</button>
-                    </div>
-
-                    <!-- Paragraph/Heading Dropdown -->
-                    <div class="px-1 border-r border-slate-200">
-                      <select data-cmd="headingSelect" class="bg-white border border-slate-300 rounded px-1.5 py-0.5 text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer">
-                        <option value="p">일반 본문</option>
-                        <option value="h1">대제목 (H1)</option>
-                        <option value="h2">중제목 (H2)</option>
-                        <option value="h3">소제목 (H3)</option>
-                      </select>
-                    </div>
-
-                    <!-- Text Formatting -->
-                    <div class="flex items-center gap-1 px-1.5 border-r border-slate-200">
-                      <button type="button" data-cmd="bold" title="굵게 (Ctrl+B)" class="editor-btn font-bold">B</button>
-                      <button type="button" data-cmd="italic" title="기울임 (Ctrl+I)" class="editor-btn italic">I</button>
-                      <button type="button" data-cmd="underline" title="밑줄 (Ctrl+U)" class="editor-btn underline">U</button>
-                      <button type="button" data-cmd="strike" title="취소선" class="editor-btn line-through">S</button>
-                      <button type="button" data-cmd="code" title="인라인 코드" class="editor-btn font-mono">`c`</button>
-                    </div>
-
-                    <!-- Media & Links -->
-                    <div class="flex items-center gap-1 px-1.5 border-r border-slate-200">
-                      <button type="button" data-cmd="link" title="링크 삽입" class="editor-btn">🔗</button>
-                      <button type="button" data-cmd="image" title="이미지 URL 삽입" class="editor-btn">🖼️</button>
-                      <button type="button" data-cmd="hr" title="구분선 삽입" class="editor-btn">➖</button>
-                    </div>
-
-                    <!-- Lists & Blocks -->
-                    <div class="flex items-center gap-1 px-1.5 border-r border-slate-200">
-                      <button type="button" data-cmd="bulletList" title="글머리 기호 목록" class="editor-btn">•≡</button>
-                      <button type="button" data-cmd="orderedList" title="번호 목록" class="editor-btn">1≡</button>
-                      <button type="button" data-cmd="blockquote" title="인용구" class="editor-btn">”</button>
-                      <button type="button" data-cmd="codeBlock" title="코드 블록" class="editor-btn font-mono">{ }</button>
-                    </div>
-
-                    <!-- Clear Format -->
-                    <div class="pl-1">
-                      <button type="button" data-cmd="clear" title="서식 지우기" class="editor-btn hover:bg-red-50 hover:text-red-600">🧹</button>
-                    </div>
-                  </div>
-
-                  <div id="postTiptapEditor" class="prose prose-slate max-w-full overflow-x-auto p-3.5 min-h-[220px] bg-white focus:outline-none"></div>
-                </div>
-              </div>
             </div>
 
-            <div class="btn-group flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
-              <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
-                <input type="checkbox" id="postAutoCleanOnSave" checked class="w-4 h-4 rounded text-slate-900 focus:ring-slate-800 cursor-pointer">
-                <span>저장 시 외부 AI 인라인 스타일(color/background/font) 및 위험 태그 자동 정제</span>
-              </label>
-              <div class="flex items-center gap-2 ml-auto">
-                <button type="button" class="px-3.5 py-1.5 bg-slate-100 text-slate-700 font-medium rounded-lg text-xs sm:text-sm hover:bg-slate-200 transition-colors cursor-pointer" data-action="hide-post-editor">취소</button>
-                <button type="button" class="px-3.5 py-1.5 bg-slate-200 border border-slate-300 text-slate-800 font-medium rounded-lg text-xs sm:text-sm hover:bg-slate-300 transition-colors flex items-center gap-1 cursor-pointer" id="formPreviewBtn">👁️ 미리보기</button>
-                <button type="submit" id="postSubmitBtn" class="px-4 py-1.5 bg-slate-900 text-white font-semibold rounded-lg text-xs sm:text-sm hover:bg-slate-800 shadow-sm transition-colors cursor-pointer">글 저장하기</button>
-              </div>
-            </div>
-          </form>
-
-          <div id="postStatus" class="status-msg text-sm font-medium mt-2"></div>
-        </div>
-      </div>
-
-    </div>
-
-    <!-- ================= 탭 2: 프로그램 관리 ================= -->
-    <div id="tab-programs" class="tab-content">
-      
-      <!-- A. 프로그램 목록 뷰 -->
-      <div id="programListView" class="view-section active">
-        <div class="card bg-white p-5 sm:p-6 rounded-2xl shadow-xs space-y-4">
-          
-          <!-- 상단 통합 액션 헤더 -->
-          <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
-            <div class="flex items-center gap-2.5">
-              <h2 class="text-lg font-bold text-slate-900 tracking-tight">등록된 프로그램 목록</h2>
-              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600" id="programHeaderBadge">0개</span>
-            </div>
-            <span class="text-xs text-slate-400">💡 행을 클릭하면 상세 미리보기가 열립니다.</span>
-          </div>
-
-          <!-- 검색 및 필터 툴바 바 -->
-          <div class="bg-slate-50/70 p-2.5 rounded-xl border border-slate-200/60 min-w-0">
-            <div class="flex flex-wrap items-center gap-2 min-w-0">
-              <div class="search-box flex-1 min-w-[200px] h-9 flex items-center bg-white rounded-lg px-3 gap-2 border border-slate-200 focus-within:ring-2 focus-within:ring-slate-800 transition-all shadow-2xs">
-                <span class="text-slate-400 text-xs shrink-0">🔍</span>
-                <input id="programSearchInput" type="search" placeholder="프로그램명, 슬러그, 카테고리 검색" class="w-full min-w-0 bg-transparent text-xs sm:text-sm text-slate-800 border-0 outline-none focus:outline-none focus:ring-0 py-0.5 placeholder:text-slate-400">
-              </div>
-              <div class="flex items-center gap-2 shrink-0 ml-auto sm:ml-0">
-                <button type="button" class="h-9 px-3 bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 text-xs font-semibold rounded-lg border border-slate-200 shadow-2xs transition-all cursor-pointer shrink-0 whitespace-nowrap flex items-center justify-center" id="programResetBtn" title="검색어 초기화">초기화</button>
-                <button type="button" class="h-9 px-3.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg shadow-2xs transition-colors flex items-center justify-center gap-1 cursor-pointer shrink-0 whitespace-nowrap" data-action="show-program-editor">
-                  <span class="text-sm leading-none font-bold">+</span> 새 프로그램 등록
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 프로그램 다중 선택 일괄 작업 바 -->
-          <div id="programBatchBar" class="batch-action-bar hidden bg-slate-900 text-white rounded-xl p-3 px-4 flex flex-wrap items-center justify-between gap-3 shadow-md text-xs font-semibold transition-all">
-            <div class="flex items-center gap-2">
-              <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span id="selectedProgramCountText" class="text-slate-100 font-bold">0개 선택됨</span>
-            </div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <button type="button" id="btnBatchDeletePrograms" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-lg transition-colors flex items-center gap-1 cursor-pointer">
-                🗑️ 선택 항목 삭제
-              </button>
-              <button type="button" id="btnDeselectAllPrograms" class="px-2.5 py-1.5 text-slate-400 hover:text-white transition-colors cursor-pointer">
-                선택 해제
-              </button>
-            </div>
-          </div>
-
-          <!-- 고정 레이아웃(table-fixed) 테이블 -->
-          <div class="w-full overflow-x-auto rounded-xl border border-slate-200/70">
-            <table class="w-full table-fixed text-left border-collapse">
-              <thead>
-                <tr class="border-b border-slate-200 text-xs font-bold text-slate-600 bg-slate-50/90 tracking-wide uppercase">
-                  <th class="p-3 w-10 text-center">
-                    <input type="checkbox" id="selectAllPrograms" class="w-4 h-4 rounded text-slate-900 focus:ring-slate-800 cursor-pointer" title="전체 선택/해제">
-                  </th>
-                  <th class="p-3 w-12 text-center">ID</th>
-                  <th class="p-3 w-14 text-center">아이콘</th>
-                  <th class="p-3 w-32">슬러그</th>
-                  <th class="p-3 w-24 text-center">카테고리</th>
-                  <th class="p-3">프로그램명 & 설명 요약</th>
-                  <th class="p-3 w-20 text-center">상태</th>
-                  <th class="p-3 w-32 text-center">관리</th>
-                </tr>
-              </thead>
-              <tbody id="programTableBody" class="divide-y divide-slate-100 text-sm">
-                <tr><td colspan="8" class="table-message p-6 text-center text-slate-400">프로그램을 불러오는 중...</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="list-footer flex justify-between items-center pt-2 border-t border-slate-100">
-            <div class="list-meta text-xs font-medium text-slate-600" id="programListMeta">0개 항목</div>
-            <button type="button" class="px-3.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg border border-slate-200 shadow-2xs transition-colors cursor-pointer" id="programLoadMoreBtn">더 보기</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- B. 프로그램 작성/수정 뷰 -->
-      <div id="programEditorView" class="view-section">
-        <div class="card bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-6 max-w-4xl mx-auto">
-          <div class="editor-heading flex justify-between items-center pb-4 border-b border-slate-100">
-            <h2 id="programFormTitle" class="text-xl font-bold text-slate-800">새 프로그램 등록</h2>
-            <button type="button" class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg border border-slate-300 transition-colors" data-action="hide-program-editor">← 목록으로 돌아가기</button>
-          </div>
-
-          <form id="programForm" class="space-y-3.5">
-            <input type="hidden" id="programId" value="">
-
-            <!-- Compact 2-Row Metadata Grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 p-3.5 sm:p-4 bg-slate-50/80 rounded-xl border border-slate-200">
-              
-              <!-- 1. 프로그램명 (sm:col-span-7) -->
-              <div class="sm:col-span-7 space-y-1">
-                <label for="programTitle" class="block text-xs font-bold text-slate-700">프로그램명 <span class="text-red-500">*</span></label>
-                <input type="text" id="programTitle" required placeholder="예: 비비드 캠프 2026" class="w-full h-9 px-3 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-800 transition-all">
-              </div>
-
-              <!-- 2. 아이콘 (sm:col-span-2) -->
-              <div class="sm:col-span-2 space-y-1">
-                <label for="programIcon" class="block text-xs font-bold text-slate-700">아이콘</label>
-                <input type="text" id="programIcon" value="🎓" title="아이콘 (이모지)" class="w-full h-9 px-2 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm text-slate-800 text-center focus:outline-none focus:ring-2 focus:ring-slate-800 transition-all">
-              </div>
-
-              <!-- 3. 카테고리 (sm:col-span-3) -->
-              <div class="sm:col-span-3 space-y-1">
-                <label for="programCategory" class="block text-xs font-bold text-slate-700">카테고리 <span class="text-red-500">*</span></label>
-                <input type="text" id="programCategory" required placeholder="예: YOUTH / CAMP" class="w-full h-9 px-3 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-800 transition-all">
-              </div>
-
-              <!-- 4. 슬러그 (영문 ID) (sm:col-span-4) -->
-              <div class="sm:col-span-4 space-y-1">
-                <label for="programSlug" class="block text-xs font-bold text-slate-700">슬러그 (영문 ID) <span class="text-red-500">*</span></label>
-                <input type="text" id="programSlug" required placeholder="예: vivid-camp" class="w-full h-9 px-3 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-800 transition-all">
-              </div>
-
-              <!-- 5. 모집 상태 (sm:col-span-5) -->
-              <div class="sm:col-span-5 space-y-1">
-                <label for="programStatus" class="block text-xs font-bold text-slate-700">모집 상태</label>
-                <select id="programStatus" class="w-full h-9 px-3 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-800 transition-all">
-                  <option value="recruiting">recruiting (모집중)</option>
-                  <option value="ongoing">ongoing (진행중)</option>
-                  <option value="preparing">preparing (준비중)</option>
-                </select>
-              </div>
-
-              <!-- 6. 표시 순서 (sm:col-span-3) -->
-              <div class="sm:col-span-3 space-y-1">
-                <label for="programOrder" class="block text-xs font-bold text-slate-700">표시 순서</label>
-                <input type="number" id="programOrder" value="0" class="w-full h-9 px-3 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-800 transition-all">
-              </div>
-
-              <!-- 7. 본문 이미지 업로드 (EXIF/GPS 자동 제거 후 본문 HTML 삽입) -->
-              <div class="sm:col-span-12 space-y-1 pt-1 border-t border-slate-200/70">
-                <label for="programImage" class="block text-xs font-bold text-slate-700">본문 이미지 업로드 <span class="font-normal text-slate-500">(업로드 전 EXIF/GPS 자동 제거 · WebP 1600px 최적화 후 본문 삽입)</span></label>
-                <input type="file" id="programImage" accept="image/*" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-200 file:text-slate-700 hover:file:bg-slate-300 transition-all cursor-pointer">
-                <p id="programImageStatus" class="text-[11px] font-medium text-emerald-700 hidden"></p>
-              </div>
-            </div>
-
-            <!-- Field 5: 상세 설명 (HTML Source Editor) -->
-            <div class="space-y-1.5 pt-1">
-              <div class="flex justify-between items-center">
-                <label for="programDescription" class="block text-xs font-bold text-slate-700">상세 설명 HTML</label>
-                <span class="text-[11px] text-slate-500 font-medium">프로그램 안내 HTML 또는 마크다운을 편집하고 미리보기로 확인하세요</span>
-              </div>
-              <div class="w-full space-y-1">
-                <input type="hidden" id="programDescription">
-
-                <div class="blogger-editor-container w-full">
-                  <!-- Toolbar -->
-                  <div id="programTiptapToolbar" class="blogger-toolbar flex flex-wrap items-center gap-1 p-1.5 border-b border-slate-200 text-xs text-slate-700 select-none">
-                    <!-- HTML Mode & Undo / Redo -->
-                    <div class="flex items-center gap-1 pr-1.5 border-r border-slate-200">
-                      <button type="button" data-cmd="toggleHtmlView" title="HTML 소스 코드 / 시각적 작성 전환" class="editor-btn font-mono font-bold text-slate-800 bg-slate-100 hover:bg-slate-200 rounded border border-slate-300 transition-colors">&lt;/&gt;</button>
-                      <button type="button" data-cmd="undo" title="실행 취소 (Ctrl+Z)" class="editor-btn">↩️</button>
-                      <button type="button" data-cmd="redo" title="다시 실행 (Ctrl+Y)" class="editor-btn">↪️</button>
-                    </div>
-
-                    <!-- Paragraph/Heading Dropdown -->
-                    <div class="px-1 border-r border-slate-200">
-                      <select data-cmd="headingSelect" class="bg-white border border-slate-300 rounded px-1.5 py-0.5 text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer">
-                        <option value="p">일반 본문</option>
-                        <option value="h1">대제목 (H1)</option>
-                        <option value="h2">중제목 (H2)</option>
-                        <option value="h3">소제목 (H3)</option>
-                      </select>
-                    </div>
-
-                    <!-- Text Formatting -->
-                    <div class="flex items-center gap-1 px-1.5 border-r border-slate-200">
-                      <button type="button" data-cmd="bold" title="굵게 (Ctrl+B)" class="editor-btn font-bold">B</button>
-                      <button type="button" data-cmd="italic" title="기울임 (Ctrl+I)" class="editor-btn italic">I</button>
-                      <button type="button" data-cmd="underline" title="밑줄 (Ctrl+U)" class="editor-btn underline">U</button>
-                      <button type="button" data-cmd="strike" title="취소선" class="editor-btn line-through">S</button>
-                      <button type="button" data-cmd="code" title="인라인 코드" class="editor-btn font-mono">`c`</button>
-                    </div>
-
-                    <!-- Media & Links -->
-                    <div class="flex items-center gap-1 px-1.5 border-r border-slate-200">
-                      <button type="button" data-cmd="link" title="링크 삽입" class="editor-btn">🔗</button>
-                      <button type="button" data-cmd="image" title="이미지 URL 삽입" class="editor-btn">🖼️</button>
-                      <button type="button" data-cmd="hr" title="구분선 삽입" class="editor-btn">➖</button>
-                    </div>
-
-                    <!-- Lists & Blocks -->
-                    <div class="flex items-center gap-1 px-1.5 border-r border-slate-200">
-                      <button type="button" data-cmd="bulletList" title="글머리 기호 목록" class="editor-btn">•≡</button>
-                      <button type="button" data-cmd="orderedList" title="번호 목록" class="editor-btn">1≡</button>
-                      <button type="button" data-cmd="blockquote" title="인용구" class="editor-btn">”</button>
-                      <button type="button" data-cmd="codeBlock" title="코드 블록" class="editor-btn font-mono">{ }</button>
-                    </div>
-
-                    <!-- Clear Format -->
-                    <div class="pl-1">
-                      <button type="button" data-cmd="clear" title="서식 지우기" class="editor-btn hover:bg-red-50 hover:text-red-600">🧹</button>
-                    </div>
-                  </div>
-
-                  <div id="programTiptapEditor" class="prose prose-slate max-w-full overflow-x-auto p-3.5 min-h-[180px] bg-white focus:outline-none"></div>
-                </div>
-              </div>
-            </div>
-
-            <div class="btn-group flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-              <button type="button" class="px-3.5 py-1.5 bg-slate-100 text-slate-700 font-medium rounded-lg text-xs sm:text-sm hover:bg-slate-200 transition-colors cursor-pointer" data-action="hide-program-editor">취소</button>
-              <button type="button" class="px-3.5 py-1.5 bg-slate-200 border border-slate-300 text-slate-800 font-medium rounded-lg text-xs sm:text-sm hover:bg-slate-300 transition-colors flex items-center gap-1 cursor-pointer" id="programPreviewBtn">👁️ 미리보기</button>
-              <button type="submit" id="programSubmitBtn" class="px-4 py-1.5 bg-slate-900 text-white font-semibold rounded-lg text-xs sm:text-sm hover:bg-slate-800 shadow-sm transition-colors cursor-pointer">프로그램 저장하기</button>
-            </div>
-          </form>
-
-          <div id="programStatusMsg" class="status-msg text-sm font-medium mt-2"></div>
-        </div>
-      </div>
-
-    </div>
-
-    <!-- ================= 탭 3: 공문 관리 ================= -->
-    <div id="tab-official" class="tab-content">
-      
-      <!-- A. 공문 목록 뷰 -->
-      <div id="officialListView" class="view-section active">
-        <div class="card bg-white p-5 sm:p-6 rounded-2xl shadow-xs space-y-4">
-          
-          <!-- 상단 통합 액션 헤더 -->
-          <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
-            <div class="flex items-center gap-2.5">
-              <h2 class="text-lg font-bold text-slate-900 tracking-tight">발송 공문 목록</h2>
-              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600" id="officialHeaderBadge">0개</span>
-            </div>
-            <span class="text-xs text-slate-400">💡 행을 클릭하면 상세 미리보기가 열립니다.</span>
-          </div>
-
-          <!-- 검색 및 필터 툴바 바 -->
-          <div class="bg-slate-50/70 p-2.5 rounded-xl border border-slate-200/60 min-w-0">
-            <div class="flex flex-wrap items-center gap-2 min-w-0">
-              <div class="search-box flex-1 min-w-[200px] h-9 flex items-center bg-white rounded-lg px-3 gap-2 border border-slate-200 focus-within:ring-2 focus-within:ring-slate-800 transition-all shadow-2xs">
-                <span class="text-slate-400 text-xs shrink-0">🔍</span>
-                <input id="officialSearchInput" type="search" placeholder="문서번호, 수신처, 공문 제목 검색" class="w-full min-w-0 bg-transparent text-xs sm:text-sm text-slate-800 border-0 outline-none focus:outline-none focus:ring-0 py-0.5 placeholder:text-slate-400">
-              </div>
-              <div class="flex items-center gap-2 shrink-0 ml-auto sm:ml-0">
-                <button type="button" class="h-9 px-3 bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 text-xs font-semibold rounded-lg border border-slate-200 shadow-2xs transition-all cursor-pointer shrink-0 whitespace-nowrap flex items-center justify-center" id="officialResetBtn" title="검색어 초기화">초기화</button>
-                <button type="button" class="h-9 px-3.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg shadow-2xs transition-colors flex items-center justify-center gap-1 cursor-pointer shrink-0 whitespace-nowrap" data-action="show-official-editor">
-                  <span class="text-sm leading-none font-bold">+</span> 새 공문 작성
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 정돈된 엔터프라이즈 테이블 -->
-          <div class="overflow-x-auto rounded-xl shadow-2xs">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="border-b border-slate-200 text-xs font-bold text-slate-600 bg-slate-50/90 tracking-wide uppercase">
-                  <th class="p-3 col-official-id w-14 text-center">ID</th>
-                  <th class="p-3 col-official-docno w-36">문서번호</th>
-                  <th class="p-3 col-official-receiver w-40">수신처</th>
-                  <th class="p-3">제목 및 발신 정보</th>
-                  <th class="p-3 col-official-date w-28 text-center">작성일</th>
-                  <th class="p-3 col-official-actions text-center w-36">관리</th>
-                </tr>
-              </thead>
-              <tbody id="officialTableBody" class="divide-y divide-slate-100 text-sm">
-                <tr><td colspan="6" class="table-message p-6 text-center text-slate-400">발송 공문을 불러오는 중...</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="list-footer flex justify-between items-center pt-2 border-t border-slate-100">
-            <div class="list-meta text-xs font-medium text-slate-600" id="officialListMeta">0개 항목</div>
-            <button type="button" class="px-3.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg border border-slate-200 shadow-2xs transition-colors cursor-pointer" onclick="window.loadOfficialList()">새로고침</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- B. 공문 작성 뷰 -->
-      <div id="officialEditorView" class="view-section">
-        <div class="card bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-6 max-w-4xl mx-auto">
-          <div class="editor-heading flex justify-between items-center pb-4 border-b border-slate-100">
-            <div>
-              <h2 id="officialFormTitle" class="text-xl font-bold text-slate-800">새 공문 작성 (비공개 보안 발송)</h2>
-              <p class="text-xs text-slate-600 mt-0.5">작성 완료 시 난수 보안 토큰이 포함된 전용 열람 URL이 즉시 발급됩니다.</p>
-            </div>
-            <button type="button" class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg border border-slate-300 transition-colors cursor-pointer" data-action="hide-official-editor">← 목록으로 돌아가기</button>
-          </div>
-
-          <form id="officialForm" class="space-y-3.5">
-            <input type="hidden" id="officialEditId">
-            <!-- Metadata Grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 p-3.5 sm:p-4 bg-slate-50/80 rounded-xl border border-slate-200">
-              
-              <!-- 1. 문서번호 (sm:col-span-4) -->
-              <div class="sm:col-span-4 space-y-1">
-                <label for="officialDocNo" class="block text-xs font-bold text-slate-700">문서번호 <span class="text-red-500">*</span></label>
-                <input type="text" id="officialDocNo" required placeholder="예: KWM-2026-0801호" class="w-full h-9 px-3 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-800 transition-all">
-              </div>
-
-              <!-- 2. 수신 (sm:col-span-8) -->
-              <div class="sm:col-span-8 space-y-1">
-                <label for="officialReceiver" class="block text-xs font-bold text-slate-700">수신 (Receiver) <span class="text-red-500">*</span></label>
-                <input type="text" id="officialReceiver" required placeholder="예: 00교회 담임목사 및 선교담당자 귀하" class="w-full h-9 px-3 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-800 transition-all">
-              </div>
-
-              <!-- 3. 발신 (sm:col-span-4) -->
-              <div class="sm:col-span-4 space-y-1">
-                <label for="officialSender" class="block text-xs font-bold text-slate-700">발신 (Sender)</label>
-                <input type="text" id="officialSender" value="케이웨이브 미션 대표선교사" class="w-full h-9 px-3 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-800 transition-all">
-              </div>
-
-              <!-- 4. 공문 제목 (sm:col-span-8) -->
-              <div class="sm:col-span-8 space-y-1">
-                <label for="officialTitle" class="block text-xs font-bold text-slate-700">공문 제목 <span class="text-red-500">*</span></label>
-                <input type="text" id="officialTitle" required placeholder="예: 2026년 하반기 K-WAVE 고등교육선교 협력 및 단원 파견의 건" class="w-full h-9 px-3 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-800 transition-all">
-              </div>
-            </div>
-
-            <!-- Field 5: 본문 내용 (HTML Source Editor + 단일 표준 템플릿 액션 버튼) -->
-            <div class="space-y-1.5 pt-1">
-              <div class="flex flex-wrap justify-between items-center gap-2">
-                <label class="block text-xs font-bold text-slate-700">공문 본문 HTML <span class="text-red-500">*</span></label>
-                <button type="button" id="btnApplyOfficialTemplate" class="inline-flex items-center gap-1 px-3 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-semibold rounded-lg border border-indigo-200 transition-colors cursor-pointer shrink-0">
-                  <span>📋</span> 표준 공문 템플릿 불러오기
-                </button>
-              </div>
-              <div class="w-full space-y-1">
-                <input type="hidden" id="officialContent">
-
-                <div class="blogger-editor-container w-full">
-                  <!-- Toolbar -->
-                  <div id="officialTiptapToolbar" class="blogger-toolbar flex flex-wrap items-center gap-1 p-1.5 border-b border-slate-200 text-xs text-slate-700 select-none">
-                    <!-- HTML Mode & Undo / Redo -->
-                    <div class="flex items-center gap-1 pr-1.5 border-r border-slate-200">
-                      <button type="button" data-cmd="toggleHtmlView" title="HTML 소스 코드 / 시각적 작성 전환" class="editor-btn font-mono font-bold text-slate-800 bg-slate-100 hover:bg-slate-200 rounded border border-slate-300 transition-colors">&lt;/&gt;</button>
-                      <button type="button" data-cmd="undo" title="실행 취소 (Ctrl+Z)" class="editor-btn">↩️</button>
-                      <button type="button" data-cmd="redo" title="다시 실행 (Ctrl+Y)" class="editor-btn">↪️</button>
-                    </div>
-
-                    <!-- Heading Dropdown -->
-                    <div class="px-1 border-r border-slate-200">
-                      <select data-cmd="headingSelect" class="bg-white border border-slate-300 rounded px-1.5 py-0.5 text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer">
-                        <option value="p">일반 본문</option>
-                        <option value="h1">대제목 (H1)</option>
-                        <option value="h2">중제목 (H2)</option>
-                        <option value="h3">소제목 (H3)</option>
-                      </select>
-                    </div>
-
-                    <!-- Text Formatting -->
-                    <div class="flex items-center gap-1 px-1.5 border-r border-slate-200">
-                      <button type="button" data-cmd="bold" title="굵게 (Ctrl+B)" class="editor-btn font-bold">B</button>
-                      <button type="button" data-cmd="italic" title="기울임 (Ctrl+I)" class="editor-btn italic">I</button>
-                      <button type="button" data-cmd="underline" title="밑줄 (Ctrl+U)" class="editor-btn underline">U</button>
-                      <button type="button" data-cmd="strike" title="취소선" class="editor-btn line-through">S</button>
-                      <button type="button" data-cmd="code" title="인라인 코드" class="editor-btn font-mono">`c`</button>
-                    </div>
-
-                    <!-- Media & Links -->
-                    <div class="flex items-center gap-1 px-1.5 border-r border-slate-200">
-                      <button type="button" data-cmd="link" title="링크 삽입" class="editor-btn">🔗</button>
-                      <button type="button" data-cmd="image" title="이미지 URL 삽입" class="editor-btn">🖼️</button>
-                      <button type="button" data-cmd="hr" title="구분선 삽입" class="editor-btn">➖</button>
-                    </div>
-
-                    <!-- Lists & Blocks -->
-                    <div class="flex items-center gap-1 px-1.5 border-r border-slate-200">
-                      <button type="button" data-cmd="bulletList" title="글머리 기호 목록" class="editor-btn">•≡</button>
-                      <button type="button" data-cmd="orderedList" title="번호 목록" class="editor-btn">1≡</button>
-                      <button type="button" data-cmd="blockquote" title="인용구" class="editor-btn">”</button>
-                      <button type="button" data-cmd="codeBlock" title="코드 블록" class="editor-btn font-mono">{ }</button>
-                    </div>
-
-                    <!-- Clear Format -->
-                    <div class="pl-1">
-                      <button type="button" data-cmd="clear" title="서식 지우기" class="editor-btn hover:bg-red-50 hover:text-red-600">🧹</button>
-                    </div>
-                  </div>
-
-                  <div id="officialTiptapEditor" class="prose prose-slate max-w-full overflow-x-auto p-4 min-h-[260px] bg-white focus:outline-none"></div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Field 6: 파일 첨부 (옵션) -->
-            <div class="space-y-1.5 pt-2 border-t border-slate-100">
-              <label class="block text-xs font-bold text-slate-700">첨부파일 (옵션)</label>
+            <!-- 다중 선택 일괄 작업 바 -->
+            <div id="postBatchBar" class="hidden px-5 py-2.5 bg-[#1C2733] text-[#F2EFE9] flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
               <div class="flex items-center gap-2">
-                <input type="file" id="officialAttachment" name="attachment" class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
+                <span class="inline-block w-2 h-2 rounded-full bg-[#B83227]"></span>
+                <span id="selectedPostCountText">0개 항목 선택됨</span>
               </div>
-              <div id="officialAttachmentDisplay" class="hidden flex items-center gap-2 mt-2 px-3 py-2 bg-slate-50 rounded-lg border border-slate-200">
-                <span class="text-[14px]">📎</span>
-                <span class="text-xs text-slate-700 truncate flex-1 font-medium" id="officialAttachmentName">첨부파일 이름</span>
-                <input type="hidden" id="officialKeepAttachment" value="true">
-                <button type="button" id="btnRemoveOfficialAttachment" class="text-red-500 hover:text-red-700 text-xs font-semibold px-2 py-1 rounded bg-red-50 hover:bg-red-100 transition-colors cursor-pointer">삭제</button>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" id="btnBatchChangeTypeNews" class="px-2.5 py-1 bg-white/10 hover:bg-white/20 text-white rounded transition-colors cursor-pointer">소식으로 변경</button>
+                <button type="button" id="btnBatchChangeTypeReport" class="px-2.5 py-1 bg-white/10 hover:bg-white/20 text-white rounded transition-colors cursor-pointer">리포트로 변경</button>
+                <button type="button" id="btnBatchChangeTypeNotice" class="px-2.5 py-1 bg-white/10 hover:bg-white/20 text-white rounded transition-colors cursor-pointer">공지로 변경</button>
+                <button type="button" id="btnBatchDeletePosts" class="px-2.5 py-1 bg-[#B83227] hover:bg-[#96271E] text-white rounded transition-colors cursor-pointer">선택 삭제</button>
+                <button type="button" id="btnDeselectAllPosts" class="px-2 py-1 text-[#C4C0B7] hover:text-white transition-colors cursor-pointer">해제</button>
               </div>
             </div>
 
-            <div class="btn-group flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-              <button type="button" class="px-3.5 py-1.5 bg-slate-100 text-slate-700 font-medium rounded-lg text-xs sm:text-sm hover:bg-slate-200 transition-colors cursor-pointer" data-action="hide-official-editor">취소</button>
-              <button type="button" class="px-3.5 py-1.5 bg-slate-200 border border-slate-300 text-slate-800 font-medium rounded-lg text-xs sm:text-sm hover:bg-slate-300 transition-colors flex items-center gap-1 cursor-pointer" id="officialPreviewBtn">👁️ 미리보기</button>
-              <button type="submit" id="officialSubmitBtn" class="px-4 py-1.5 bg-slate-900 text-white font-semibold rounded-lg text-xs sm:text-sm hover:bg-slate-800 shadow-sm transition-colors cursor-pointer flex items-center gap-1.5">
-                <span>📄</span> 공문 생성 및 보안 링크 발급
-              </button>
+            <!-- 고밀도 고정 레이아웃 테이블 -->
+            <div class="w-full overflow-x-auto">
+              <table class="admin-table w-full table-fixed text-left border-collapse">
+                <thead>
+                  <tr class="text-[11px] font-semibold tracking-wider uppercase">
+                    <th class="px-3 py-2.5 w-10 text-center">
+                      <input type="checkbox" id="selectAllPosts" class="w-3.5 h-3.5 rounded accent-[#B83227] cursor-pointer" title="전체 선택/해제">
+                    </th>
+                    <th class="px-3 py-2.5 w-14 text-center">ID</th>
+                    <th class="px-3 py-2.5 w-16 text-center">사진</th>
+                    <th class="px-3 py-2.5 w-24 text-center">분류</th>
+                    <th class="px-3 py-2.5">제목 및 본문 요약</th>
+                    <th class="px-3 py-2.5 w-28 text-center">발행일</th>
+                    <th class="px-3 py-2.5 w-32 text-center">관리</th>
+                  </tr>
+                </thead>
+                <tbody id="postTableBody" class="text-[13px]">
+                  <tr><td colspan="7" class="p-8 text-center text-xs text-[#636058]">게시글을 불러오는 중...</td></tr>
+                </tbody>
+              </table>
             </div>
-          </form>
 
-          <div id="officialStatusMsg" class="status-msg text-sm font-medium mt-2"></div>
+            <div class="flex flex-wrap justify-between items-center gap-3 px-5 py-3 bg-[#FAF8F4] border-t border-[#E2DDD2]">
+              <div class="text-xs font-medium text-[#636058]" id="postListMeta">0개 항목</div>
+              <div id="postPaginationControls" class="flex flex-wrap items-center gap-1.5"></div>
+            </div>
+          </div>
         </div>
+
+        <!-- B. 게시글 작성/수정 2-Column 에디터 뷰 (Lexical-Ready) -->
+        <div id="postEditorView" class="view-section">
+          <div class="max-w-6xl mx-auto bg-white border border-[#E2DDD2] rounded-lg overflow-hidden">
+            <!-- 상단 헤더 -->
+            <div class="flex flex-wrap justify-between items-center gap-3 px-5 py-3.5 border-b border-[#E2DDD2] bg-[#FAF8F4]">
+              <div class="flex items-center gap-3">
+                <h2 id="postFormTitle" class="text-[15px] font-bold text-[#181816]">새 글 작성</h2>
+                <span class="text-xs text-[#636058]">임시 초안 자동 저장 지원</span>
+              </div>
+              <button type="button" class="admin-btn-secondary h-8 px-3 text-xs" data-action="hide-post-editor">← 목록으로</button>
+            </div>
+
+            <!-- 로컬 임시저장 초안 복구 배너 -->
+            <div id="postDraftNotice" class="hidden mx-5 mt-4 p-3 rounded-lg bg-[#FDF8EC] border border-[#E5D3A8] flex flex-wrap items-center justify-between gap-2 text-xs text-[#5C4412]">
+              <span id="postDraftNoticeText" class="font-medium">저장되지 않은 임시 초안이 있습니다.</span>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="btnRestorePostDraft" class="admin-btn-primary h-7 px-2.5 text-xs">초안 불러오기</button>
+                <button type="button" id="btnDiscardPostDraft" class="admin-btn-secondary h-7 px-2.5 text-xs">초안 삭제</button>
+              </div>
+            </div>
+
+            <form id="postForm">
+              <input type="hidden" id="postId" value="">
+
+              <div class="grid grid-cols-1 lg:grid-cols-12">
+                <!-- 좌측 메인 편집 컬럼 (8 cols) -->
+                <div class="lg:col-span-8 p-5 sm:p-6 space-y-5 min-w-0">
+                  <!-- 제목 입력 -->
+                  <div class="space-y-1.5">
+                    <label for="postTitle" class="block text-xs font-semibold text-[#45433E]">게시글 제목 <span class="text-[#B83227]">*</span></label>
+                    <input type="text" id="postTitle" required placeholder="게시글 제목을 입력하세요" class="admin-input h-11 px-3.5 text-base sm:text-lg font-semibold">
+                    <p class="text-[11px] text-[#636058]">제목에 [태그]나 이모지를 넣지 마시고, 본문 첫 줄에 제목을 중복 입력하지 마세요.</p>
+                  </div>
+
+                  <!-- 본문 에디터 툴바 & Lexical-Ready 마운트 슬롯 -->
+                  <div class="space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-1">
+                      <label for="postContent" class="block text-xs font-semibold text-[#45433E]">본문 HTML / 마크다운 <span class="text-[#B83227]">*</span></label>
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" id="btnCleanPostHtml" class="admin-btn-secondary h-7 px-2.5 text-xs">HTML 자동 정제</button>
+                        <label for="postBodyImage" class="admin-btn-secondary h-7 px-2.5 text-xs cursor-pointer">본문 이미지 삽입 (EXIF 제거)</label>
+                        <button type="button" data-trigger-preview="formPreviewBtn" class="admin-btn-secondary h-7 px-2.5 text-xs">라이트/다크 미리보기</button>
+                      </div>
+                    </div>
+
+                    <div id="postContentEditorMount" data-editor-mount="lexical-ready" class="blogger-editor-container w-full">
+                      <input type="hidden" id="postContent">
+                      <!-- Legacy Toolbar (Hidden by HtmlSourceEditor; preserved for compatibility) -->
+                      <div id="postTiptapToolbar" class="hidden"></div>
+                      <div id="postTiptapEditor" class="hidden"></div>
+                    </div>
+                    <p class="text-[11px] text-[#636058]">외부 AI에서 복사한 HTML 붙여넣기 후 ‘HTML 자동 정제’를 누르면 다크모드 충돌 스타일과 위험 태그가 정리됩니다.</p>
+                  </div>
+                </div>
+
+                <!-- 우측 메타데이터 사이드바 (4 cols) -->
+                <aside class="lg:col-span-4 bg-[#FAF8F4] border-t lg:border-t-0 lg:border-l border-[#E2DDD2] p-5 space-y-5">
+                  <div class="space-y-3.5">
+                    <h3 class="text-xs font-bold tracking-wider uppercase text-[#636058]">발행 설정</h3>
+
+                    <div class="space-y-1">
+                      <label for="postType" class="block text-xs font-semibold text-[#45433E]">게시글 분류 <span class="text-[#B83227]">*</span></label>
+                      <select id="postType" class="admin-select h-9 px-3 text-xs sm:text-sm font-medium">
+                        <option value="news">인도네시아 소식 (news)</option>
+                        <option value="report">주간 리포트 (report)</option>
+                        <option value="notice">공지사항 (notice)</option>
+                      </select>
+                    </div>
+
+                    <div class="space-y-1">
+                      <label for="postDate" class="block text-xs font-semibold text-[#45433E]">발행일 <span class="font-normal text-[#636058]">(선택 · 소급 가능)</span></label>
+                      <input type="date" id="postDate" class="admin-input h-9 px-3 text-xs sm:text-sm font-mono">
+                    </div>
+                  </div>
+
+                  <!-- 대표 썸네일 커스텀 드래그앤드롭 -->
+                  <div class="space-y-2 pt-4 border-t border-[#E2DDD2]">
+                    <div class="flex items-center justify-between">
+                      <label for="postImage" class="block text-xs font-semibold text-[#45433E]">대표 썸네일</label>
+                      <button type="button" data-dropzone-clear="postImage" class="hidden text-[11px] font-semibold text-[#B83227] hover:underline cursor-pointer bg-transparent border-0">선택 해제</button>
+                    </div>
+                    <label for="postImage" data-dropzone-for="postImage" class="admin-dropzone">
+                      <input type="file" id="postImage" accept="image/*" class="sr-only">
+                      <span class="text-xs font-semibold text-[#181816]">클릭하거나 이미지를 드래그하세요</span>
+                      <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-[#EFECE3] text-[#45433E]">WebP 자동 변환 · EXIF/GPS 자동 제거</span>
+                      <span data-dropzone-filename="postImage" class="text-[11px] text-[#636058] truncate max-w-full">선택된 파일 없음</span>
+                    </label>
+                    <img id="preview-img" alt="대표 이미지 미리보기" width="320" height="180" class="hidden">
+                    <p id="postImageStatus" class="text-[11px] font-medium text-emerald-700 hidden"></p>
+                    <p class="text-[11px] text-[#636058] leading-relaxed">보안에 문제가 없는 사진만 사용하시고, 첨부 시 본문 하단에 출처(예: Photo by / 제공)를 표기해 주세요.</p>
+                  </div>
+
+                  <!-- 본문 인라인 이미지 드롭존 -->
+                  <div class="space-y-2 pt-4 border-t border-[#E2DDD2]">
+                    <label for="postBodyImage" class="block text-xs font-semibold text-[#45433E]">본문 이미지 삽입</label>
+                    <label for="postBodyImage" data-dropzone-for="postBodyImage" class="admin-dropzone py-3">
+                      <input type="file" id="postBodyImage" accept="image/*" class="sr-only">
+                      <span class="text-xs font-semibold text-[#181816]">본문에 넣을 이미지 드래그 또는 클릭</span>
+                      <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-[#EFECE3] text-[#45433E]">EXIF 제거 WebP → &lt;figure&gt; 자동 삽입</span>
+                      <span data-dropzone-filename="postBodyImage" class="text-[11px] text-[#636058] truncate max-w-full">이미지 선택 시 본문에 바로 삽입됩니다</span>
+                    </label>
+                    <p id="postBodyImageStatus" class="text-[11px] font-medium text-emerald-700 hidden"></p>
+                  </div>
+
+                  <!-- 자동 정제 옵션 -->
+                  <div class="pt-4 border-t border-[#E2DDD2]">
+                    <label class="flex items-start gap-2 text-xs text-[#45433E] cursor-pointer select-none leading-relaxed">
+                      <input type="checkbox" id="postAutoCleanOnSave" checked class="w-4 h-4 mt-0.5 rounded accent-[#B83227] cursor-pointer">
+                      <span>저장 시 AI 인라인 스타일(color/background/font) 및 위험 태그 자동 정제</span>
+                    </label>
+                  </div>
+
+                  <div id="postStatus" class="text-xs font-medium text-[#636058]"></div>
+                </aside>
+              </div>
+
+              <!-- 하단 고정 액션 바 -->
+              <div class="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 px-5 py-3 bg-[#FAF8F4] border-t border-[#E2DDD2]">
+                <button type="button" class="admin-btn-secondary h-9 px-3.5 text-xs" data-action="hide-post-editor">취소</button>
+                <div class="flex items-center gap-2">
+                  <button type="button" id="formPreviewBtn" class="admin-btn-secondary h-9 px-3.5 text-xs">미리보기</button>
+                  <button type="submit" id="postSubmitBtn" class="admin-btn-primary h-9 px-5 text-xs sm:text-sm">글 저장하기</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+
       </div>
 
-    </div>
+      <!-- ================= 탭 2: 프로그램 관리 ================= -->
+      <div id="tab-programs" class="tab-content">
 
-  </div>
+        <!-- A. 프로그램 목록 뷰 -->
+        <div id="programListView" class="view-section active min-w-0">
+          <div class="bg-white border border-[#E2DDD2] rounded-lg overflow-hidden min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-b border-[#E2DDD2]">
+              <div class="flex items-center gap-2.5">
+                <h2 class="text-[15px] font-bold text-[#181816] tracking-tight">프로그램 관리</h2>
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold font-mono bg-[#EFECE3] text-[#45433E]" id="programHeaderBadge">0개</span>
+              </div>
+              <span class="text-xs text-[#636058]">프로그램명을 클릭하면 상세 미리보기가 열립니다.</span>
+            </div>
+
+            <div class="px-5 py-3 bg-[#F3F0E8] border-b border-[#E2DDD2] min-w-0">
+              <div class="flex flex-wrap items-center gap-2 min-w-0">
+                <div class="flex-1 min-w-[200px] h-8 flex items-center bg-white rounded-lg px-2.5 gap-2 border border-[#D4CFC4] focus-within:border-[#B83227] focus-within:ring-2 focus-within:ring-[#B83227]/15">
+                  <svg class="w-3.5 h-3.5 text-[#636058] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input id="programSearchInput" type="search" placeholder="프로그램명, 슬러그, 카테고리 검색" class="w-full min-w-0 bg-transparent text-xs text-[#181816] border-0 outline-none focus:outline-none placeholder:text-[#8A857C]">
+                </div>
+                <div class="flex items-center gap-2 shrink-0 ml-auto sm:ml-0">
+                  <button type="button" id="programResetBtn" class="admin-btn-secondary h-8 px-3 text-xs" title="검색어 초기화">초기화</button>
+                  <button type="button" class="admin-btn-primary h-8 px-3.5 text-xs" data-action="show-program-editor">
+                    <span>+ 새 프로그램 등록</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="programBatchBar" class="hidden px-5 py-2.5 bg-[#1C2733] text-[#F2EFE9] flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+              <div class="flex items-center gap-2">
+                <span class="inline-block w-2 h-2 rounded-full bg-[#B83227]"></span>
+                <span id="selectedProgramCountText">0개 선택됨</span>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" id="btnBatchDeletePrograms" class="px-2.5 py-1 bg-[#B83227] hover:bg-[#96271E] text-white rounded transition-colors cursor-pointer">선택 삭제</button>
+                <button type="button" id="btnDeselectAllPrograms" class="px-2 py-1 text-[#C4C0B7] hover:text-white transition-colors cursor-pointer">해제</button>
+              </div>
+            </div>
+
+            <div class="w-full overflow-x-auto">
+              <table class="admin-table w-full table-fixed text-left border-collapse">
+                <thead>
+                  <tr class="text-[11px] font-semibold tracking-wider uppercase">
+                    <th class="px-3 py-2.5 w-10 text-center">
+                      <input type="checkbox" id="selectAllPrograms" class="w-3.5 h-3.5 rounded accent-[#B83227] cursor-pointer" title="전체 선택/해제">
+                    </th>
+                    <th class="px-3 py-2.5 w-12 text-center">ID</th>
+                    <th class="px-3 py-2.5 w-14 text-center">아이콘</th>
+                    <th class="px-3 py-2.5 w-32">슬러그</th>
+                    <th class="px-3 py-2.5 w-24 text-center">카테고리</th>
+                    <th class="px-3 py-2.5">프로그램명 및 설명 요약</th>
+                    <th class="px-3 py-2.5 w-20 text-center">상태</th>
+                    <th class="px-3 py-2.5 w-32 text-center">관리</th>
+                  </tr>
+                </thead>
+                <tbody id="programTableBody" class="text-[13px]">
+                  <tr><td colspan="8" class="p-8 text-center text-xs text-[#636058]">프로그램을 불러오는 중...</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="flex justify-between items-center px-5 py-3 bg-[#FAF8F4] border-t border-[#E2DDD2]">
+              <div class="text-xs font-medium text-[#636058]" id="programListMeta">0개 항목</div>
+              <button type="button" id="programLoadMoreBtn" class="admin-btn-secondary h-8 px-3 text-xs">더 보기</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- B. 프로그램 작성/수정 2-Column 에디터 뷰 (Lexical-Ready) -->
+        <div id="programEditorView" class="view-section">
+          <div class="max-w-6xl mx-auto bg-white border border-[#E2DDD2] rounded-lg overflow-hidden">
+            <div class="flex flex-wrap justify-between items-center gap-3 px-5 py-3.5 border-b border-[#E2DDD2] bg-[#FAF8F4]">
+              <h2 id="programFormTitle" class="text-[15px] font-bold text-[#181816]">새 프로그램 등록</h2>
+              <button type="button" class="admin-btn-secondary h-8 px-3 text-xs" data-action="hide-program-editor">← 목록으로</button>
+            </div>
+
+            <form id="programForm">
+              <input type="hidden" id="programId" value="">
+
+              <div class="grid grid-cols-1 lg:grid-cols-12">
+                <!-- 좌측 메인 컬럼 (8 cols) -->
+                <div class="lg:col-span-8 p-5 sm:p-6 space-y-5 min-w-0">
+                  <div class="space-y-1.5">
+                    <label for="programTitle" class="block text-xs font-semibold text-[#45433E]">프로그램명 <span class="text-[#B83227]">*</span></label>
+                    <input type="text" id="programTitle" required placeholder="예: 비비드 캠프 2026" class="admin-input h-11 px-3.5 text-base sm:text-lg font-semibold">
+                  </div>
+
+                  <div class="space-y-2">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                      <label for="programDescription" class="block text-xs font-semibold text-[#45433E]">상세 설명 HTML / 마크다운</label>
+                      <button type="button" data-trigger-preview="programPreviewBtn" class="admin-btn-secondary h-7 px-2.5 text-xs">미리보기</button>
+                    </div>
+
+                    <div id="programContentEditorMount" data-editor-mount="lexical-ready" class="blogger-editor-container w-full">
+                      <input type="hidden" id="programDescription">
+                      <div id="programTiptapToolbar" class="hidden"></div>
+                      <div id="programTiptapEditor" class="hidden"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 우측 메타데이터 사이드바 (4 cols) -->
+                <aside class="lg:col-span-4 bg-[#FAF8F4] border-t lg:border-t-0 lg:border-l border-[#E2DDD2] p-5 space-y-4">
+                  <h3 class="text-xs font-bold tracking-wider uppercase text-[#636058]">프로그램 속성</h3>
+
+                  <div class="space-y-1">
+                    <label for="programSlug" class="block text-xs font-semibold text-[#45433E]">슬러그 (영문 ID) <span class="text-[#B83227]">*</span></label>
+                    <input type="text" id="programSlug" required placeholder="예: vivid-camp" class="admin-input h-9 px-3 text-xs sm:text-sm font-mono">
+                  </div>
+
+                  <div class="space-y-1">
+                    <label for="programCategory" class="block text-xs font-semibold text-[#45433E]">카테고리 <span class="text-[#B83227]">*</span></label>
+                    <input type="text" id="programCategory" required placeholder="예: YOUTH / CAMP" class="admin-input h-9 px-3 text-xs sm:text-sm">
+                  </div>
+
+                  <div class="space-y-1">
+                    <label for="programStatus" class="block text-xs font-semibold text-[#45433E]">모집 상태</label>
+                    <select id="programStatus" class="admin-select h-9 px-3 text-xs sm:text-sm font-medium">
+                      <option value="recruiting">recruiting (모집중)</option>
+                      <option value="ongoing">ongoing (진행중)</option>
+                      <option value="preparing">preparing (준비중)</option>
+                    </select>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                      <label for="programOrder" class="block text-xs font-semibold text-[#45433E]">표시 순서</label>
+                      <input type="number" id="programOrder" value="0" class="admin-input h-9 px-3 text-xs sm:text-sm font-mono">
+                    </div>
+                    <div class="space-y-1">
+                      <label for="programIcon" class="block text-xs font-semibold text-[#45433E]">내부 아이콘</label>
+                      <input type="text" id="programIcon" value="🎓" title="관리자 내부 구분용 아이콘" class="admin-input h-9 px-2 text-center text-sm">
+                    </div>
+                  </div>
+
+                  <!-- 본문 이미지 드롭존 -->
+                  <div class="space-y-2 pt-4 border-t border-[#E2DDD2]">
+                    <label for="programImage" class="block text-xs font-semibold text-[#45433E]">본문 이미지 업로드</label>
+                    <label for="programImage" data-dropzone-for="programImage" class="admin-dropzone">
+                      <input type="file" id="programImage" accept="image/*" class="sr-only">
+                      <span class="text-xs font-semibold text-[#181816]">클릭하거나 이미지를 드래그하세요</span>
+                      <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-[#EFECE3] text-[#45433E]">WebP 자동 변환 · EXIF/GPS 자동 제거</span>
+                      <span data-dropzone-filename="programImage" class="text-[11px] text-[#636058] truncate max-w-full">선택 시 본문 HTML에 자동 삽입됩니다</span>
+                    </label>
+                    <p id="programImageStatus" class="text-[11px] font-medium text-emerald-700 hidden"></p>
+                  </div>
+
+                  <div id="programStatusMsg" class="text-xs font-medium text-[#636058]"></div>
+                </aside>
+              </div>
+
+              <div class="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 px-5 py-3 bg-[#FAF8F4] border-t border-[#E2DDD2]">
+                <button type="button" class="admin-btn-secondary h-9 px-3.5 text-xs" data-action="hide-program-editor">취소</button>
+                <div class="flex items-center gap-2">
+                  <button type="button" id="programPreviewBtn" class="admin-btn-secondary h-9 px-3.5 text-xs">미리보기</button>
+                  <button type="submit" id="programSubmitBtn" class="admin-btn-primary h-9 px-5 text-xs sm:text-sm">프로그램 저장하기</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ================= 탭 3: 공문 관리 ================= -->
+      <div id="tab-official" class="tab-content">
+
+        <!-- A. 공문 목록 뷰 -->
+        <div id="officialListView" class="view-section active min-w-0">
+          <div class="bg-white border border-[#E2DDD2] rounded-lg overflow-hidden min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-b border-[#E2DDD2]">
+              <div class="flex items-center gap-2.5">
+                <h2 class="text-[15px] font-bold text-[#181816] tracking-tight">발송 공문 관리</h2>
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold font-mono bg-[#EFECE3] text-[#45433E]" id="officialHeaderBadge">0개</span>
+              </div>
+              <span class="text-xs text-[#636058]">행을 클릭하면 공문 상세 미리보기가 열립니다.</span>
+            </div>
+
+            <div class="px-5 py-3 bg-[#F3F0E8] border-b border-[#E2DDD2] min-w-0">
+              <div class="flex flex-wrap items-center gap-2 min-w-0">
+                <div class="flex-1 min-w-[200px] h-8 flex items-center bg-white rounded-lg px-2.5 gap-2 border border-[#D4CFC4] focus-within:border-[#B83227] focus-within:ring-2 focus-within:ring-[#B83227]/15">
+                  <svg class="w-3.5 h-3.5 text-[#636058] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input id="officialSearchInput" type="search" placeholder="문서번호, 수신처, 공문 제목 검색" class="w-full min-w-0 bg-transparent text-xs text-[#181816] border-0 outline-none focus:outline-none placeholder:text-[#8A857C]">
+                </div>
+                <div class="flex items-center gap-2 shrink-0 ml-auto sm:ml-0">
+                  <button type="button" id="officialResetBtn" class="admin-btn-secondary h-8 px-3 text-xs" title="검색어 초기화">초기화</button>
+                  <button type="button" class="admin-btn-primary h-8 px-3.5 text-xs" data-action="show-official-editor">
+                    <span>+ 새 공문 작성</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="w-full overflow-x-auto">
+              <table class="admin-table w-full table-fixed text-left border-collapse">
+                <thead>
+                  <tr class="text-[11px] font-semibold tracking-wider uppercase">
+                    <th class="px-3 py-2.5 w-14 text-center">ID</th>
+                    <th class="px-3 py-2.5 w-36">문서번호</th>
+                    <th class="px-3 py-2.5 w-44">수신처</th>
+                    <th class="px-3 py-2.5">제목 및 발신 정보</th>
+                    <th class="px-3 py-2.5 w-28 text-center">작성일</th>
+                    <th class="px-3 py-2.5 w-48 text-center">관리</th>
+                  </tr>
+                </thead>
+                <tbody id="officialTableBody" class="text-[13px]">
+                  <tr><td colspan="6" class="p-8 text-center text-xs text-[#636058]">발송 공문을 불러오는 중...</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="flex justify-between items-center px-5 py-3 bg-[#FAF8F4] border-t border-[#E2DDD2]">
+              <div class="text-xs font-medium text-[#636058]" id="officialListMeta">0개 항목</div>
+              <button type="button" class="admin-btn-secondary h-8 px-3 text-xs" onclick="window.loadOfficialList()">새로고침</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- B. 공문 작성/수정 뷰 -->
+        <div id="officialEditorView" class="view-section">
+          <div class="max-w-5xl mx-auto bg-white border border-[#E2DDD2] rounded-lg overflow-hidden">
+            <div class="flex flex-wrap justify-between items-center gap-3 px-5 py-3.5 border-b border-[#E2DDD2] bg-[#FAF8F4]">
+              <div>
+                <h2 id="officialFormTitle" class="text-[15px] font-bold text-[#181816]">새 공문 작성 (비공개 보안 발송)</h2>
+                <p class="text-xs text-[#636058] mt-0.5">작성 완료 시 난수 보안 토큰이 포함된 전용 열람 URL이 즉시 발급됩니다.</p>
+              </div>
+              <button type="button" class="admin-btn-secondary h-8 px-3 text-xs" data-action="hide-official-editor">← 목록으로</button>
+            </div>
+
+            <form id="officialForm">
+              <input type="hidden" id="officialEditId">
+
+              <div class="p-5 sm:p-6 space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 p-4 bg-[#FAF8F4] rounded-lg border border-[#E2DDD2]">
+                  <div class="sm:col-span-4 space-y-1">
+                    <label for="officialDocNo" class="block text-xs font-semibold text-[#45433E]">문서번호 <span class="text-[#B83227]">*</span></label>
+                    <input type="text" id="officialDocNo" required placeholder="예: KWM-2026-0801호" class="admin-input h-9 px-3 text-xs sm:text-sm font-mono">
+                  </div>
+                  <div class="sm:col-span-8 space-y-1">
+                    <label for="officialReceiver" class="block text-xs font-semibold text-[#45433E]">수신 (Receiver) <span class="text-[#B83227]">*</span></label>
+                    <input type="text" id="officialReceiver" required placeholder="예: 00교회 담임목사 및 선교담당자 귀하" class="admin-input h-9 px-3 text-xs sm:text-sm">
+                  </div>
+                  <div class="sm:col-span-4 space-y-1">
+                    <label for="officialSender" class="block text-xs font-semibold text-[#45433E]">발신 (Sender)</label>
+                    <input type="text" id="officialSender" value="케이웨이브 미션 대표선교사" class="admin-input h-9 px-3 text-xs sm:text-sm">
+                  </div>
+                  <div class="sm:col-span-8 space-y-1">
+                    <label for="officialTitle" class="block text-xs font-semibold text-[#45433E]">공문 제목 <span class="text-[#B83227]">*</span></label>
+                    <input type="text" id="officialTitle" required placeholder="예: 2026년 하반기 K-WAVE 고등교육선교 협력 및 단원 파견의 건" class="admin-input h-9 px-3 text-xs sm:text-sm font-semibold">
+                  </div>
+                </div>
+
+                <div class="space-y-2">
+                  <div class="flex flex-wrap justify-between items-center gap-2">
+                    <label for="officialContent" class="block text-xs font-semibold text-[#45433E]">공문 본문 HTML <span class="text-[#B83227]">*</span></label>
+                    <button type="button" id="btnApplyOfficialTemplate" class="admin-btn-secondary h-7 px-2.5 text-xs">표준 공문 템플릿 불러오기</button>
+                  </div>
+                  <div class="blogger-editor-container w-full">
+                    <input type="hidden" id="officialContent">
+                    <div id="officialTiptapToolbar" class="hidden"></div>
+                    <div id="officialTiptapEditor" class="hidden"></div>
+                  </div>
+                </div>
+
+                <!-- 첨부파일 커스텀 드롭존 -->
+                <div class="space-y-2 pt-3 border-t border-[#E2DDD2]">
+                  <label for="officialAttachment" class="block text-xs font-semibold text-[#45433E]">첨부파일 (선택)</label>
+                  <label for="officialAttachment" data-dropzone-for="officialAttachment" class="admin-dropzone py-3">
+                    <input type="file" id="officialAttachment" name="attachment" class="sr-only">
+                    <span class="text-xs font-semibold text-[#181816]">클릭하거나 첨부파일을 드래그하세요</span>
+                    <span data-dropzone-filename="officialAttachment" class="text-[11px] text-[#636058] truncate max-w-full">선택된 파일 없음</span>
+                  </label>
+                  <div id="officialAttachmentDisplay" class="hidden flex items-center gap-2 mt-2 px-3 py-2 bg-[#FAF8F4] rounded-lg border border-[#E2DDD2]">
+                    <span class="text-xs text-[#181816] truncate flex-1 font-medium" id="officialAttachmentName">첨부파일 이름</span>
+                    <input type="hidden" id="officialKeepAttachment" value="true">
+                    <button type="button" id="btnRemoveOfficialAttachment" class="admin-btn-danger h-7 px-2.5 text-xs">삭제</button>
+                  </div>
+                </div>
+
+                <div id="officialStatusMsg" class="text-xs font-medium text-[#636058]"></div>
+              </div>
+
+              <div class="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 px-5 py-3 bg-[#FAF8F4] border-t border-[#E2DDD2]">
+                <button type="button" class="admin-btn-secondary h-9 px-3.5 text-xs" data-action="hide-official-editor">취소</button>
+                <div class="flex items-center gap-2">
+                  <button type="button" id="officialPreviewBtn" class="admin-btn-secondary h-9 px-3.5 text-xs">미리보기</button>
+                  <button type="submit" id="officialSubmitBtn" class="admin-btn-primary h-9 px-5 text-xs sm:text-sm">공문 생성 및 보안 링크 발급</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </main>
   </div><!-- /#adminWorkspace -->
 
   <!-- 3. 프로덕션 동일 렌더러 기반 미리보기 모달 (한지 라이트 / 웜 차콜 다크 전환 지원) -->
   <div id="previewModal" class="modal" data-preview-theme="light">
-    <div class="modal-content no-scrollbar overscroll-contain rounded-2xl p-6 sm:p-8 space-y-5">
+    <div class="modal-content no-scrollbar overscroll-contain p-6 sm:p-8 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b" style="border-color: var(--preview-hairline);">
         <div class="flex flex-wrap items-center gap-2">
-          <span id="modalTypeChip" class="type-chip px-2.5 py-0.5 text-xs font-semibold rounded-full">인도네시아 소식</span>
+          <span id="modalTypeChip" class="type-chip">인도네시아 소식</span>
           <span id="modalDate" class="modal-date text-xs font-mono"></span>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -766,8 +631,8 @@
             <button type="button" id="previewThemeDarkBtn" class="preview-theme-btn">웜 차콜 다크</button>
           </div>
           <a id="modalOpenPublicLink" href="/blog/" target="_blank" rel="noopener noreferrer" class="preview-action-link hidden">공개 페이지 열기 ↗</a>
-          <button type="button" id="modalQuickEditBtn" class="preview-action-link hidden">✏️ 바로 수정</button>
-          <button type="button" class="modal-close text-xl font-bold leading-none" id="modalCloseBtn" aria-label="미리보기 닫기">&times;</button>
+          <button type="button" id="modalQuickEditBtn" class="preview-action-link hidden">바로 수정</button>
+          <button type="button" class="modal-close text-lg font-bold leading-none" id="modalCloseBtn" aria-label="미리보기 닫기">&times;</button>
         </div>
       </div>
       <h2 id="modalTitle" class="modal-title text-2xl sm:text-3xl font-bold"></h2>
@@ -777,12 +642,12 @@
   </div>
 
   <script src="./assets/js/vendor/marked.min.js" defer></script>
-  <script src="./assets/js/api.min.js?v=20261215-v9" defer></script>
-  <script src="./assets/js/uiHelper.min.js?v=20261215-v9" defer></script>
-  <script src="./assets/js/html-source-editor.min.js?v=20261215-v9" defer></script>
-  <script src="./assets/js/postManager.min.js?v=20261215-v9" defer></script>
-  <script src="./assets/js/programManager.min.js?v=20261215-v9" defer></script>
-  <script src="./assets/js/officialManager.min.js?v=20261215-v9" defer></script>
-  <script src="./assets/js/main.min.js?v=20261215-v9" defer></script>
+  <script src="./assets/js/api.min.js?v=20261216-v14" defer></script>
+  <script src="./assets/js/uiHelper.min.js?v=20261216-v14" defer></script>
+  <script src="./assets/js/html-source-editor.min.js?v=20261216-v14" defer></script>
+  <script src="./assets/js/postManager.min.js?v=20261216-v14" defer></script>
+  <script src="./assets/js/programManager.min.js?v=20261216-v14" defer></script>
+  <script src="./assets/js/officialManager.min.js?v=20261216-v14" defer></script>
+  <script src="./assets/js/main.min.js?v=20261216-v14" defer></script>
 </body>
 </html>
