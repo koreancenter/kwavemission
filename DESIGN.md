@@ -86,7 +86,8 @@ Implemented via `<html data-season="spring|summer|autumn|winter">` auto-detected
   4. `K-Alliance` (`/k-alliance.html` — unified theme & header/footer, URL preserved)
   5. `동역` (`/partner/` — inquiry, account/contact copy with toast feedback)
   - Utilities: Light/Dark Theme Toggle + 1 Terracotta Primary CTA.
-- **Footer / Utility Pages:** `/programs/`, `/privacy/`, `/terms/`, `/contact/` (`문의하기`).
+- **Footer / Utility Pages:** `/programs/`, `/privacy/`, `/terms/`, `/contact/` (`문의하기`), `/en/` (single-page institutional English overview; strictly NO `/id/` Indonesian pages).
+  - **English Overview (`/en/`) Field-Safety Rule:** Frame calmly as a Higher Education, Academic & Cultural Partnership / Global Mission Network (est. 2011). Never include sensitive rural village names, specific local church locations, or proselytizing/persecution wording; use only neutral verified imagery (`landscape-09`, `landscape-10`, `hero-indonesia-landscape` — never `landscape-06`–`08`).
 - **Landing Page (`index.html`) Narrative Rhythm (6 Bands):**
   1. **Wide Masthead Hero + Panoramic Strip** (`aspect-[21/9]` desktop, `aspect-[16/10]` mobile; compressed top padding so photo upper half appears above the fold).
   2. **Our Approach** (Warm Sand / Elevated Charcoal alternate band, teaser linking to `/ministry/`).
@@ -131,4 +132,8 @@ Implemented via `<html data-season="spring|summer|autumn|winter">` auto-detected
 - **Mandatory Fail-Closed EXIF Stripping:** All image uploads in `admin.html` are re-encoded client-side via `<canvas>` to WebP (`max 1600px`, quality `0.85`) before upload. If re-encoding fails, block the upload—never silently upload raw files.
 - **Zero-AI Policy:** No AI generation endpoints, persona docs, or AI UI buttons anywhere in the repository.
 - **Preserved Subsystems:** `official.html` (tokenized official documents + Print CSS + QR), `functions/api/official*`, `functions/api/_admin-auth.js`, `login.js`, `logout.js`, `refresh.js`, `docs/schema.sql`, and `wrangler.toml` bindings remain intact.
-- **Edge Protection:** `functions/_middleware.js` returns `404 Not Found` (`Cache-Control: no-store`) for internal root files and directories (`/src/`, `/scripts/`, `/docs/`, `/.github/`, `/.vscode/`, `/node_modules/`, `/functions/`, `/wrangler.toml`, `/package.json`, `/DESIGN.md`, `/README.md`, `/.dev.vars`, `/kwave.db`, etc.). `robots.txt` disallows `/admin.html`, `/official.html`, `/api/`. Protect `/admin*` with Cloudflare Zero Trust Access in production.
+- **Edge Protection & Operational Safety:**
+  - `functions/_middleware.js` returns `404 Not Found` (`Cache-Control: no-store`) for internal root files and directories (`/src/`, `/scripts/`, `/docs/`, `/.github/`, `/.vscode/`, `/node_modules/`, `/functions/`, `/wrangler.toml`, `/package.json`, `/DESIGN.md`, `/README.md`, `/.dev.vars`, `/kwave.db`, etc.).
+  - Dynamic SEO endpoints: `functions/sitemap.xml.js` (`/sitemap.xml`) and `functions/rss.xml.js` (`/rss.xml`) query D1 with `3600s` edge caching; `functions/blog/[id].js` injects XSS-safe `Article` JSON-LD (`<` escaped as `\u003c`).
+  - `robots.txt` disallows `/admin.html`, `/official.html`, `/api/` and advertises `Sitemap: https://kwavemission.org/sitemap.xml`.
+  - Automated weekly D1 backups run via `.github/workflows/d1-backup.yml` (90-day GitHub Actions artifact retention, optional OpenSSL AES-256-CBC encryption, never committed to Git). Protect `/admin*` with Cloudflare Zero Trust Access in production.

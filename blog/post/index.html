@@ -10,6 +10,7 @@
   <title>미션 저널 | K-WAVE MISSION</title>
   <meta name="description" content="K-Wave Mission 인도네시아 현장 소식, 주간 리포트, 공지사항 전문 읽기.">
   <link rel="canonical" href="https://kwavemission.org/blog/">
+  <link rel="alternate" type="application/rss+xml" title="K-Wave Mission Journal RSS" href="https://kwavemission.org/rss.xml">
   <meta property="og:site_name" content="K-WAVE MISSION">
   <meta property="og:type" content="article">
   <meta property="og:title" content="미션 저널 | K-WAVE MISSION">
@@ -59,8 +60,12 @@
         <a href="/partner/" class="py-1 border-b-2 transition-colors border-transparent text-ink-secondary hover:text-ink-primary hover:border-hairline" >동역</a>
       </nav>
 
-      <!-- Top-Right Utilities: Theme Toggle + Single Primary CTA + Mobile Trigger -->
-      <div class="flex items-center gap-3">
+      <!-- Top-Right Utilities: Language Switcher + Theme Toggle + Single Primary CTA + Mobile Trigger -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <a href="/en/" hreflang="en" class="hidden sm:inline-flex items-center justify-center h-10 px-2.5 border border-hairline hover:border-ink-secondary text-ink-secondary hover:text-ink-primary text-xs font-semibold tracking-wider rounded-md transition-colors" title="English Overview">
+          EN
+        </a>
+
         <button id="theme-toggle" type="button" class="inline-flex items-center justify-center w-10 h-10 border border-hairline hover:border-ink-secondary text-ink-secondary hover:text-ink-primary rounded-md transition-colors cursor-pointer bg-transparent" title="화면 테마 전환 (라이트/다크)">
           <!-- Sun Icon (shown in Dark mode to switch to Light) -->
           <svg class="theme-icon-sun w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -122,6 +127,10 @@
         <a href="/partner/" class="mobile-menu-item flex items-center justify-between min-h-[52px] py-3 text-base font-medium text-ink-primary hover:text-accent transition-colors" >
           <span>동역 및 문의</span>
           <span class="text-xs text-ink-muted">Partner</span>
+        </a>
+        <a href="/en/" hreflang="en" class="mobile-menu-item flex items-center justify-between min-h-[52px] py-3 text-base font-medium text-ink-secondary hover:text-accent transition-colors">
+          <span>English Overview</span>
+          <span class="text-xs text-ink-muted">EN</span>
         </a>
       </div>
     </nav>
@@ -205,6 +214,7 @@
             <li><a href="/terms/" class="text-ink-secondary hover:text-ink-primary transition-colors">이용약관</a></li>
             <li><a href="/privacy/" class="text-ink-secondary hover:text-ink-primary transition-colors">개인정보처리방침</a></li>
             <li><a href="/contact/" class="text-ink-secondary hover:text-ink-primary transition-colors">문의하기</a></li>
+            <li><a href="/en/" hreflang="en" class="text-ink-secondary hover:text-ink-primary transition-colors">English</a></li>
           </ul>
         </div>
       </div>

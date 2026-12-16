@@ -15,8 +15,10 @@ Follow these rules strictly on every edit, refactor, or feature addition in this
    - NEVER add identifiable field photos of local beneficiaries or unattributed press images.
    - NEVER display internal security jargon (`PHOTO-FREE PROTOCOL`, `SECURITY PROTOCOL VERIFIED`, `FIG. 01`, `STATUS`, coordinates) in public-facing UI.
    - In `admin.html` image uploads, ALWAYS preserve fail-closed client-side `<canvas>` WebP re-encoding (`max 1600px`, quality `0.85`) to strip all EXIF/GPS metadata. NEVER fall back to uploading raw image bytes.
-   - Keep `functions/_middleware.js` blocking public HTTP access (`404`, `Cache-Control: no-store`) to internal directories (`/src/`, `/scripts/`, `/docs/`, `/.github/`, `/.vscode/`, `/node_modules/`, `/functions/`) and internal root files (`/wrangler.toml`, `/package.json`, `/DESIGN.md`, `/README.md`, `/kwave.db`, `/.dev.vars`, etc.), while passing public routes, `/assets/*`, `/api/*`, `/blog/*`, `/admin.html`, `/official.html`, and `/robots.txt` through untouched.
-   - Keep `robots.txt` blocking `/admin.html`, `/official.html`, and `/api/`.
+   - Keep `functions/_middleware.js` blocking public HTTP access (`404`, `Cache-Control: no-store`) to internal directories (`/src/`, `/scripts/`, `/docs/`, `/.github/`, `/.vscode/`, `/node_modules/`, `/functions/`) and internal root files (`/wrangler.toml`, `/package.json`, `/DESIGN.md`, `/README.md`, `/kwave.db`, `/.dev.vars`, etc.), while passing public routes, `/en/`, `/sitemap.xml`, `/rss.xml`, `/assets/*`, `/api/*`, `/blog/*`, `/admin.html`, `/official.html`, and `/robots.txt` through untouched.
+   - **Language & Field-Safety Boundary:** Strictly NEVER create Indonesian (`/id/`) pages. Keep `/en/` framed as a Higher Education, Academic & Cultural Partnership / Global Mission Network with neutral imagery only (never `landscape-06`–`08`, never sensitive village/church names).
+   - Keep `robots.txt` blocking `/admin.html`, `/official.html`, and `/api/` and pointing to `/sitemap.xml`.
+   - Keep `.github/workflows/d1-backup.yml` uploading encrypted/compressed backups strictly as GitHub Actions artifacts (NEVER commit backups to Git).
    - NEVER commit production D1 database files (`kwave.db`) or secrets (`.dev.vars`).
 4. **Preserve Critical Backend & Official Subsystems:**
    - Do NOT break `official.html`, `assets/js/officialManager.js`, `assets/js/vendor/qrcode.min.js`, `functions/api/official*`, `functions/api/_admin-auth.js`, `login.js`, `logout.js`, `refresh.js`, `wrangler.toml`, or `/k-alliance.html` URL compatibility.

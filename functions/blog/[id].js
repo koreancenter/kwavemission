@@ -43,6 +43,49 @@ function makePlainDescription(rawContent, fallbackTitle) {
   return plain.length > 155 ? `${plain.slice(0, 155).trimEnd()}…` : plain;
 }
 
+function toIsoPublishedDate(raw) {
+  if (!raw) return undefined;
+  const trimmed = String(raw).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return `${trimmed}T00:00:00+09:00`;
+  const parsed = new Date(trimmed.includes('T') ? trimmed : `${trimmed.replace(' ', 'T')}Z`);
+  return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString();
+}
+
+function buildSafeArticleJsonLd(meta) {
+  const payload = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: meta.ogTitle,
+    description: meta.description,
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': meta.canonicalUrl
+    },
+    author: {
+      '@type': 'Organization',
+      name: 'K-WAVE MISSION',
+      url: 'https://kwavemission.org/'
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'K-WAVE MISSION',
+      url: 'https://kwavemission.org/',
+      logo: {
+        '@type': 'ImageObject',
+        url: 'https://kwavemission.org/assets/images/favicon.ico'
+      }
+    }
+  };
+  if (meta.datePublished) {
+    payload.datePublished = meta.datePublished;
+  }
+  if (meta.articleSection) {
+    payload.articleSection = meta.articleSection;
+  }
+  // CRITICAL XSS Guard: escape '<' so '</script>' can never break out of JSON-LD script block
+  return JSON.stringify(payload).replace(/</g, '\\u003c');
+}
+
 export async function onRequestGet(context) {
   const { request, env, params } = context;
   const rawId = String(params?.id || '').trim();
@@ -133,7 +176,10 @@ async function renderArticleWithRewriter(context, postId, reqUrl) {
     pageTitle,
     ogTitle: cleanTitle,
     description,
-    canonicalUrl
+    canonicalUrl,
+    datePublished: toIsoPublishedDate(post.created_at),
+    articleSection: categoryLabel,
+    includeJsonLd: true
   });
 
   return new Response(rewritten.body, {
@@ -185,6 +231,14 @@ function applyMetaRewriter(response, meta) {
     .on('link[rel="canonical"]', {
       element(el) {
         el.setAttribute('href', meta.canonicalUrl);
+      }
+    })
+    .on('head', {
+      element(el) {
+        if (meta.includeJsonLd) {
+          const safeJson = buildSafeArticleJsonLd(meta);
+          el.append(`\n  <script type="application/ld+json">${safeJson}</script>\n`, { html: true });
+        }
       }
     })
     .transform(response);

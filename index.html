@@ -10,6 +10,7 @@
   <title>K-WAVE MISSION — 한국학 기반 고등교육선교 전문가 그룹</title>
   <meta name="description" content="선교 현장과 한국교회를 잇는 풀스택 미션 플랫폼. 대한민국의 경제발전과 교회부흥의 경험을 교육을 통해 인도네시아와 세계선교의 자원으로 연결합니다.">
   <link rel="canonical" href="https://kwavemission.org/">
+  <link rel="alternate" type="application/rss+xml" title="K-Wave Mission Journal RSS" href="https://kwavemission.org/rss.xml">
   <meta property="og:site_name" content="K-WAVE MISSION">
   <meta property="og:type" content="website">
   <meta property="og:title" content="K-WAVE MISSION — 한국학 기반 고등교육선교 전문가 그룹">
@@ -29,6 +30,11 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap">
     <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
   </noscript>
+
+  <link rel="alternate" hreflang="ko" href="https://kwavemission.org/">
+  <link rel="alternate" hreflang="en" href="https://kwavemission.org/en/">
+  <link rel="alternate" hreflang="x-default" href="https://kwavemission.org/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"NGO","name":"K-WAVE MISSION","alternateName":"케이웨이브 미션","url":"https://kwavemission.org/","logo":"https://kwavemission.org/assets/images/favicon.ico","foundingDate":"2011","description":"선교 현장과 한국교회를 잇는 풀스택 미션 플랫폼 · 한국학 기반 고등교육선교 전문가 그룹","contactPoint":{"@type":"ContactPoint","telephone":"+82-70-7781-2585","email":"admin@kwavemission.org","contactType":"general inquiries","availableLanguage":["Korean","English"]}}</script>
 </head>
 <body class="bg-surface-primary text-ink-primary antialiased min-h-screen flex flex-col">
   <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[80] focus:px-4 focus:py-2.5 focus:bg-ink-primary focus:text-surface-primary focus:text-sm focus:font-semibold focus:rounded-md">
@@ -59,8 +65,12 @@
         <a href="/partner/" class="py-1 border-b-2 transition-colors border-transparent text-ink-secondary hover:text-ink-primary hover:border-hairline" >동역</a>
       </nav>
 
-      <!-- Top-Right Utilities: Theme Toggle + Single Primary CTA + Mobile Trigger -->
-      <div class="flex items-center gap-3">
+      <!-- Top-Right Utilities: Language Switcher + Theme Toggle + Single Primary CTA + Mobile Trigger -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <a href="/en/" hreflang="en" class="hidden sm:inline-flex items-center justify-center h-10 px-2.5 border border-hairline hover:border-ink-secondary text-ink-secondary hover:text-ink-primary text-xs font-semibold tracking-wider rounded-md transition-colors" title="English Overview">
+          EN
+        </a>
+
         <button id="theme-toggle" type="button" class="inline-flex items-center justify-center w-10 h-10 border border-hairline hover:border-ink-secondary text-ink-secondary hover:text-ink-primary rounded-md transition-colors cursor-pointer bg-transparent" title="화면 테마 전환 (라이트/다크)">
           <!-- Sun Icon (shown in Dark mode to switch to Light) -->
           <svg class="theme-icon-sun w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -122,6 +132,10 @@
         <a href="/partner/" class="mobile-menu-item flex items-center justify-between min-h-[52px] py-3 text-base font-medium text-ink-primary hover:text-accent transition-colors" >
           <span>동역 및 문의</span>
           <span class="text-xs text-ink-muted">Partner</span>
+        </a>
+        <a href="/en/" hreflang="en" class="mobile-menu-item flex items-center justify-between min-h-[52px] py-3 text-base font-medium text-ink-secondary hover:text-accent transition-colors">
+          <span>English Overview</span>
+          <span class="text-xs text-ink-muted">EN</span>
         </a>
       </div>
     </nav>
@@ -591,6 +605,7 @@
             <li><a href="/terms/" class="text-ink-secondary hover:text-ink-primary transition-colors">이용약관</a></li>
             <li><a href="/privacy/" class="text-ink-secondary hover:text-ink-primary transition-colors">개인정보처리방침</a></li>
             <li><a href="/contact/" class="text-ink-secondary hover:text-ink-primary transition-colors">문의하기</a></li>
+            <li><a href="/en/" hreflang="en" class="text-ink-secondary hover:text-ink-primary transition-colors">English</a></li>
           </ul>
         </div>
       </div>

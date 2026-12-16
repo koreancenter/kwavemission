@@ -103,6 +103,8 @@ function buildAllPages() {
   const headTemplate = readPartial('head-meta.html');
   const headerTemplate = readPartial('header.html');
   const footerTemplate = readPartial('footer.html');
+  const headerEnTemplate = readPartial('header-en.html');
+  const footerEnTemplate = readPartial('footer-en.html');
   const waveContourPartial = readPartial('wave-contour.html').trim();
 
   const pageFiles = collectPageFiles(pagesDir);
@@ -118,8 +120,12 @@ function buildAllPages() {
       throw new Error(`Page meta missing "output" field in ${relSource}`);
     }
 
+    const pageLang = meta.lang === 'en' ? 'en' : 'ko';
     const headHtml = renderHead(headTemplate, meta);
-    const headerHtml = renderHeader(headerTemplate, meta.activeNav || '');
+    const headerHtml = pageLang === 'en'
+      ? headerEnTemplate
+      : renderHeader(headerTemplate, meta.activeNav || '');
+    const footerHtml = pageLang === 'en' ? footerEnTemplate : footerTemplate;
     const scriptsHtml = renderScripts(meta.scripts || []);
     const bodyClass = meta.bodyClass || 'bg-surface-primary text-ink-primary antialiased min-h-screen flex flex-col';
     const renderedBody = body.replaceAll('{{waveContour}}', waveContourPartial);
@@ -127,7 +133,7 @@ function buildAllPages() {
     const documentHtml = [
       AUTO_GENERATED_BANNER,
       '<!DOCTYPE html>',
-      '<html lang="ko">',
+      `<html lang="${pageLang}">`,
       '<head>',
       headHtml.trimEnd(),
       '</head>',
@@ -138,7 +144,7 @@ function buildAllPages() {
       renderedBody,
       '  </main>',
       '',
-      footerTemplate.trimEnd(),
+      footerHtml.trimEnd(),
       '',
       scriptsHtml,
       '</body>',

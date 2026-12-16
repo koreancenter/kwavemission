@@ -1,0 +1,78 @@
+name: Weekly Cloudflare D1 Backup
+
+on:
+  schedule:
+    # Every Sunday at 03:00 UTC (12:00 KST)
+    - cron: '0 3 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup-d1:
+    name: Export & Archive D1 Database
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Export remote Cloudflare D1 database
+        id: export
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          D1_DATABASE_NAME: ${{ secrets.D1_DATABASE_NAME }}
+          BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${CLOUDFLARE_API_TOKEN}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID}" ] || [ -z "${D1_DATABASE_NAME}" ]; then
+            echo "::error::Missing required secrets (CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, D1_DATABASE_NAME)."
+            exit 1
+          fi
+
+          mkdir -p backups
+          TIMESTAMP="$(date -u +%Y%m%d-%H%M%S)"
+          SQL_PATH="backups/kwave-d1-${TIMESTAMP}.sql"
+
+          npx -y wrangler@latest d1 export "${D1_DATABASE_NAME}" --remote --output="${SQL_PATH}"
+
+          if [ ! -s "${SQL_PATH}" ]; then
+            echo "::error::Exported D1 SQL file is missing or empty."
+            exit 1
+          fi
+
+          gzip -9 "${SQL_PATH}"
+          GZ_PATH="${SQL_PATH}.gz"
+
+          if [ -n "${BACKUP_ENCRYPTION_PASSPHRASE:-}" ]; then
+            ENC_PATH="${GZ_PATH}.enc"
+            openssl enc -aes-256-cbc -pbkdf2 -salt \
+              -in "${GZ_PATH}" \
+              -out "${ENC_PATH}" \
+              -pass env:BACKUP_ENCRYPTION_PASSPHRASE
+            rm -f "${GZ_PATH}"
+            echo "artifact_path=${ENC_PATH}" >> "${GITHUB_OUTPUT}"
+            echo "artifact_name=kwave-d1-backup-${TIMESTAMP}-enc" >> "${GITHUB_OUTPUT}"
+            echo "Encrypted backup created: ${ENC_PATH}"
+          else
+            echo "artifact_path=${GZ_PATH}" >> "${GITHUB_OUTPUT}"
+            echo "artifact_name=kwave-d1-backup-${TIMESTAMP}" >> "${GITHUB_OUTPUT}"
+            echo "Compressed backup created: ${GZ_PATH}"
+          fi
+
+      - name: Upload backup artifact (90-day retention, never committed to git)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.export.outputs.artifact_name }}
+          path: ${{ steps.export.outputs.artifact_path }}
+          retention-days: 90
+          if-no-files-found: error

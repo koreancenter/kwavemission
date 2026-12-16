@@ -7,7 +7,7 @@
     "build": "npm run build:pages && npm run build:js && npm run build:css",
     "build:pages": "node scripts/build-pages.js",
     "build:js": "node scripts/minify-js.js",
-    "lint": "node --check scripts/build-pages.js && node --check scripts/minify-js.js && node --check functions/_middleware.js",
+    "lint": "node --check scripts/build-pages.js && node --check scripts/minify-js.js && node --check functions/_middleware.js && node --check functions/sitemap.xml.js && node --check functions/rss.xml.js && node --check functions/blog/[id].js",
     "start": "npx wrangler pages dev .",
     "build:css": "tailwindcss -i ./assets/css/tailwind.input.css -o ./assets/css/tailwind.public.css --minify && tailwindcss -i ./assets/css/tailwind.admin.input.css -o ./assets/css/tailwind.admin.css --minify && tailwindcss -i ./assets/css/tailwind.official.input.css -o ./assets/css/tailwind.official.css --minify"
   },

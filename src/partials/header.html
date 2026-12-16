@@ -26,8 +26,12 @@
         <a href="/partner/" class="py-1 border-b-2 transition-colors {{navClass:partner}}" {{ariaCurrent:partner}}>동역</a>
       </nav>
 
-      <!-- Top-Right Utilities: Theme Toggle + Single Primary CTA + Mobile Trigger -->
-      <div class="flex items-center gap-3">
+      <!-- Top-Right Utilities: Language Switcher + Theme Toggle + Single Primary CTA + Mobile Trigger -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <a href="/en/" hreflang="en" class="hidden sm:inline-flex items-center justify-center h-10 px-2.5 border border-hairline hover:border-ink-secondary text-ink-secondary hover:text-ink-primary text-xs font-semibold tracking-wider rounded-md transition-colors" title="English Overview">
+          EN
+        </a>
+
         <button id="theme-toggle" type="button" class="inline-flex items-center justify-center w-10 h-10 border border-hairline hover:border-ink-secondary text-ink-secondary hover:text-ink-primary rounded-md transition-colors cursor-pointer bg-transparent" title="화면 테마 전환 (라이트/다크)">
           <!-- Sun Icon (shown in Dark mode to switch to Light) -->
           <svg class="theme-icon-sun w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -89,6 +93,10 @@
         <a href="/partner/" class="mobile-menu-item flex items-center justify-between min-h-[52px] py-3 text-base font-medium text-ink-primary hover:text-accent transition-colors" {{ariaCurrent:partner}}>
           <span>동역 및 문의</span>
           <span class="text-xs text-ink-muted">Partner</span>
+        </a>
+        <a href="/en/" hreflang="en" class="mobile-menu-item flex items-center justify-between min-h-[52px] py-3 text-base font-medium text-ink-secondary hover:text-accent transition-colors">
+          <span>English Overview</span>
+          <span class="text-xs text-ink-muted">EN</span>
         </a>
       </div>
     </nav>
