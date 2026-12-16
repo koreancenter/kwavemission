@@ -33,8 +33,8 @@
     },
     {
       src: '/assets/images/editorial/landscape-02.webp',
-      width: 1280,
-      height: 853,
+      width: 1024,
+      height: 682,
       alt: '전통과 영적 갈망이 공존하는 인도네시아 문화 풍경',
       caption: '오랜 전통과 깊은 영적 갈망이 공존하는 인도네시아 문화의 현장',
       credit: 'Photo by Florian Giorgio · Unsplash',
@@ -99,8 +99,8 @@
     },
     {
       src: '/assets/images/editorial/landscape-06.webp',
-      width: 1440,
-      height: 648,
+      width: 1280,
+      height: 576,
       alt: '성탄절을 앞둔 어느 마을 작은 교회 예배당',
       caption: '성탄절을 앞둔 어느 마을 작은 교회 예배당',
       credit: 'Photo by K-Wave Mission',
@@ -121,8 +121,8 @@
     },
     {
       src: '/assets/images/editorial/landscape-08.webp',
-      width: 1280,
-      height: 577,
+      width: 1024,
+      height: 462,
       alt: '1938년 세워져 고난 속에서도 믿음을 지켜 온 발리 기독교의 상징, 브니엘 교회',
       caption: '1938년 세워져 고난 속에서도 믿음을 지켜 온 발리 기독교의 상징, 브니엘 교회',
       credit: 'Photo by K-Wave Mission',

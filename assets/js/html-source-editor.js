@@ -12,7 +12,9 @@
     let source = container.parentNode.querySelector('.blogger-html-source');
     if (!source) {
       source = document.createElement('textarea');
-      source.className = 'blogger-html-source w-full min-h-[420px] p-4 font-mono text-[13px] text-[#181816] bg-white border-0 focus:outline-none focus:ring-0 resize-y leading-relaxed';
+      source.spellcheck = false;
+      source.setAttribute('spellcheck', 'false');
+      source.className = 'blogger-html-source block w-full min-h-[420px] p-4 font-mono text-[13px] leading-[1.65] text-[#181816] bg-white border-0 outline-none shadow-none ring-0 focus:border-0 focus:ring-0 focus:outline-none resize-y';
       source.placeholder = 'HTML 코드 또는 마크다운 본문을 직접 입력하세요.';
       container.parentNode.insertBefore(source, container.nextSibling);
     }

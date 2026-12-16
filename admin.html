@@ -39,9 +39,9 @@
     <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
   </noscript>
 
-  <link rel="preload" href="./assets/css/tailwind.admin.css?v=20261216-v14" as="style">
-  <link rel="stylesheet" href="./assets/css/tailwind.admin.css?v=20261216-v14">
-  <link rel="stylesheet" href="./assets/css/admin.css?v=20261216-v14">
+  <link rel="preload" href="./assets/css/tailwind.admin.css?v=20261216-v15" as="style">
+  <link rel="stylesheet" href="./assets/css/tailwind.admin.css?v=20261216-v15">
+  <link rel="stylesheet" href="./assets/css/admin.css?v=20261216-v15">
 </head>
 <body class="bg-[#F6F4EE] text-[#181816] min-h-screen font-sans overflow-x-hidden">
 
@@ -75,7 +75,7 @@
   </div>
 
   <!-- 2. 인증된 관리자 전용 워크스페이스 (인증 확인 전까지 hidden 유지) -->
-  <div id="adminWorkspace" class="hidden min-w-0 overflow-x-hidden">
+  <div id="adminWorkspace" class="hidden min-w-0">
 
     <!-- 상단 네비게이션 바 (Deep Indigo Slate + Integrated Tabs) -->
     <header class="sticky top-0 z-30 bg-[#1C2733] text-[#F2EFE9] border-b border-white/10">
@@ -105,7 +105,7 @@
       </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 min-w-0 overflow-x-hidden">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 min-w-0">
 
       <!-- ================= 탭 1: 게시글 관리 ================= -->
       <div id="tab-posts" class="tab-content active">
@@ -191,9 +191,9 @@
 
         <!-- B. 게시글 작성/수정 2-Column 에디터 뷰 (Lexical-Ready) -->
         <div id="postEditorView" class="view-section">
-          <div class="max-w-6xl mx-auto bg-white border border-[#E2DDD2] rounded-lg overflow-hidden">
+          <div class="max-w-6xl mx-auto bg-white border border-[#E2DDD2] rounded-lg">
             <!-- 상단 헤더 -->
-            <div class="flex flex-wrap justify-between items-center gap-3 px-5 py-3.5 border-b border-[#E2DDD2] bg-[#FAF8F4]">
+            <div class="flex flex-wrap justify-between items-center gap-3 px-5 py-3 border-b border-[#E2DDD2] bg-[#FAF8F4] rounded-t-lg">
               <div class="flex items-center gap-3">
                 <h2 id="postFormTitle" class="text-[15px] font-bold text-[#181816]">새 글 작성</h2>
                 <span class="text-xs text-[#636058]">임시 초안 자동 저장 지원</span>
@@ -244,60 +244,61 @@
                   </div>
                 </div>
 
-                <!-- 우측 메타데이터 사이드바 (4 cols) -->
-                <aside class="lg:col-span-4 bg-[#FAF8F4] border-t lg:border-t-0 lg:border-l border-[#E2DDD2] p-5 space-y-5">
-                  <div class="space-y-3.5">
-                    <h3 class="text-xs font-bold tracking-wider uppercase text-[#636058]">발행 설정</h3>
+                <!-- 우측 메타데이터 사이드바 (4 cols — 900p/1080p 단일 뷰포트 맞춤) -->
+                <aside class="lg:col-span-4 bg-[#FAF8F4] border-t lg:border-t-0 lg:border-l border-[#E2DDD2] p-4 space-y-3.5">
+                  <div class="space-y-2.5">
+                    <h3 class="text-[11px] font-bold tracking-wider uppercase text-[#636058]">발행 설정</h3>
 
-                    <div class="space-y-1">
-                      <label for="postType" class="block text-xs font-semibold text-[#45433E]">게시글 분류 <span class="text-[#B83227]">*</span></label>
-                      <select id="postType" class="admin-select h-9 px-3 text-xs sm:text-sm font-medium">
-                        <option value="news">인도네시아 소식 (news)</option>
-                        <option value="report">주간 리포트 (report)</option>
-                        <option value="notice">공지사항 (notice)</option>
-                      </select>
-                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+                      <div class="space-y-1">
+                        <label for="postType" class="block text-xs font-semibold text-[#45433E]">게시글 분류 <span class="text-[#B83227]">*</span></label>
+                        <select id="postType" class="admin-select h-8 px-2.5 text-xs font-medium">
+                          <option value="news">인도네시아 소식 (news)</option>
+                          <option value="report">주간 리포트 (report)</option>
+                          <option value="notice">공지사항 (notice)</option>
+                        </select>
+                      </div>
 
-                    <div class="space-y-1">
-                      <label for="postDate" class="block text-xs font-semibold text-[#45433E]">발행일 <span class="font-normal text-[#636058]">(선택 · 소급 가능)</span></label>
-                      <input type="date" id="postDate" class="admin-input h-9 px-3 text-xs sm:text-sm font-mono">
+                      <div class="space-y-1">
+                        <label for="postDate" class="block text-xs font-semibold text-[#45433E]">발행일 <span class="font-normal text-[#636058]">(선택 · 소급)</span></label>
+                        <input type="date" id="postDate" class="admin-input h-8 px-2.5 text-xs font-mono">
+                      </div>
                     </div>
                   </div>
 
                   <!-- 대표 썸네일 커스텀 드래그앤드롭 -->
-                  <div class="space-y-2 pt-4 border-t border-[#E2DDD2]">
+                  <div class="space-y-1.5 pt-3 border-t border-[#E2DDD2]">
                     <div class="flex items-center justify-between">
                       <label for="postImage" class="block text-xs font-semibold text-[#45433E]">대표 썸네일</label>
                       <button type="button" data-dropzone-clear="postImage" class="hidden text-[11px] font-semibold text-[#B83227] hover:underline cursor-pointer bg-transparent border-0">선택 해제</button>
                     </div>
-                    <label for="postImage" data-dropzone-for="postImage" class="admin-dropzone">
+                    <label for="postImage" data-dropzone-for="postImage" class="admin-dropzone py-2.5 px-3">
                       <input type="file" id="postImage" accept="image/*" class="sr-only">
                       <span class="text-xs font-semibold text-[#181816]">클릭하거나 이미지를 드래그하세요</span>
-                      <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-[#EFECE3] text-[#45433E]">WebP 자동 변환 · EXIF/GPS 자동 제거</span>
+                      <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#EFECE3] text-[#45433E]">WebP 변환 · EXIF/GPS 자동 제거</span>
                       <span data-dropzone-filename="postImage" class="text-[11px] text-[#636058] truncate max-w-full">선택된 파일 없음</span>
                     </label>
-                    <img id="preview-img" alt="대표 이미지 미리보기" width="320" height="180" class="hidden">
+                    <img id="preview-img" alt="대표 이미지 미리보기" width="320" height="140" class="hidden max-h-28">
                     <p id="postImageStatus" class="text-[11px] font-medium text-emerald-700 hidden"></p>
-                    <p class="text-[11px] text-[#636058] leading-relaxed">보안에 문제가 없는 사진만 사용하시고, 첨부 시 본문 하단에 출처(예: Photo by / 제공)를 표기해 주세요.</p>
+                    <p class="text-[11px] text-[#636058] leading-snug">보안에 문제가 없는 사진만 사용하시고, 첨부 시 본문 하단에 출처를 표기해 주세요.</p>
                   </div>
 
-                  <!-- 본문 인라인 이미지 드롭존 -->
-                  <div class="space-y-2 pt-4 border-t border-[#E2DDD2]">
+                  <!-- 본문 인라인 이미지 컴팩트 드롭존 -->
+                  <div class="space-y-1.5 pt-3 border-t border-[#E2DDD2]">
                     <label for="postBodyImage" class="block text-xs font-semibold text-[#45433E]">본문 이미지 삽입</label>
-                    <label for="postBodyImage" data-dropzone-for="postBodyImage" class="admin-dropzone py-3">
+                    <label for="postBodyImage" data-dropzone-for="postBodyImage" class="admin-dropzone py-2 px-3">
                       <input type="file" id="postBodyImage" accept="image/*" class="sr-only">
-                      <span class="text-xs font-semibold text-[#181816]">본문에 넣을 이미지 드래그 또는 클릭</span>
-                      <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-[#EFECE3] text-[#45433E]">EXIF 제거 WebP → &lt;figure&gt; 자동 삽입</span>
-                      <span data-dropzone-filename="postBodyImage" class="text-[11px] text-[#636058] truncate max-w-full">이미지 선택 시 본문에 바로 삽입됩니다</span>
+                      <span class="text-xs font-semibold text-[#181816]">이미지 드래그 또는 클릭 (EXIF 제거)</span>
+                      <span data-dropzone-filename="postBodyImage" class="text-[11px] text-[#636058] truncate max-w-full">선택 시 본문에 &lt;figure&gt; 자동 삽입</span>
                     </label>
                     <p id="postBodyImageStatus" class="text-[11px] font-medium text-emerald-700 hidden"></p>
                   </div>
 
                   <!-- 자동 정제 옵션 -->
-                  <div class="pt-4 border-t border-[#E2DDD2]">
-                    <label class="flex items-start gap-2 text-xs text-[#45433E] cursor-pointer select-none leading-relaxed">
-                      <input type="checkbox" id="postAutoCleanOnSave" checked class="w-4 h-4 mt-0.5 rounded accent-[#B83227] cursor-pointer">
-                      <span>저장 시 AI 인라인 스타일(color/background/font) 및 위험 태그 자동 정제</span>
+                  <div class="pt-3 border-t border-[#E2DDD2]">
+                    <label class="flex items-start gap-2 text-xs text-[#45433E] cursor-pointer select-none leading-snug">
+                      <input type="checkbox" id="postAutoCleanOnSave" checked class="w-3.5 h-3.5 mt-0.5 rounded accent-[#B83227] cursor-pointer">
+                      <span>저장 시 AI 인라인 스타일 및 위험 태그 자동 정제</span>
                     </label>
                   </div>
 
@@ -305,8 +306,8 @@
                 </aside>
               </div>
 
-              <!-- 하단 고정 액션 바 -->
-              <div class="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 px-5 py-3 bg-[#FAF8F4] border-t border-[#E2DDD2]">
+              <!-- 하단 고정 액션 바 (Sticky Bottom — 스크롤 없이 즉시 저장 가능) -->
+              <div class="sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-2 px-5 py-3 bg-white/95 backdrop-blur-xs border-t border-[#E2DDD2] rounded-b-lg">
                 <button type="button" class="admin-btn-secondary h-9 px-3.5 text-xs" data-action="hide-post-editor">취소</button>
                 <div class="flex items-center gap-2">
                   <button type="button" id="formPreviewBtn" class="admin-btn-secondary h-9 px-3.5 text-xs">미리보기</button>
@@ -390,8 +391,8 @@
 
         <!-- B. 프로그램 작성/수정 2-Column 에디터 뷰 (Lexical-Ready) -->
         <div id="programEditorView" class="view-section">
-          <div class="max-w-6xl mx-auto bg-white border border-[#E2DDD2] rounded-lg overflow-hidden">
-            <div class="flex flex-wrap justify-between items-center gap-3 px-5 py-3.5 border-b border-[#E2DDD2] bg-[#FAF8F4]">
+          <div class="max-w-6xl mx-auto bg-white border border-[#E2DDD2] rounded-lg">
+            <div class="flex flex-wrap justify-between items-center gap-3 px-5 py-3 border-b border-[#E2DDD2] bg-[#FAF8F4] rounded-t-lg">
               <h2 id="programFormTitle" class="text-[15px] font-bold text-[#181816]">새 프로그램 등록</h2>
               <button type="button" class="admin-btn-secondary h-8 px-3 text-xs" data-action="hide-program-editor">← 목록으로</button>
             </div>
@@ -471,7 +472,7 @@
                 </aside>
               </div>
 
-              <div class="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 px-5 py-3 bg-[#FAF8F4] border-t border-[#E2DDD2]">
+              <div class="sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-2 px-5 py-3 bg-white/95 backdrop-blur-xs border-t border-[#E2DDD2] rounded-b-lg">
                 <button type="button" class="admin-btn-secondary h-9 px-3.5 text-xs" data-action="hide-program-editor">취소</button>
                 <div class="flex items-center gap-2">
                   <button type="button" id="programPreviewBtn" class="admin-btn-secondary h-9 px-3.5 text-xs">미리보기</button>
@@ -540,8 +541,8 @@
 
         <!-- B. 공문 작성/수정 뷰 -->
         <div id="officialEditorView" class="view-section">
-          <div class="max-w-5xl mx-auto bg-white border border-[#E2DDD2] rounded-lg overflow-hidden">
-            <div class="flex flex-wrap justify-between items-center gap-3 px-5 py-3.5 border-b border-[#E2DDD2] bg-[#FAF8F4]">
+          <div class="max-w-5xl mx-auto bg-white border border-[#E2DDD2] rounded-lg">
+            <div class="flex flex-wrap justify-between items-center gap-3 px-5 py-3 border-b border-[#E2DDD2] bg-[#FAF8F4] rounded-t-lg">
               <div>
                 <h2 id="officialFormTitle" class="text-[15px] font-bold text-[#181816]">새 공문 작성 (비공개 보안 발송)</h2>
                 <p class="text-xs text-[#636058] mt-0.5">작성 완료 시 난수 보안 토큰이 포함된 전용 열람 URL이 즉시 발급됩니다.</p>
@@ -602,7 +603,7 @@
                 <div id="officialStatusMsg" class="text-xs font-medium text-[#636058]"></div>
               </div>
 
-              <div class="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 px-5 py-3 bg-[#FAF8F4] border-t border-[#E2DDD2]">
+              <div class="sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-2 px-5 py-3 bg-white/95 backdrop-blur-xs border-t border-[#E2DDD2] rounded-b-lg">
                 <button type="button" class="admin-btn-secondary h-9 px-3.5 text-xs" data-action="hide-official-editor">취소</button>
                 <div class="flex items-center gap-2">
                   <button type="button" id="officialPreviewBtn" class="admin-btn-secondary h-9 px-3.5 text-xs">미리보기</button>
@@ -642,12 +643,12 @@
   </div>
 
   <script src="./assets/js/vendor/marked.min.js" defer></script>
-  <script src="./assets/js/api.min.js?v=20261216-v14" defer></script>
-  <script src="./assets/js/uiHelper.min.js?v=20261216-v14" defer></script>
-  <script src="./assets/js/html-source-editor.min.js?v=20261216-v14" defer></script>
-  <script src="./assets/js/postManager.min.js?v=20261216-v14" defer></script>
-  <script src="./assets/js/programManager.min.js?v=20261216-v14" defer></script>
-  <script src="./assets/js/officialManager.min.js?v=20261216-v14" defer></script>
-  <script src="./assets/js/main.min.js?v=20261216-v14" defer></script>
+  <script src="./assets/js/api.min.js?v=20261216-v15" defer></script>
+  <script src="./assets/js/uiHelper.min.js?v=20261216-v15" defer></script>
+  <script src="./assets/js/html-source-editor.min.js?v=20261216-v15" defer></script>
+  <script src="./assets/js/postManager.min.js?v=20261216-v15" defer></script>
+  <script src="./assets/js/programManager.min.js?v=20261216-v15" defer></script>
+  <script src="./assets/js/officialManager.min.js?v=20261216-v15" defer></script>
+  <script src="./assets/js/main.min.js?v=20261216-v15" defer></script>
 </body>
 </html>

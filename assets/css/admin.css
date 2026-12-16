@@ -358,7 +358,25 @@ button.table-title-btn:hover {
 
 .blogger-editor-container:focus-within {
   border-color: var(--admin-accent);
-  box-shadow: 0 0 0 3px rgba(184, 50, 39, 0.14);
+  box-shadow: 0 0 0 2px rgba(184, 50, 39, 0.2);
+}
+
+.blogger-editor-container .blogger-html-source,
+.blogger-editor-container textarea {
+  display: block;
+  width: 100%;
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.blogger-editor-container .blogger-html-source:focus,
+.blogger-editor-container .blogger-html-source:focus-visible,
+.blogger-editor-container textarea:focus,
+.blogger-editor-container textarea:focus-visible {
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 .admin-dropzone {
