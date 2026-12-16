@@ -5,7 +5,7 @@ Follow these rules strictly on every edit, refactor, or feature addition in this
 ## 1. Tech Stack & Build Pipeline
 - **Runtime:** Cloudflare Pages + Cloudflare Pages Functions (`functions/`) + D1 (SQLite) + R2 (`functions/api/image/[[path]].js`).
 - **Frontend:** Pure HTML5, Vanilla JavaScript, Tailwind CSS. No React/Vue/heavy frontend frameworks.
-- **Shared Layout Pipeline:** NEVER manually duplicate `<header>` or `<footer>` across built HTML files. Edit templates in `src/partials/` and page sources in `src/pages/`, then rebuild using `scripts/build-pages.js` and compile Tailwind CSS.
+- **Shared Layout Pipeline:** NEVER manually duplicate `<header>` or `<footer>` across built HTML files. Edit templates in `src/partials/` and page sources in `src/pages/`, then run `npm run build` (`build:pages` → `build:js` → `build:css`) so built HTML, `.min.js`, and compiled Tailwind CSS stay synchronized.
 - **Local Testing:** Preview with `npx wrangler pages dev .` (never rely on `file://`). Local dev seed data lives in `scripts/seed-local-d1.sql` (`--local` only; never execute against production).
 
 ## 2. Non-Negotiable Architecture & Security Boundaries
@@ -15,6 +15,7 @@ Follow these rules strictly on every edit, refactor, or feature addition in this
    - NEVER add identifiable field photos of local beneficiaries or unattributed press images.
    - NEVER display internal security jargon (`PHOTO-FREE PROTOCOL`, `SECURITY PROTOCOL VERIFIED`, `FIG. 01`, `STATUS`, coordinates) in public-facing UI.
    - In `admin.html` image uploads, ALWAYS preserve fail-closed client-side `<canvas>` WebP re-encoding (`max 1600px`, quality `0.85`) to strip all EXIF/GPS metadata. NEVER fall back to uploading raw image bytes.
+   - Keep `functions/_middleware.js` blocking public HTTP access (`404`, `Cache-Control: no-store`) to internal directories (`/src/`, `/scripts/`, `/docs/`, `/.github/`, `/.vscode/`, `/node_modules/`, `/functions/`) and internal root files (`/wrangler.toml`, `/package.json`, `/DESIGN.md`, `/README.md`, `/kwave.db`, `/.dev.vars`, etc.), while passing public routes, `/assets/*`, `/api/*`, `/blog/*`, `/admin.html`, `/official.html`, and `/robots.txt` through untouched.
    - Keep `robots.txt` blocking `/admin.html`, `/official.html`, and `/api/`.
    - NEVER commit production D1 database files (`kwave.db`) or secrets (`.dev.vars`).
 4. **Preserve Critical Backend & Official Subsystems:**
@@ -33,7 +34,8 @@ Follow these rules strictly on every edit, refactor, or feature addition in this
   - NO 4-sided wireframe card grids, NO `rounded-2xl shadow-lg` card bloat, NO loud linear/neon SaaS gradients, NO decorative emojis (`📌`, `⚠️`, `✅`, `🗓️`) in public UI headings, NO raw `[TAG]` prefixes in rendered public titles, NO micro-text smaller than `12px`, and NO `>` chevrons on non-clickable items.
   - Always verify hover text contrast explicitly in BOTH Light and Dark modes (never apply `hover:text-white` without `dark:` scoping on light surfaces).
 - **Typography:** `Pretendard` for Korean UI/body (`16px`, `leading-[1.75]`, `word-break: keep-all` on headings), `Newsreader` (Latin only) for numerals/pull-quotes/English display titles.
+- **Restrained Scroll Motion:** NEVER apply `data-reveal` or `opacity: 0` above the fold (Hero masthead, Hero H1, or Hero panoramic photo). Scope below-the-fold reveals under `html.js-motion-ready` (omitted when `prefers-reduced-motion: reduce`), preserve Dark Mode image `brightness(0.85)`, and include a `1500ms` safety sweep.
 - **Journal & Media:**
   - Keep `functions/api/get-posts.js` list responses lightweight (paginated metadata + 160-char plain-text excerpts; full `content` ONLY on `?id=`).
-  - Keep `assets/js/editorial-media.js` synchronized with all 7 verified images and photographer credits; never render the same image simultaneously in the landing Hero and Journal banner.
+  - Keep `assets/js/editorial-media.js` synchronized with all verified images in `assets/images/editorial/` using dynamic `EDITORIAL_MANIFEST.length` (no hardcoded `% 7`), with `seasonHint`, `category`, and explicit photographer credits; never render the same image simultaneously in the landing Hero and Journal banner.
   - Keep `admin.html` as a clean, high-density desktop operational tool without magazine styling bloat.

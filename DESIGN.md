@@ -71,6 +71,10 @@ Implemented via `<html data-season="spring|summer|autumn|winter">` auto-detected
 - **Tactile Depth (Dark Mode & Authority Bands):**
   - `.editorial-grain`: Lightweight inline SVG `feTurbulence` data-URI texture (`0.025–0.03` Light, `0.035–0.045` Dark/Slate). No scroll-blocking `position: fixed` overlays; no loud linear SaaS gradients.
   - Abstract K-Wave Wave-Contour SVG (`stroke-width="1"`, `opacity-[0.06]` Light / `opacity-[0.08]` Dark) strictly limited to `OUR IMPACT` flank and subpage masthead backdrops.
+- **Restrained Editorial Motion (Zero LCP Penalty):**
+  - Inline `<head>` script adds `js-motion-ready` to `<html>` only when `prefers-reduced-motion: reduce` is `false`; all hidden reveal states are scoped to `html.js-motion-ready [data-reveal]` so disabled/slow JS or reduced-motion users see content immediately at full opacity.
+  - **Strict Above-the-Fold Exclusion:** NEVER apply `data-reveal` or `opacity: 0` to the Hero masthead, Hero H1, or above-the-fold Hero panoramic photo.
+  - Below-the-fold blocks use one-time `IntersectionObserver` reveals (`data-reveal`, optional `data-reveal-delay="80|160|240"`, `550ms cubic-bezier(0.22, 1, 0.36, 1)`, `1500ms` safety sweep), `data-reveal-line` hairline draws (`scaleX(0→1)`), and `data-reveal-media` image awakening (`scale(1.02→1)` while preserving Dark Mode `brightness(0.72→0.85)` vs. Light `0.90→1`). Under `@media (prefers-reduced-motion: reduce)`, all motion is disabled.
 
 ---
 
@@ -104,8 +108,8 @@ Implemented via `<html data-season="spring|summer|autumn|winter">` auto-detected
   - Server-side pagination (`?page=1&limit=12&type=all|news|report|notice&q=`) returning lightweight metadata + 160-char plain-text excerpts (no full `content` in list responses).
   - Full-text search across `title` and `content` with `300ms` frontend debounce + `AbortController`.
   - Single-article fetch (`?id=`) supporting both legacy Markdown and raw HTML with allowlist XSS sanitization.
-- **Curated 7-Photo Manifest (`assets/js/editorial-media.js`):**
-  - All 7 verified images in `assets/images/editorial/` participate in rotation with accurate Korean captions and explicit `Photo by [Name] · [Unsplash/Pexels]` credits:
+- **Curated Editorial Manifest (`assets/js/editorial-media.js`, 12-Photo Ready):**
+  - All verified WebP images in `assets/images/editorial/` (currently 7 active, extensible to 12+ via the manifest template with `seasonHint` and `category`) participate in rotation with accurate Korean captions and explicit `Photo by [Name] · [Unsplash/Pexels]` credits:
     1. `landscape-01` — Fikri Rasyid (Unsplash)
     2. `landscape-02` — Florian Giorgio (Unsplash)
     3. `landscape-03` — Deris Sanker (Pexels)
@@ -113,7 +117,7 @@ Implemented via `<html data-season="spring|summer|autumn|winter">` auto-detected
     5. `landscape-05` — Tyler Morgan (Unsplash)
     6. `journal-placeholder` — Gading Ihsan (Unsplash)
     7. `hero-indonesia-landscape` — Zulfikar Arifuzzaki (Unsplash) — `“빠순단(반둥)의 땅은 신이 미소 짓고 계실 때 태어났다.” — 반둥 거리 벽화(M.A.W. 브라우어)` (`Photo by Zulfikar Arifuzzaki · Unsplash`)
-  - Landing Hero and Journal banner must never show the same index simultaneously. Posts without custom images use deterministic `post.id % 7`.
+  - Pool size is derived dynamically from `EDITORIAL_MANIFEST.length` (no hardcoded `% 7`). Landing Hero and Journal banner must never show the same index simultaneously. Posts without custom images use deterministic `post.id % EDITORIAL_MANIFEST.length`.
 
 ---
 
@@ -122,4 +126,4 @@ Implemented via `<html data-season="spring|summer|autumn|winter">` auto-detected
 - **Mandatory Fail-Closed EXIF Stripping:** All image uploads in `admin.html` are re-encoded client-side via `<canvas>` to WebP (`max 1600px`, quality `0.85`) before upload. If re-encoding fails, block the upload—never silently upload raw files.
 - **Zero-AI Policy:** No AI generation endpoints, persona docs, or AI UI buttons anywhere in the repository.
 - **Preserved Subsystems:** `official.html` (tokenized official documents + Print CSS + QR), `functions/api/official*`, `functions/api/_admin-auth.js`, `login.js`, `logout.js`, `refresh.js`, `docs/schema.sql`, and `wrangler.toml` bindings remain intact.
-- **Edge Protection:** `robots.txt` disallows `/admin.html`, `/official.html`, `/api/`. Protect `/admin*` with Cloudflare Zero Trust Access in production.
+- **Edge Protection:** `functions/_middleware.js` returns `404 Not Found` (`Cache-Control: no-store`) for internal root files and directories (`/src/`, `/scripts/`, `/docs/`, `/.github/`, `/.vscode/`, `/node_modules/`, `/functions/`, `/wrangler.toml`, `/package.json`, `/DESIGN.md`, `/README.md`, `/.dev.vars`, `/kwave.db`, etc.). `robots.txt` disallows `/admin.html`, `/official.html`, `/api/`. Protect `/admin*` with Cloudflare Zero Trust Access in production.

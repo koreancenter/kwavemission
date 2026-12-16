@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
-  <script>!function(){try{var d=document.documentElement,s=localStorage.getItem('kwave-theme');if(s==='dark'||s==='light'){var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=s;d.dataset.theme=s;}var valid={spring:1,summer:1,autumn:1,winter:1},q=new URLSearchParams(location.search).get('season'),sn=null;if(q==='auto'){sessionStorage.removeItem('kwave-season-preview');}else if(q&&valid[q.toLowerCase()]){sn=q.toLowerCase();sessionStorage.setItem('kwave-season-preview',sn);}else{var sv=sessionStorage.getItem('kwave-season-preview');if(sv&&valid[sv])sn=sv;}if(!sn){var mo=new Date().getMonth()+1;sn=mo>=3&&mo<=5?'spring':mo>=6&&mo<=8?'summer':mo>=9&&mo<=11?'autumn':'winter';}d.dataset.season=sn;}catch(e){}}();</script>
+  <script>!function(){try{var d=document.documentElement,s=localStorage.getItem('kwave-theme');if(s==='dark'||s==='light'){var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=s;d.dataset.theme=s;}var valid={spring:1,summer:1,autumn:1,winter:1},q=new URLSearchParams(location.search).get('season'),sn=null;if(q==='auto'){sessionStorage.removeItem('kwave-season-preview');}else if(q&&valid[q.toLowerCase()]){sn=q.toLowerCase();sessionStorage.setItem('kwave-season-preview',sn);}else{var sv=sessionStorage.getItem('kwave-season-preview');if(sv&&valid[sv])sn=sv;}if(!sn){var mo=new Date().getMonth()+1;sn=mo>=3&&mo<=5?'spring':mo>=6&&mo<=8?'summer':mo>=9&&mo<=11?'autumn':'winter';}d.dataset.season=sn;if(!window.matchMedia||!window.matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('js-motion-ready');}}catch(e){}}();</script>
   <link rel="icon" href="/assets/images/favicon.ico">
   <title>동역 및 문의 | K-WAVE MISSION</title>
   <meta name="description" content="기도, 재정, 교회 협력, 전문성 파견으로 K-Wave Mission과 함께하는 동역 방법과 공식 연락처를 안내합니다.">
@@ -17,8 +17,8 @@
   <meta property="og:url" content="https://kwavemission.org/partner/">
 
   <!-- Critical Public Stylesheet -->
-  <link rel="preload" href="/assets/css/tailwind.public.css?v=20261216-v11" as="style">
-  <link rel="stylesheet" href="/assets/css/tailwind.public.css?v=20261216-v11">
+  <link rel="preload" href="/assets/css/tailwind.public.css?v=20261216-v12" as="style">
+  <link rel="stylesheet" href="/assets/css/tailwind.public.css?v=20261216-v12">
 
   <!-- Trimmed Font Loading (Pretendard dynamic subset + Latin-only editorial serif & mono) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -157,38 +157,38 @@
     <!-- Four Ways to Partner (Tier 2 Alternate Surface) -->
     <section class="bg-surface-secondary editorial-band-elevated editorial-grain border-b border-hairline">
       <div class="max-w-7xl mx-auto px-5 sm:px-8 py-20 sm:py-24">
-        <div class="max-w-2xl pb-12 border-b border-hairline space-y-3">
+        <div data-reveal class="max-w-2xl pb-12 border-b border-hairline space-y-3">
           <p class="text-[13px] font-semibold tracking-[0.06em] uppercase text-season">Ways to Participate</p>
           <h2 class="editorial-section-h2 text-ink-primary">동역 참여 경로</h2>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pt-12">
-          <article class="space-y-3">
-            <span class="block w-8 h-0.5 bg-season" aria-hidden="true"></span>
+          <article data-reveal class="space-y-3">
+            <span data-reveal-line class="block w-8 h-0.5 bg-season" aria-hidden="true"></span>
             <h3 class="text-lg font-bold text-ink-primary pt-1">기도로 동역하기</h3>
             <p class="text-[16px] text-ink-secondary leading-[1.75] break-keep">
               주간 미션 리포트를 구독하고 인도네시아 현지 대학과 청년, 교회를 위해 정기적으로 중보하는 기도 멤버십으로 함께합니다.
             </p>
           </article>
 
-          <article class="space-y-3">
-            <span class="block w-8 h-0.5 bg-season" aria-hidden="true"></span>
+          <article data-reveal data-reveal-delay="80" class="space-y-3">
+            <span data-reveal-line class="block w-8 h-0.5 bg-season" aria-hidden="true"></span>
             <h3 class="text-lg font-bold text-ink-primary pt-1">재정으로 동역하기</h3>
             <p class="text-[16px] text-ink-secondary leading-[1.75] break-keep">
               월 1구좌 5만 원 정기 멤버십 또는 장학금·현지 교회·거점 센터 개척을 위한 지정 동역으로 지속 가능한 사역을 세웁니다.
             </p>
           </article>
 
-          <article class="space-y-3">
-            <span class="block w-8 h-0.5 bg-season" aria-hidden="true"></span>
+          <article data-reveal data-reveal-delay="160" class="space-y-3">
+            <span data-reveal-line class="block w-8 h-0.5 bg-season" aria-hidden="true"></span>
             <h3 class="text-lg font-bold text-ink-primary pt-1">교회·기관 협력</h3>
             <p class="text-[16px] text-ink-secondary leading-[1.75] break-keep">
               1교회 1캠퍼스 품기, 단기 문화교류 파견, 한국 유학생 호스트 패밀리 사역으로 지역 교회가 세계선교의 주체가 됩니다.
             </p>
           </article>
 
-          <article class="space-y-3">
-            <span class="block w-8 h-0.5 bg-season" aria-hidden="true"></span>
+          <article data-reveal data-reveal-delay="240" class="space-y-3">
+            <span data-reveal-line class="block w-8 h-0.5 bg-season" aria-hidden="true"></span>
             <h3 class="text-lg font-bold text-ink-primary pt-1">전문성으로 동역하기</h3>
             <p class="text-[16px] text-ink-secondary leading-[1.75] break-keep">
               교수·전문가의 단기 특강, 평생에 한 달 선교지 살기, 현지 대학 한국어 강사 및 센터장으로 직접 참여합니다.
@@ -202,7 +202,7 @@
     <section class="bg-surface-primary">
       <div class="max-w-7xl mx-auto px-5 sm:px-8 py-20 sm:py-28 space-y-20">
         <!-- Financial Support Ledger -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+        <div data-reveal class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
           <div class="lg:col-span-4 space-y-3">
             <p class="text-[13px] font-semibold tracking-[0.06em] uppercase text-ochre">Financial Partnership</p>
             <h2 class="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-ink-primary break-keep">
@@ -242,7 +242,7 @@
         </div>
 
         <!-- Contact Directory (Migrated from docs/contact-us.md) -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 pt-16 border-t border-hairline">
+        <div data-reveal class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 pt-16 border-t border-hairline">
           <div class="lg:col-span-4 space-y-3">
             <p class="text-[13px] font-semibold tracking-[0.06em] uppercase text-ochre">Direct Contact</p>
             <h2 class="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-ink-primary break-keep">
@@ -376,6 +376,6 @@
     </div>
   </footer>
 
-  <script src="/assets/js/theme.min.js?v=20261214-v5" defer></script>
+  <script src="/assets/js/theme.min.js?v=20261216-v12" defer></script>
 </body>
 </html>

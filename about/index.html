@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
-  <script>!function(){try{var d=document.documentElement,s=localStorage.getItem('kwave-theme');if(s==='dark'||s==='light'){var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=s;d.dataset.theme=s;}var valid={spring:1,summer:1,autumn:1,winter:1},q=new URLSearchParams(location.search).get('season'),sn=null;if(q==='auto'){sessionStorage.removeItem('kwave-season-preview');}else if(q&&valid[q.toLowerCase()]){sn=q.toLowerCase();sessionStorage.setItem('kwave-season-preview',sn);}else{var sv=sessionStorage.getItem('kwave-season-preview');if(sv&&valid[sv])sn=sv;}if(!sn){var mo=new Date().getMonth()+1;sn=mo>=3&&mo<=5?'spring':mo>=6&&mo<=8?'summer':mo>=9&&mo<=11?'autumn':'winter';}d.dataset.season=sn;}catch(e){}}();</script>
+  <script>!function(){try{var d=document.documentElement,s=localStorage.getItem('kwave-theme');if(s==='dark'||s==='light'){var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=s;d.dataset.theme=s;}var valid={spring:1,summer:1,autumn:1,winter:1},q=new URLSearchParams(location.search).get('season'),sn=null;if(q==='auto'){sessionStorage.removeItem('kwave-season-preview');}else if(q&&valid[q.toLowerCase()]){sn=q.toLowerCase();sessionStorage.setItem('kwave-season-preview',sn);}else{var sv=sessionStorage.getItem('kwave-season-preview');if(sv&&valid[sv])sn=sv;}if(!sn){var mo=new Date().getMonth()+1;sn=mo>=3&&mo<=5?'spring':mo>=6&&mo<=8?'summer':mo>=9&&mo<=11?'autumn':'winter';}d.dataset.season=sn;if(!window.matchMedia||!window.matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('js-motion-ready');}}catch(e){}}();</script>
   <link rel="icon" href="/assets/images/favicon.ico">
   <title>단체 소개 | K-WAVE MISSION</title>
   <meta name="description" content="선교 현장과 한국교회를 잇는 고등교육선교 전문가 그룹, 케이웨이브 미션의 정체성과 비전, 거버넌스 원칙을 소개합니다.">
@@ -17,8 +17,8 @@
   <meta property="og:url" content="https://kwavemission.org/about/">
 
   <!-- Critical Public Stylesheet -->
-  <link rel="preload" href="/assets/css/tailwind.public.css?v=20261216-v11" as="style">
-  <link rel="stylesheet" href="/assets/css/tailwind.public.css?v=20261216-v11">
+  <link rel="preload" href="/assets/css/tailwind.public.css?v=20261216-v12" as="style">
+  <link rel="stylesheet" href="/assets/css/tailwind.public.css?v=20261216-v12">
 
   <!-- Trimmed Font Loading (Pretendard dynamic subset + Latin-only editorial serif & mono) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -157,7 +157,7 @@
     <!-- Vision & Three Waves (Tier 2 Alternate Surface) -->
     <section class="bg-surface-secondary editorial-band-elevated editorial-grain">
       <div class="max-w-7xl mx-auto px-5 sm:px-8 py-20 sm:py-28">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
+        <div data-reveal class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
           <div class="lg:col-span-4 space-y-3">
             <p class="text-[13px] font-semibold tracking-[0.06em] uppercase text-season">Identity &amp; Calling</p>
             <h2 class="editorial-section-h2 text-ink-primary">
@@ -218,7 +218,7 @@
     <!-- Impact Metrics Band (Tier 3 Deep Indigo Slate) -->
     <section class="impact-band editorial-grain" aria-labelledby="about-impact-heading">
       <div class="max-w-7xl mx-auto px-5 sm:px-8 py-20 sm:py-24">
-        <div class="max-w-2xl pb-10 border-b border-impact-hairline space-y-3">
+        <div data-reveal class="max-w-2xl pb-10 border-b border-impact-hairline space-y-3">
           <p class="text-[13px] font-semibold tracking-[0.06em] uppercase text-impact-accent">Since 2011</p>
           <h2 id="about-impact-heading" class="editorial-section-h2 text-impact-ink">
             현장과 학계가 함께 쌓아 온 신뢰의 기반
@@ -226,7 +226,7 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-impact-hairline pt-2">
-          <div class="py-8 md:py-10 md:pr-10">
+          <div data-reveal class="py-8 md:py-10 md:pr-10">
             <p class="text-xs font-semibold tracking-[0.08em] uppercase text-impact-muted mb-4">Academic Network</p>
             <div class="flex items-baseline gap-1">
               <span class="metric-value font-editorial tabular-nums text-5xl sm:text-6xl font-normal text-impact-ink leading-none" data-metric="faculty" data-target="233">233</span>
@@ -235,7 +235,7 @@
             <p class="mt-4 text-[16px] font-semibold text-impact-ink">함께 동역하는 크리스천 대학교수</p>
           </div>
 
-          <div class="py-8 md:py-10 md:px-10">
+          <div data-reveal data-reveal-delay="80" class="py-8 md:py-10 md:px-10">
             <p class="text-xs font-semibold tracking-[0.08em] uppercase text-impact-muted mb-4">Partner Churches &amp; Institutions</p>
             <div class="flex items-baseline gap-1">
               <span class="metric-value font-editorial tabular-nums text-5xl sm:text-6xl font-normal text-impact-ink leading-none" data-metric="partners" data-target="15">15</span>
@@ -243,7 +243,7 @@
             <p class="mt-4 text-[16px] font-semibold text-impact-ink">함께 동역하는 교회와 기관</p>
           </div>
 
-          <div class="py-8 md:py-10 md:pl-10">
+          <div data-reveal data-reveal-delay="160" class="py-8 md:py-10 md:pl-10">
             <p class="text-xs font-semibold tracking-[0.08em] uppercase text-impact-muted mb-4">Higher Education</p>
             <div class="flex items-baseline gap-1">
               <span class="metric-value font-editorial tabular-nums text-5xl sm:text-6xl font-normal text-impact-ink leading-none" data-metric="universities" data-target="49">49</span>
@@ -258,7 +258,7 @@
     <!-- Governance & Transparency (Tier 1 Primary Surface) -->
     <section class="bg-surface-primary">
       <div class="max-w-7xl mx-auto px-5 sm:px-8 py-20 sm:py-28">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
+        <div data-reveal class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
           <div class="lg:col-span-4 space-y-3">
             <p class="text-[13px] font-semibold tracking-[0.06em] uppercase text-season">Governance &amp; Integrity</p>
             <h2 class="editorial-section-h2 text-ink-primary">
@@ -295,7 +295,7 @@
     <!-- Alliance Network (Tier 2 Alternate Surface) -->
     <section class="bg-surface-secondary editorial-band-elevated editorial-grain">
       <div class="max-w-7xl mx-auto px-5 sm:px-8 py-20 sm:py-24">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
+        <div data-reveal class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
           <div class="lg:col-span-4 space-y-3">
             <p class="text-[13px] font-semibold tracking-[0.06em] uppercase text-season">Alliance Network</p>
             <h2 class="editorial-section-h2 text-ink-primary">
@@ -412,7 +412,7 @@
     </div>
   </footer>
 
-  <script src="/assets/js/theme.min.js?v=20261214-v5" defer></script>
+  <script src="/assets/js/theme.min.js?v=20261216-v12" defer></script>
   <script src="/assets/js/metrics-counter.min.js?v=20261214-v5" defer></script>
 </body>
 </html>

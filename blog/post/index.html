@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
-  <script>!function(){try{var d=document.documentElement,s=localStorage.getItem('kwave-theme');if(s==='dark'||s==='light'){var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=s;d.dataset.theme=s;}var valid={spring:1,summer:1,autumn:1,winter:1},q=new URLSearchParams(location.search).get('season'),sn=null;if(q==='auto'){sessionStorage.removeItem('kwave-season-preview');}else if(q&&valid[q.toLowerCase()]){sn=q.toLowerCase();sessionStorage.setItem('kwave-season-preview',sn);}else{var sv=sessionStorage.getItem('kwave-season-preview');if(sv&&valid[sv])sn=sv;}if(!sn){var mo=new Date().getMonth()+1;sn=mo>=3&&mo<=5?'spring':mo>=6&&mo<=8?'summer':mo>=9&&mo<=11?'autumn':'winter';}d.dataset.season=sn;}catch(e){}}();</script>
+  <script>!function(){try{var d=document.documentElement,s=localStorage.getItem('kwave-theme');if(s==='dark'||s==='light'){var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=s;d.dataset.theme=s;}var valid={spring:1,summer:1,autumn:1,winter:1},q=new URLSearchParams(location.search).get('season'),sn=null;if(q==='auto'){sessionStorage.removeItem('kwave-season-preview');}else if(q&&valid[q.toLowerCase()]){sn=q.toLowerCase();sessionStorage.setItem('kwave-season-preview',sn);}else{var sv=sessionStorage.getItem('kwave-season-preview');if(sv&&valid[sv])sn=sv;}if(!sn){var mo=new Date().getMonth()+1;sn=mo>=3&&mo<=5?'spring':mo>=6&&mo<=8?'summer':mo>=9&&mo<=11?'autumn':'winter';}d.dataset.season=sn;if(!window.matchMedia||!window.matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('js-motion-ready');}}catch(e){}}();</script>
   <link rel="icon" href="/assets/images/favicon.ico">
   <title>미션 저널 | K-WAVE MISSION</title>
   <meta name="description" content="K-Wave Mission 인도네시아 현장 소식, 주간 리포트, 공지사항 전문 읽기.">
@@ -17,8 +17,8 @@
   <meta property="og:url" content="https://kwavemission.org/blog/">
 
   <!-- Critical Public Stylesheet -->
-  <link rel="preload" href="/assets/css/tailwind.public.css?v=20261216-v11" as="style">
-  <link rel="stylesheet" href="/assets/css/tailwind.public.css?v=20261216-v11">
+  <link rel="preload" href="/assets/css/tailwind.public.css?v=20261216-v12" as="style">
+  <link rel="stylesheet" href="/assets/css/tailwind.public.css?v=20261216-v12">
 
   <!-- Trimmed Font Loading (Pretendard dynamic subset + Latin-only editorial serif & mono) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -216,9 +216,9 @@
     </div>
   </footer>
 
-  <script src="/assets/js/theme.min.js?v=20261214-v5" defer></script>
+  <script src="/assets/js/theme.min.js?v=20261216-v12" defer></script>
   <script src="/assets/js/vendor/marked.min.js?v=20261216-v11" defer></script>
-  <script src="/assets/js/editorial-media.min.js?v=20261216-v11"></script>
+  <script src="/assets/js/editorial-media.min.js?v=20261216-v12"></script>
   <script src="/assets/js/api.min.js?v=20261216-v11" defer></script>
   <script src="/assets/js/blog-reader.min.js?v=20261216-v11" defer></script>
 </body>

@@ -71,7 +71,7 @@ function renderHeader(headerTemplate, activeNav) {
 }
 
 function renderScripts(scripts = []) {
-  const list = ['/assets/js/theme.min.js?v=20261214-v5', ...scripts];
+  const list = ['/assets/js/theme.min.js?v=20261216-v12', ...scripts];
   const unique = [...new Set(list)];
   return unique
     .map((src) => {

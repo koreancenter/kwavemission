@@ -181,7 +181,7 @@
     return null;
   }
 
-  /* ---- Format 1: Indonesia News (Magazine Feature Layout with Deterministic 7-Photo Fallback) ---- */
+  /* ---- Format 1: Indonesia News (Magazine Feature Layout with Deterministic Manifest Fallback) ---- */
   function renderNewsSection(posts) {
     return (
       '<div class="divide-y divide-hairline border-t border-b border-hairline">' +

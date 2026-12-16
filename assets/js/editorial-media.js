@@ -5,27 +5,39 @@
   var SESSION_JOURNAL_KEY = 'kwave-journal-media-idx';
 
   /**
-   * Single-source 7-photo curated editorial manifest.
+   * Single-source curated editorial manifest (12-photo ready).
+   * Pool size is derived dynamically from EDITORIAL_MANIFEST.length (no fixed-count assumptions).
    * Paths strictly match verified WebP files in assets/images/editorial/.
+   *
+   * Schema:
+   * - src:        '/assets/images/editorial/<filename>.webp'
+   * - width/height: intrinsic pixel dimensions (for CLS-safe aspect ratio)
+   * - alt:        descriptive Korean alt text
+   * - caption:    concise editorial caption
+   * - credit:     verified photographer & source attribution
+   * - seasonHint: 'spring' | 'summer' | 'autumn' | 'winter' | 'all'
+   * - category:   'people' | 'landscape' | 'campus'
    */
   var EDITORIAL_MANIFEST = [
     {
       src: '/assets/images/editorial/landscape-01.webp',
-      width: 1440,
-      height: 960,
+      width: 1280,
+      height: 853,
       alt: '인도네시아 일상의 거리와 지역 공동체 풍경',
       caption: '인도네시아 일상의 거리와 지역 공동체의 생생한 숨결',
       credit: 'Photo by Fikri Rasyid · Unsplash',
-      seasonHint: 'autumn'
+      seasonHint: 'autumn',
+      category: 'landscape'
     },
     {
       src: '/assets/images/editorial/landscape-02.webp',
-      width: 1440,
-      height: 960,
+      width: 1280,
+      height: 853,
       alt: '전통과 영적 갈망이 공존하는 인도네시아 문화 풍경',
       caption: '오랜 전통과 깊은 영적 갈망이 공존하는 인도네시아 문화의 현장',
       credit: 'Photo by Florian Giorgio · Unsplash',
-      seasonHint: 'spring'
+      seasonHint: 'spring',
+      category: 'landscape'
     },
     {
       src: '/assets/images/editorial/landscape-03.webp',
@@ -34,7 +46,8 @@
       alt: '인도네시아의 다음 세대와 청년 공동체',
       caption: '내일을 열어 가는 인도네시아의 다음 세대와 청년 공동체',
       credit: 'Photo by Deris Sanker · Pexels',
-      seasonHint: 'summer'
+      seasonHint: 'summer',
+      category: 'people'
     },
     {
       src: '/assets/images/editorial/landscape-04.webp',
@@ -43,7 +56,8 @@
       alt: '인도네시아 열도의 내일을 품은 아이들',
       caption: '인도네시아 열도의 내일을 품은 아이들의 밝은 미소',
       credit: 'Photo by Robert Collins · Unsplash',
-      seasonHint: 'spring'
+      seasonHint: 'spring',
+      category: 'people'
     },
     {
       src: '/assets/images/editorial/landscape-05.webp',
@@ -52,7 +66,8 @@
       alt: '세대를 넘어 지역 사회를 지켜 온 인도네시아 이웃들의 삶',
       caption: '세대를 넘어 지역 사회의 뿌리를 지켜 온 현지 이웃들의 삶',
       credit: 'Photo by Tyler Morgan · Unsplash',
-      seasonHint: 'autumn'
+      seasonHint: 'autumn',
+      category: 'people'
     },
     {
       src: '/assets/images/editorial/journal-placeholder.webp',
@@ -61,7 +76,8 @@
       alt: '현장의 시선으로 기록한 오늘의 인도네시아 풍경',
       caption: '현장의 시선으로 차분히 기록하는 오늘의 인도네시아',
       credit: 'Photo by Gading Ihsan · Unsplash',
-      seasonHint: 'winter'
+      seasonHint: 'winter',
+      category: 'landscape'
     },
     {
       src: '/assets/images/editorial/hero-indonesia-landscape.webp',
@@ -70,8 +86,21 @@
       alt: '반둥 거리 벽화가 자리한 인도네시아 빠순단(반둥) 거리 풍경',
       caption: '“빠순단(반둥)의 땅은 신이 미소 짓고 계실 때 태어났다.” — 반둥 거리 벽화(M.A.W. 브라우어)',
       credit: 'Photo by Zulfikar Arifuzzaki · Unsplash',
-      seasonHint: 'winter'
+      seasonHint: 'winter',
+      category: 'landscape'
     }
+    /* --- 12-Photo Expansion Template (Drop in landscape-06.webp .. landscape-10.webp) ---
+    ,{
+      src: '/assets/images/editorial/landscape-06.webp',
+      width: 1440,
+      height: 960,
+      alt: '인도네시아 현지 대학 캠퍼스 또는 사역 현장 설명',
+      caption: '짧고 차분한 에디토리얼 캡션',
+      credit: 'Photo by [Photographer Name] · [Unsplash|Pexels]',
+      seasonHint: 'all',      // 'spring' | 'summer' | 'autumn' | 'winter' | 'all'
+      category: 'campus'      // 'people' | 'landscape' | 'campus'
+    }
+    ------------------------------------------------------------------------------------- */
   ];
 
   var FALLBACK_SVG_PALETTES = [
@@ -121,13 +150,14 @@
       alt: item.alt,
       caption: item.caption,
       credit: item.credit,
-      seasonHint: item.seasonHint,
+      seasonHint: item.seasonHint || 'all',
+      category: item.category || 'landscape',
       fallbackSrc: buildFallbackDataUri(safeIdx)
     };
   }
 
   /**
-   * Picks a random index from all 7 photos, avoiding both the last visit's index
+   * Picks a random index from the full manifest pool, avoiding both the last visit's index
    * and any explicitly excluded index (e.g., the active Hero image on the same page).
    */
   function pickRotatingIndex(sessionKey, excludeIndex) {
@@ -164,7 +194,7 @@
   }
 
   /**
-   * Deterministic assignment (post.id % 7) for blog articles without custom thumbnails.
+   * Deterministic assignment (post.id % manifest.length) for blog articles without custom thumbnails.
    */
   function getDeterministicMedia(postId) {
     var numeric = parseInt(String(postId || '0').replace(/\D/g, ''), 10);

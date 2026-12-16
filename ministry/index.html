@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
-  <script>!function(){try{var d=document.documentElement,s=localStorage.getItem('kwave-theme');if(s==='dark'||s==='light'){var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=s;d.dataset.theme=s;}var valid={spring:1,summer:1,autumn:1,winter:1},q=new URLSearchParams(location.search).get('season'),sn=null;if(q==='auto'){sessionStorage.removeItem('kwave-season-preview');}else if(q&&valid[q.toLowerCase()]){sn=q.toLowerCase();sessionStorage.setItem('kwave-season-preview',sn);}else{var sv=sessionStorage.getItem('kwave-season-preview');if(sv&&valid[sv])sn=sv;}if(!sn){var mo=new Date().getMonth()+1;sn=mo>=3&&mo<=5?'spring':mo>=6&&mo<=8?'summer':mo>=9&&mo<=11?'autumn':'winter';}d.dataset.season=sn;}catch(e){}}();</script>
+  <script>!function(){try{var d=document.documentElement,s=localStorage.getItem('kwave-theme');if(s==='dark'||s==='light'){var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=s;d.dataset.theme=s;}var valid={spring:1,summer:1,autumn:1,winter:1},q=new URLSearchParams(location.search).get('season'),sn=null;if(q==='auto'){sessionStorage.removeItem('kwave-season-preview');}else if(q&&valid[q.toLowerCase()]){sn=q.toLowerCase();sessionStorage.setItem('kwave-season-preview',sn);}else{var sv=sessionStorage.getItem('kwave-season-preview');if(sv&&valid[sv])sn=sv;}if(!sn){var mo=new Date().getMonth()+1;sn=mo>=3&&mo<=5?'spring':mo>=6&&mo<=8?'summer':mo>=9&&mo<=11?'autumn':'winter';}d.dataset.season=sn;if(!window.matchMedia||!window.matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('js-motion-ready');}}catch(e){}}();</script>
   <link rel="icon" href="/assets/images/favicon.ico">
   <title>사역 안내 | K-WAVE MISSION</title>
   <meta name="description" content="영혼을 살리는 일, 교회를 세우는 일, 세상을 바꾸는 일, 우리 교회 국제화 프로젝트, 개인 선교 자원 참여까지 K-Wave Mission의 다섯 가지 핵심 사역을 안내합니다.">
@@ -17,8 +17,8 @@
   <meta property="og:url" content="https://kwavemission.org/ministry/">
 
   <!-- Critical Public Stylesheet -->
-  <link rel="preload" href="/assets/css/tailwind.public.css?v=20261216-v11" as="style">
-  <link rel="stylesheet" href="/assets/css/tailwind.public.css?v=20261216-v11">
+  <link rel="preload" href="/assets/css/tailwind.public.css?v=20261216-v12" as="style">
+  <link rel="stylesheet" href="/assets/css/tailwind.public.css?v=20261216-v12">
 
   <!-- Trimmed Font Loading (Pretendard dynamic subset + Latin-only editorial serif & mono) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -172,7 +172,7 @@
     <section class="bg-surface-secondary editorial-band-elevated editorial-grain">
       <div class="max-w-7xl mx-auto px-5 sm:px-8 divide-y divide-hairline">
         <!-- Pillar 01: 01-for-spirit.md -->
-        <article id="for-spirit" class="scroll-mt-36 py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
+        <article id="for-spirit" data-reveal class="scroll-mt-36 py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
           <div class="lg:col-span-4 space-y-2.5">
             <span class="font-editorial text-5xl sm:text-6xl font-normal text-season leading-none block mb-3" aria-hidden="true">01</span>
             <p class="text-xs font-semibold tracking-[0.08em] uppercase text-ink-muted">Holy Ministry</p>
@@ -191,7 +191,7 @@
         </article>
 
         <!-- Pillar 02: 02-for-church.md -->
-        <article id="for-church" class="scroll-mt-36 py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
+        <article id="for-church" data-reveal class="scroll-mt-36 py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
           <div class="lg:col-span-4 space-y-2.5">
             <span class="font-editorial text-5xl sm:text-6xl font-normal text-season leading-none block mb-3" aria-hidden="true">02</span>
             <p class="text-xs font-semibold tracking-[0.08em] uppercase text-ink-muted">Next-Gen Disciple</p>
@@ -210,7 +210,7 @@
         </article>
 
         <!-- Pillar 03: 03-for-world.md -->
-        <article id="for-world" class="scroll-mt-36 py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
+        <article id="for-world" data-reveal class="scroll-mt-36 py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
           <div class="lg:col-span-4 space-y-2.5">
             <span class="font-editorial text-5xl sm:text-6xl font-normal text-season leading-none block mb-3" aria-hidden="true">03</span>
             <p class="text-xs font-semibold tracking-[0.08em] uppercase text-ink-muted">Global Bridge</p>
@@ -234,7 +234,7 @@
     <section class="bg-surface-primary border-t border-hairline">
       <div class="max-w-7xl mx-auto px-5 sm:px-8 divide-y divide-hairline">
         <!-- Pillar 04: 04-global-church.md -->
-        <article id="global-church" class="scroll-mt-36 py-20 sm:py-28 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+        <article id="global-church" data-reveal class="scroll-mt-36 py-20 sm:py-28 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
           <div class="lg:col-span-4 space-y-3">
             <span class="font-editorial text-5xl sm:text-6xl font-normal text-season leading-none block mb-3" aria-hidden="true">04</span>
             <p class="text-xs font-semibold tracking-[0.08em] uppercase text-ink-muted">For Churches</p>
@@ -287,7 +287,7 @@
         </article>
 
         <!-- Pillar 05: 05-mission-resource.md -->
-        <article id="mission-resource" class="scroll-mt-36 py-20 sm:py-28 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+        <article id="mission-resource" data-reveal class="scroll-mt-36 py-20 sm:py-28 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
           <div class="lg:col-span-4 space-y-3">
             <span class="font-editorial text-5xl sm:text-6xl font-normal text-season leading-none block mb-3" aria-hidden="true">05</span>
             <p class="text-xs font-semibold tracking-[0.08em] uppercase text-ink-muted">For Individuals</p>
@@ -343,7 +343,7 @@
     <!-- 4-Step Operational Model (Tier 3 Deep Indigo Slate Band for Strong Scroll Cadence) -->
     <section id="model" class="impact-band editorial-grain scroll-mt-36">
       <div class="max-w-7xl mx-auto px-5 sm:px-8 py-20 sm:py-28">
-        <div class="max-w-2xl pb-12 border-b border-impact-hairline space-y-3">
+        <div data-reveal class="max-w-2xl pb-12 border-b border-impact-hairline space-y-3">
           <p class="text-[13px] font-semibold tracking-[0.06em] uppercase text-impact-accent">How We Work</p>
           <h2 class="editorial-section-h2 text-impact-ink">
             현장을 잇는 네 단계 동역 구조
@@ -354,7 +354,7 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 pt-12">
-          <div class="space-y-3">
+          <div data-reveal class="space-y-3">
             <span class="font-editorial text-4xl text-impact-accent leading-none block">01</span>
             <h3 class="text-lg font-bold text-impact-ink">한국교회 · 학술자원</h3>
             <p class="text-[15.5px] text-impact-secondary leading-[1.75] break-keep">
@@ -362,7 +362,7 @@
             </p>
           </div>
 
-          <div class="space-y-3">
+          <div data-reveal data-reveal-delay="80" class="space-y-3">
             <span class="font-editorial text-4xl text-impact-accent leading-none block">02</span>
             <h3 class="text-lg font-bold text-impact-ink">현장 오케스트레이션</h3>
             <p class="text-[15.5px] text-impact-secondary leading-[1.75] break-keep">
@@ -370,7 +370,7 @@
             </p>
           </div>
 
-          <div class="space-y-3">
+          <div data-reveal data-reveal-delay="160" class="space-y-3">
             <span class="font-editorial text-4xl text-impact-accent leading-none block">03</span>
             <h3 class="text-lg font-bold text-impact-ink">현지 대학 거점센터</h3>
             <p class="text-[15.5px] text-impact-secondary leading-[1.75] break-keep">
@@ -378,7 +378,7 @@
             </p>
           </div>
 
-          <div class="space-y-3">
+          <div data-reveal data-reveal-delay="240" class="space-y-3">
             <span class="font-editorial text-4xl text-impact-accent leading-none block">04</span>
             <h3 class="text-lg font-bold text-impact-ink">영혼 구원 · 자립 교회</h3>
             <p class="text-[15.5px] text-impact-secondary leading-[1.75] break-keep">
@@ -471,6 +471,6 @@
     </div>
   </footer>
 
-  <script src="/assets/js/theme.min.js?v=20261214-v5" defer></script>
+  <script src="/assets/js/theme.min.js?v=20261216-v12" defer></script>
 </body>
 </html>
