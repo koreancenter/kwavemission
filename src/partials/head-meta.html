@@ -1,0 +1,29 @@
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>!function(){try{var d=document.documentElement,s=localStorage.getItem('kwave-theme');if(s==='dark'||s==='light'){var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=s;d.dataset.theme=s;}var valid={spring:1,summer:1,autumn:1,winter:1},q=new URLSearchParams(location.search).get('season'),sn=null;if(q==='auto'){sessionStorage.removeItem('kwave-season-preview');}else if(q&&valid[q.toLowerCase()]){sn=q.toLowerCase();sessionStorage.setItem('kwave-season-preview',sn);}else{var sv=sessionStorage.getItem('kwave-season-preview');if(sv&&valid[sv])sn=sv;}if(!sn){var mo=new Date().getMonth()+1;sn=mo>=3&&mo<=5?'spring':mo>=6&&mo<=8?'summer':mo>=9&&mo<=11?'autumn':'winter';}d.dataset.season=sn;if(!window.matchMedia||!window.matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('js-motion-ready');}}catch(e){}}();</script>
+  <link rel="icon" href="/assets/images/favicon.ico">
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}">
+  <link rel="canonical" href="https://kwavemission.org{{canonicalPath}}">
+  <link rel="alternate" type="application/rss+xml" title="K-Wave Mission Journal RSS" href="https://kwavemission.org/rss.xml">
+  <meta property="og:site_name" content="K-WAVE MISSION">
+  <meta property="og:type" content="{{ogType}}">
+  <meta property="og:title" content="{{ogTitle}}">
+  <meta property="og:description" content="{{ogDescription}}">
+  <meta property="og:url" content="https://kwavemission.org{{canonicalPath}}">
+
+  <!-- Critical Public Stylesheet -->
+  <link rel="preload" href="/assets/css/tailwind.public.css?v=20261216-v12" as="style">
+  <link rel="stylesheet" href="/assets/css/tailwind.public.css?v=20261216-v12">
+
+  <!-- Trimmed Font Loading (Pretendard dynamic subset + Latin-only editorial serif & mono) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap">
+    <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+  </noscript>
+{{extraHead}}

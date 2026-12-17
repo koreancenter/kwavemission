@@ -1,55 +1,58 @@
 import typography from '@tailwindcss/typography';
 
 export default {
-  safelist: [
-    'bg-white/50',
-    'bg-white/60',
-    'bg-white/70',
-    'hover:bg-white/70',
-    'hover:border-slate-900/20',
-    'backdrop-blur-md',
-    'rounded-2xl',
-    'rounded-full',
-    'border-slate-900/10',
-    'text-slate-700',
-    'hover:bg-white'
+  content: [
+    './src/**/*.{html,js}',
+    './assets/js/**/*.js',
+    './scripts/build-pages.js'
   ],
-
   theme: {
     extend: {
       colors: {
-        brand: {
-          50: '#f8f8f7',
-          100: '#efefec',
-          200: '#dcdcd7',
-          300: '#c3c3bc',
-          400: '#9b9b94',
-          500: '#6b6b66',
-          600: '#54544f',
-          700: '#40403c',
-          800: '#2e2e2b',
-          900: '#1f1f1d'
-        },
         surface: {
-          900: '#ece9e1',
-          800: '#e4e0d8',
-          700: '#d7d2c9'
+          primary: 'var(--surface-primary)',
+          secondary: 'var(--surface-secondary)',
+          elevated: 'var(--surface-secondary)',
+          deep: 'var(--surface-deep)'
         },
-        mist: {
-          100: '#ececec',
-          200: '#d1d5db',
-          400: '#6b7280'
+        ink: {
+          primary: 'var(--ink-primary)',
+          secondary: 'var(--ink-secondary)',
+          muted: 'var(--ink-muted)'
         },
-        consult: {
-          300: '#d4d4d8',
-          400: '#a1a1aa',
-          500: '#71717a'
+        hairline: 'var(--border-hairline)',
+        accent: {
+          DEFAULT: 'var(--accent-terracotta)',
+          hover: 'var(--accent-terracotta-hover)'
+        },
+        season: 'var(--season-accent)',
+        ochre: 'var(--accent-ochre)',
+        impact: {
+          bg: 'var(--band-impact-bg)',
+          ink: 'var(--band-impact-ink)',
+          secondary: 'var(--band-impact-secondary)',
+          muted: 'var(--band-impact-muted)',
+          hairline: 'var(--band-impact-border)',
+          accent: 'var(--band-impact-accent)'
+        },
+        closing: {
+          bg: 'var(--band-closing-bg)',
+          surface: 'var(--band-closing-surface)',
+          ink: 'var(--band-closing-ink)',
+          secondary: 'var(--band-closing-secondary)',
+          muted: 'var(--band-closing-muted)',
+          hairline: 'var(--band-closing-border)',
+          accent: 'var(--band-closing-accent)',
+          btn: 'var(--band-closing-btn)',
+          'btn-hover': 'var(--band-closing-btn-hover)',
+          'btn-ink': 'var(--band-closing-btn-ink)'
         }
       },
       fontFamily: {
-        sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
-        serif: ['Noto Serif KR', 'serif'],
-        mono: ['JetBrains Mono', 'monospace']
+        sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'Apple SD Gothic Neo', 'Segoe UI', 'Roboto', 'sans-serif'],
+        editorial: ['Newsreader', 'Georgia', 'Times New Roman', 'serif'],
+        serif: ['Newsreader', 'Georgia', 'Times New Roman', 'serif'],
+        mono: ['IBM Plex Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
       }
     }
   },

@@ -86,7 +86,10 @@
 
     async refreshSession() {
       const refreshToken = this.getRefreshToken();
-      if (!refreshToken) {
+      const hasSessionCookie = document.cookie
+        .split(';')
+        .some((cookie) => cookie.trim().startsWith('admin_session=active'));
+      if (!refreshToken && !hasSessionCookie) {
         window.dispatchEvent(new CustomEvent('admin:require-login', { detail: { reason: 'Session expired' } }));
         return false;
       }
@@ -101,7 +104,7 @@
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ refreshToken })
+            body: JSON.stringify(refreshToken ? { refreshToken } : {})
           });
 
           const rawText = await response.text();
@@ -138,7 +141,8 @@
       isFormData = false,
       credentials = 'same-origin',
       skipAuth = false,
-      retry = false
+      retry = false,
+      signal = undefined
     } = {}) {
       const url = this.buildUrl(path);
       const requestHeaders = this.attachAuthHeader(headers, skipAuth);
@@ -147,7 +151,7 @@
         requestHeaders['Content-Type'] = 'application/json';
       }
 
-      const response = await fetch(url, {
+      const fetchOptions = {
         method,
         credentials,
         headers: requestHeaders,
@@ -156,7 +160,10 @@
           : isFormData || body instanceof FormData
             ? body
             : JSON.stringify(body)
-      });
+      };
+      if (signal) fetchOptions.signal = signal;
+
+      const response = await fetch(url, fetchOptions);
 
       const rawText = await response.text();
       const payload = ApiClient.parsePayload(rawText);
@@ -235,14 +242,15 @@
 
       container = document.createElement('div');
       container.id = 'app-toast-container';
+      container.className = 'fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none';
       Object.assign(container.style, {
         position: 'fixed',
-        top: '20px',
-        right: '20px',
-        zIndex: '99999',
+        bottom: '24px',
+        right: '24px',
+        zIndex: '50',
         display: 'flex',
         flexDirection: 'column',
-        gap: '12px',
+        gap: '10px',
         pointerEvents: 'none'
       });
 
@@ -275,7 +283,7 @@
         color: tone.color,
         border: `1px solid ${tone.border}`,
         opacity: '0',
-        transform: 'translateY(-8px)',
+        transform: 'translateY(8px)',
         transition: 'opacity 0.2s ease, transform 0.2s ease',
         pointerEvents: 'auto'
       });
@@ -288,7 +296,7 @@
 
       setTimeout(() => {
         toast.style.opacity = '0';
-        toast.style.transform = 'translateY(-8px)';
+        toast.style.transform = 'translateY(8px)';
         setTimeout(() => toast.remove(), 220);
       }, duration);
     }
@@ -304,31 +312,23 @@
     api: defaultApiClient,
     toast: defaultToastManager,
 
-    async fetchPosts(type) {
-      const q = type ? ('?type=' + encodeURIComponent(type)) : '?type=all';
-      return this.api.get('/api/get-posts' + q);
+    async fetchPosts(optionsOrType, extraOptions = {}) {
+      const opts = typeof optionsOrType === 'string'
+        ? { type: optionsOrType, ...extraOptions }
+        : (optionsOrType && typeof optionsOrType === 'object' ? { ...optionsOrType, ...extraOptions } : {});
+
+      const params = new URLSearchParams();
+      params.set('type', opts.type || 'all');
+      if (opts.page) params.set('page', String(opts.page));
+      if (opts.limit) params.set('limit', String(opts.limit));
+      if (opts.q && String(opts.q).trim()) params.set('q', String(opts.q).trim());
+
+      const requestOpts = opts.signal ? { signal: opts.signal } : {};
+      return this.api.get('/api/get-posts?' + params.toString(), requestOpts);
     },
 
     async fetchPostById(id) {
       return this.api.get('/api/get-posts?id=' + encodeURIComponent(id));
-    },
-
-    async fetchMarkdownBySlug(slug) {
-      const response = await fetch(this.api.buildUrl('/api/get-md?slug=' + encodeURIComponent(slug)), {
-        method: 'GET',
-        credentials: 'same-origin'
-      });
-      const markdownText = await response.text();
-
-      if (!response.ok) {
-        throw ApiClient.normalizeError(
-          response,
-          ApiClient.parsePayload(markdownText),
-          '문서를 불러오지 못했습니다.'
-        );
-      }
-
-      return markdownText;
     }
   };
 

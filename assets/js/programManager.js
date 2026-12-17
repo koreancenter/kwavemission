@@ -49,14 +49,18 @@
     if (modalDate) modalDate.textContent = `슬러그: /programs/${program.slug || 'program'}`;
 
     let htmlContent = program.description || '(설명 내용 없음)';
-    const hasHtml = htmlContent.trim().startsWith('<') || /<(?:div|span|table|tbody|thead|tr|th|td|p|h[1-6]|ul|ol|li|section|article|header|footer|style|iframe|svg|!--|img|b|strong|i|em|a)\b/i.test(htmlContent);
-    if (!htmlContent.trim().startsWith('<') && !hasHtml && window.marked && typeof window.marked.parse === 'function') {
-      htmlContent = window.marked.parse(htmlContent);
-    } else if (hasHtml && !htmlContent.trim().startsWith('<') && window.marked && typeof window.marked.parse === 'function') {
-      const cleanHtml = htmlContent.replace(/^[ \t]+(?=<|<!--)/gm, '');
-      htmlContent = window.marked.parse(cleanHtml);
+    if (window.PostManager && typeof window.PostManager.renderSanitizedEditorialHtml === 'function') {
+      htmlContent = window.PostManager.renderSanitizedEditorialHtml(program.description || '');
+    } else {
+      const hasHtml = htmlContent.trim().startsWith('<') || /<(?:div|span|table|tbody|thead|tr|th|td|p|h[1-6]|ul|ol|li|section|article|header|footer|style|iframe|svg|!--|img|b|strong|i|em|a)\b/i.test(htmlContent);
+      if (!htmlContent.trim().startsWith('<') && !hasHtml && window.marked && typeof window.marked.parse === 'function') {
+        htmlContent = window.marked.parse(htmlContent);
+      }
     }
     if (modalContent) modalContent.innerHTML = htmlContent;
+    if (typeof window.setPreviewModalPostActions === 'function') {
+      window.setPreviewModalPostActions(null);
+    }
 
     if (modalImg) {
       modalImg.src = '';
@@ -82,14 +86,14 @@
     else if (status === 'preparing') statusText = '준비중';
 
     const rawContent = getProgramTiptapContent();
-    let htmlContent = (rawContent === '<p></p>' || !rawContent) ? '(설명 내용 없음)' : rawContent;
-
-    const hasHtml = htmlContent.trim().startsWith('<') || /<(?:div|span|table|tbody|thead|tr|th|td|p|h[1-6]|ul|ol|li|section|article|header|footer|style|iframe|svg|!--|img|b|strong|i|em|a)\b/i.test(htmlContent);
-    if (!htmlContent.trim().startsWith('<') && !hasHtml && window.marked && typeof window.marked.parse === 'function') {
-      htmlContent = window.marked.parse(htmlContent);
-    } else if (hasHtml && !htmlContent.trim().startsWith('<') && window.marked && typeof window.marked.parse === 'function') {
-      const cleanHtml = htmlContent.replace(/^[ \t]+(?=<|<!--)/gm, '');
-      htmlContent = window.marked.parse(cleanHtml);
+    let htmlContent = (rawContent === '<p></p>' || !rawContent) ? '<p>(설명 내용 없음)</p>' : rawContent;
+    if (window.PostManager && typeof window.PostManager.renderSanitizedEditorialHtml === 'function') {
+      htmlContent = window.PostManager.renderSanitizedEditorialHtml(rawContent || '');
+    } else {
+      const hasHtml = htmlContent.trim().startsWith('<') || /<(?:div|span|table|tbody|thead|tr|th|td|p|h[1-6]|ul|ol|li|section|article|header|footer|style|iframe|svg|!--|img|b|strong|i|em|a)\b/i.test(htmlContent);
+      if (!htmlContent.trim().startsWith('<') && !hasHtml && window.marked && typeof window.marked.parse === 'function') {
+        htmlContent = window.marked.parse(htmlContent);
+      }
     }
 
     const modal = document.getElementById('previewModal');
@@ -106,6 +110,9 @@
     if (modalTitle) modalTitle.textContent = `${icon} ${title}`;
     if (modalDate) modalDate.textContent = `슬러그: /programs/${slug} • 상태: ${statusText} (미리보기)`;
     if (modalContent) modalContent.innerHTML = htmlContent;
+    if (typeof window.setPreviewModalPostActions === 'function') {
+      window.setPreviewModalPostActions(null);
+    }
 
     if (modalImg) {
       modalImg.src = '';
@@ -190,21 +197,22 @@
           <td class="p-3 text-center">
             <input type="checkbox" class="program-select-chk w-4 h-4 rounded text-slate-900 focus:ring-slate-800 cursor-pointer" data-id="${program.id}">
           </td>
-          <td class="p-3 text-center text-slate-400 font-mono text-xs">${program.id}</td>
+          <td class="p-3 text-center text-slate-400 font-mono text-xs truncate">${program.id}</td>
           <td class="p-3 text-center text-lg">${program.icon || '🎓'}</td>
-          <td class="p-3 font-mono text-xs text-slate-600"><code>${window.AdminUI.escapeHtml(program.slug)}</code></td>
-          <td class="p-3 text-center"><span class="px-2 py-0.5 text-xs font-semibold rounded-md bg-slate-100 text-slate-700 border border-slate-200">${window.AdminUI.escapeHtml(program.category || 'DEGREE')}</span></td>
-          <td class="p-3">
-            <div class="flex flex-col">
-              <button type="button" onclick="previewProgram(${program.id})" class="table-title-btn text-left font-semibold text-slate-900 hover:text-amber-700 transition-colors leading-snug text-sm cursor-pointer p-0 bg-transparent border-0 outline-none shadow-none line-clamp-1">${window.AdminUI.escapeHtml(program.title)}</button>
-              <span class="text-xs text-slate-400 font-normal line-clamp-1 mt-0.5">${window.AdminUI.escapeHtml(plainExcerpt || '설명 없음')}</span>
+          <td class="p-3 font-mono text-xs text-slate-600 truncate"><code class="truncate block max-w-full">${window.AdminUI.escapeHtml(program.slug)}</code></td>
+          <td class="p-2.5 text-center"><span class="px-2 py-0.5 text-xs font-semibold rounded-md bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap">${window.AdminUI.escapeHtml(program.category || 'DEGREE')}</span></td>
+          <td class="p-3 min-w-0">
+            <div class="min-w-0">
+              <button type="button" onclick="previewProgram(${program.id})" class="table-title-btn truncate" title="${window.AdminUI.escapeHtml(program.title)}">${window.AdminUI.escapeHtml(program.title)}</button>
+              <p class="text-xs text-slate-400 font-normal truncate mt-0.5 m-0">${window.AdminUI.escapeHtml(plainExcerpt || '설명 없음')}</p>
             </div>
           </td>
-          <td class="p-3 text-center">${getStatusLabel(program.status)}</td>
-          <td class="p-3 text-center">
-            <button type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 text-xs font-semibold rounded-lg border border-slate-300 shadow-2xs transition-all cursor-pointer" onclick="editProgram(${program.id})" title="프로그램 수정">
-              <span>✏️</span> 수정
-            </button>
+          <td class="p-2.5 text-center whitespace-nowrap">${getStatusLabel(program.status)}</td>
+          <td class="p-2.5 text-center">
+            <div class="inline-flex items-center justify-center gap-1">
+              <button type="button" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 text-xs font-semibold rounded-md border border-slate-300 transition-colors cursor-pointer whitespace-nowrap" onclick="editProgram(${program.id})" title="프로그램 수정">수정</button>
+              <button type="button" class="px-2 py-1 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white text-xs font-semibold rounded-md border border-rose-200 hover:border-rose-600 transition-colors cursor-pointer whitespace-nowrap" onclick="deleteProgram(${program.id})" title="프로그램 삭제">삭제</button>
+            </div>
           </td>
         </tr>
       `;
@@ -240,6 +248,132 @@
   }
 
   let programTiptapInstance = null;
+  let isProgramImageUploading = false;
+
+  function setProgramImageStatus(message, tone) {
+    const statusEl = document.getElementById('programImageStatus');
+    if (!statusEl) return;
+    if (!message) {
+      statusEl.textContent = '';
+      statusEl.classList.add('hidden');
+      return;
+    }
+    statusEl.textContent = message;
+    statusEl.classList.remove('hidden', 'text-emerald-700', 'text-red-600', 'text-slate-500');
+    if (tone === 'error') statusEl.classList.add('text-red-600');
+    else if (tone === 'info') statusEl.classList.add('text-slate-500');
+    else statusEl.classList.add('text-emerald-700');
+  }
+
+  function clearProgramImageState() {
+    isProgramImageUploading = false;
+    const fileInput = document.getElementById('programImage');
+    if (fileInput) fileInput.value = '';
+    setProgramImageStatus('', 'info');
+  }
+
+  /**
+   * Fail-closed client-side Canvas WebP re-encoding for program images.
+   * Strips all EXIF/GPS/device metadata and resizes to max 1600px at quality 0.85.
+   * Throws on any failure — never falls back to uploading raw image bytes.
+   */
+  async function stripExifAndEncodeWebp(file) {
+    if (window.PostManager && typeof window.PostManager.stripExifAndEncodeWebp === 'function') {
+      return window.PostManager.stripExifAndEncodeWebp(file);
+    }
+    if (!file || !(file instanceof Blob)) {
+      throw new Error('유효한 이미지 파일이 아닙니다.');
+    }
+    if (!String(file.type || '').startsWith('image/')) {
+      throw new Error('이미지 파일만 업로드할 수 있습니다.');
+    }
+
+    const MAX_DIM = 1600;
+    const QUALITY = 0.85;
+    const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+
+    let sourceWidth = 0;
+    let sourceHeight = 0;
+    let drawSource = null;
+    let cleanup = null;
+
+    if (typeof createImageBitmap === 'function') {
+      try {
+        const bitmap = await createImageBitmap(file);
+        sourceWidth = bitmap.width;
+        sourceHeight = bitmap.height;
+        drawSource = bitmap;
+        cleanup = () => { try { bitmap.close(); } catch (_) {} };
+      } catch (_) {
+        drawSource = null;
+      }
+    }
+
+    if (!drawSource) {
+      const objectUrl = URL.createObjectURL(file);
+      try {
+        const img = await new Promise((resolve, reject) => {
+          const el = new Image();
+          el.onload = () => resolve(el);
+          el.onerror = () => reject(new Error('이미지를 디코딩할 수 없습니다.'));
+          el.src = objectUrl;
+        });
+        sourceWidth = img.naturalWidth || img.width;
+        sourceHeight = img.naturalHeight || img.height;
+        drawSource = img;
+        cleanup = () => URL.revokeObjectURL(objectUrl);
+      } catch (err) {
+        URL.revokeObjectURL(objectUrl);
+        throw err;
+      }
+    }
+
+    try {
+      if (!sourceWidth || !sourceHeight) {
+        throw new Error('이미지 크기를 확인할 수 없습니다.');
+      }
+
+      const scale = Math.min(1, MAX_DIM / Math.max(sourceWidth, sourceHeight));
+      const targetWidth = Math.max(1, Math.round(sourceWidth * scale));
+      const targetHeight = Math.max(1, Math.round(sourceHeight * scale));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        throw new Error('브라우저 Canvas 2D 컨텍스트를 사용할 수 없습니다.');
+      }
+
+      ctx.drawImage(drawSource, 0, 0, targetWidth, targetHeight);
+
+      const webpBlob = await new Promise((resolve) => {
+        canvas.toBlob((blob) => resolve(blob), 'image/webp', QUALITY);
+      });
+
+      if (!webpBlob || webpBlob.size === 0 || webpBlob.type !== 'image/webp') {
+        throw new Error('WebP 재인코딩에 실패했습니다. (보안 원칙에 따라 원본 이미지는 업로드되지 않습니다.)');
+      }
+      if (webpBlob.size > MAX_UPLOAD_BYTES) {
+        throw new Error('최적화된 WebP 이미지 크기가 5MB를 초과하여 업로드할 수 없습니다.');
+      }
+
+      const baseName = String(file.name || 'program-image').replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_') || 'program-image';
+      const cleanFile = new File([webpBlob], `${baseName}.webp`, {
+        type: 'image/webp',
+        lastModified: Date.now()
+      });
+
+      return {
+        file: cleanFile,
+        width: targetWidth,
+        height: targetHeight,
+        sizeKb: Math.max(1, Math.round(webpBlob.size / 1024))
+      };
+    } finally {
+      if (cleanup) cleanup();
+    }
+  }
 
   function initProgramTiptapEditor() {
     const container = document.getElementById('programTiptapEditor');
@@ -306,6 +440,7 @@
     document.getElementById('programForm').reset();
     document.getElementById('programId').value = '';
     setProgramTiptapContent('');
+    clearProgramImageState();
     document.getElementById('programFormTitle').textContent = '새 프로그램 등록';
     document.getElementById('programEditorView').classList.remove('active');
     document.getElementById('programListView').classList.add('active');
@@ -313,8 +448,11 @@
 
   async function editProgram(id) {
     try {
-      const programs = unwrapItems(await window.AdminApi.api.get('/api/get-programs'));
-      const program = programs.find((item) => Number(item.id) === Number(id));
+      let program = await window.AdminApi.api.get(`/api/get-programs?id=${encodeURIComponent(id)}`);
+      if (!program || !program.id) {
+        const programs = unwrapItems(await window.AdminApi.api.get('/api/get-programs'));
+        program = programs.find((item) => Number(item.id) === Number(id));
+      }
       if (!program) return;
       document.getElementById('programId').value = program.id;
       document.getElementById('programSlug').value = program.slug || '';
@@ -324,6 +462,7 @@
       document.getElementById('programStatus').value = program.status || 'recruiting';
       document.getElementById('programOrder').value = program.display_order || 0;
       setProgramTiptapContent(program.description || '');
+      clearProgramImageState();
       document.getElementById('programFormTitle').textContent = `프로그램 수정 (ID: #${program.id})`;
       showProgramEditor();
     } catch (err) {
@@ -346,9 +485,6 @@
       await window.AdminApi.api.post('/api/delete-program', formData, { isFormData: true });
       window.AdminUI.showToast('프로그램이 삭제되었습니다.', 'success');
       loadProgramList();
-      if (window.DashboardManager && window.DashboardManager.refresh) {
-        window.DashboardManager.refresh();
-      }
     } catch (err) {
       window.AdminUI.showToast(err.message || '삭제 처리 중 오류가 발생했습니다.', 'error');
     }
@@ -404,9 +540,6 @@
           window.AdminUI.showToast(`${count}개 프로그램이 성공적으로 삭제되었습니다.`, 'success');
           if (selectAllChk) selectAllChk.checked = false;
           loadProgramList();
-          if (window.DashboardManager && window.DashboardManager.refresh) {
-            window.DashboardManager.refresh();
-          }
         } catch (e) {
           console.error('Batch delete program error:', e);
           window.AdminUI.showToast(e.message || '프로그램 일괄 삭제 중 오류가 발생했습니다.', 'error');
@@ -442,8 +575,58 @@
       previewBtn.addEventListener('click', previewCurrentProgramForm);
     }
 
+    const programImageInput = document.getElementById('programImage');
+    if (programImageInput) {
+      programImageInput.addEventListener('change', async (e) => {
+        const rawFile = e.target.files && e.target.files[0];
+        if (!rawFile) {
+          setProgramImageStatus('', 'info');
+          return;
+        }
+
+        isProgramImageUploading = true;
+        setProgramImageStatus('EXIF 제거 및 WebP 최적화 처리 중...', 'info');
+        try {
+          const encoded = await stripExifAndEncodeWebp(rawFile);
+          setProgramImageStatus(`EXIF 제거 완료 (${encoded.width}×${encoded.height} · ${encoded.sizeKb} KB) · R2 업로드 중...`, 'info');
+
+          const uploadForm = new FormData();
+          uploadForm.append('image', encoded.file, encoded.file.name);
+          const uploaded = await window.AdminApi.api.post('/api/image/upload', uploadForm, { isFormData: true });
+          const imageUrl = uploaded?.url;
+          if (!imageUrl) {
+            throw new Error('업로드된 이미지 URL을 확인할 수 없습니다.');
+          }
+
+          const titleFallback = (document.getElementById('programTitle')?.value || '').trim() || 'K-Wave Mission 프로그램 이미지';
+          const safeAlt = window.AdminUI ? window.AdminUI.escapeHtml(titleFallback) : titleFallback.replace(/"/g, '&quot;');
+          const safeSrc = window.AdminUI ? window.AdminUI.escapeHtml(imageUrl) : imageUrl.replace(/"/g, '&quot;');
+          const currentDesc = getProgramTiptapContent();
+          const baseDesc = currentDesc === '<p></p>' ? '' : currentDesc;
+          const figureSnippet = `<figure><img src="${safeSrc}" alt="${safeAlt}"></figure>`;
+          setProgramTiptapContent(baseDesc ? `${baseDesc}\n${figureSnippet}` : figureSnippet);
+
+          programImageInput.value = '';
+          setProgramImageStatus(`EXIF 제거 및 본문 이미지 삽입 완료 (${encoded.width}×${encoded.height} · ${encoded.sizeKb} KB)`, 'success');
+          window.AdminUI.showToast('EXIF가 제거된 WebP 이미지가 본문에 삽입되었습니다.', 'success');
+        } catch (err) {
+          // Fail-closed: clear input, never fall back to uploading raw image bytes
+          programImageInput.value = '';
+          const msg = err?.message || 'EXIF 제거 및 WebP 변환에 실패했습니다. 보안 원칙에 따라 원본 이미지는 업로드되지 않습니다.';
+          setProgramImageStatus(msg, 'error');
+          window.AdminUI.showToast(msg, 'error');
+        } finally {
+          isProgramImageUploading = false;
+        }
+      });
+    }
+
     document.getElementById('programForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (isProgramImageUploading) {
+        window.AdminUI.showToast('본문 이미지 EXIF 제거 및 업로드가 완료될 때까지 잠시만 기다려 주세요.', 'warning');
+        return;
+      }
       const isEdit = Boolean(document.getElementById('programId').value);
 
       const slug = (document.getElementById('programSlug').value || '').trim();
@@ -484,9 +667,6 @@
           window.AdminUI.showToast(isEdit ? '프로그램이 수정되었습니다.' : '프로그램이 등록되었습니다.', 'success');
           hideProgramEditor();
           loadProgramList();
-          if (window.DashboardManager && window.DashboardManager.refresh) {
-            window.DashboardManager.refresh();
-          }
         } else {
           window.AdminUI.showToast(result?.message || result?.error || '프로그램 저장에 실패했습니다.', 'error');
         }
@@ -500,9 +680,6 @@
   function initProgramManager() {
     initProgramTiptapEditor();
     bindProgramEvents();
-    if (document.getElementById('programTableBody')) {
-      loadProgramList();
-    }
   }
 
   window.ProgramManager = {
@@ -517,6 +694,8 @@
     previewCurrentProgramForm,
     getProgramTiptapContent,
     setProgramTiptapContent,
+    clearProgramImageState,
+    stripExifAndEncodeWebp,
     init: initProgramManager
   };
 

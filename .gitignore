@@ -1,4 +1,25 @@
-.wrangler
+# Cloudflare Wrangler & local D1/R2 state
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# Local SQLite databases (never commit sensitive data)
+kwave.db
+kwave.db-journal
+kwave.db-shm
+kwave.db-wal
+*.db
+*.sqlite
+*.sqlite3
+
+# Dependencies & environment files
+node_modules/
+.env
+.env.*
+!.env.example
+
+# Local upload scratch directory
+uploads/
 
 # Temporary fix scripts
 fix_*.cjs

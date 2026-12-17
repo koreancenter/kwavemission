@@ -1,5 +1,8 @@
 User-agent: *
 Disallow: /admin
+Disallow: /admin.html
+Disallow: /official
+Disallow: /official.html
 Disallow: /api/
 Allow: /
 

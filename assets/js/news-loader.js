@@ -1,448 +1,307 @@
 (function () {
-    'use strict';
+  'use strict';
 
-    /** Tracks the currently open post for share functionality. */
-    let _currentPost = null;
-    let _currentNoticePost = null;
-    const FEATURED_PUBLISHER_LABEL = '케이웨이브 미션';
+  var FALLBACK_MEDIA = {
+    src: '/assets/images/editorial/journal-placeholder.webp',
+    width: 1440,
+    height: 960,
+    alt: '현장의 시선으로 기록한 오늘의 인도네시아 풍경',
+    caption: '현장의 시선으로 차분히 기록하는 오늘의 인도네시아',
+    credit: 'Photo by Gading Ihsan · Unsplash'
+  };
 
-    const FIELD_VOICES = [
-        {
-            label: '은혜로운 한국생활 참가자',
-            quote: '이번 한국에서의 10일 살기를 통해 한국이 왜 발전한 나라가 되었는지 알게 되었습니다.'
-        },
-        {
-            label: '한국어 수업 섬김 선생님',
-            quote: '수업을 통해 순수한 현지 청년들을 만나게 되어 기뻤습니다. 더욱 사랑으로 기도겠습니다.'
-        },
-        {
-            label: '경기OO교회 김OO 안수집사님',
-            quote: '교환학생으로 한국에 가는 학생들이 예수님을 인격적으로 만날 수 있기를 간절히 기도하겠습니다.'
-        }
-    ];
-
-    function _escapeHtml(value) {
-        return String(value == null ? '' : value)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
+  function getJournalBannerMedia() {
+    if (window.KWaveEditorialMedia && typeof window.KWaveEditorialMedia.getRotatingMedia === 'function') {
+      var heroIdx = typeof window.__kwaveHeroMediaIndex === 'number' ? window.__kwaveHeroMediaIndex : -1;
+      return window.KWaveEditorialMedia.getRotatingMedia('journal', heroIdx);
     }
+    return FALLBACK_MEDIA;
+  }
 
-    function _safeImageUrl(value) {
-        var url = String(value || '').trim();
-        if (!url || /^(javascript|data|vbscript):/i.test(url)) return '';
-        return _escapeHtml(url);
+  function bindMediaFallbacks(root, media) {
+    if (!root || !media || !media.fallbackSrc) return;
+    if (window.KWaveEditorialMedia && typeof window.KWaveEditorialMedia.attachFallback === 'function') {
+      root.querySelectorAll('img.editorial-photo').forEach(function (img) {
+        window.KWaveEditorialMedia.attachFallback(img, media.fallbackSrc);
+      });
     }
+  }
 
-    function _unwrapItems(payload) {
-        if (Array.isArray(payload)) return payload;
-        return payload && Array.isArray(payload.data) ? payload.data : [];
+  var CATEGORY_META = {
+    news: { label: '인도네시아 소식', badgeClass: 'bg-ochre/15 text-ochre' },
+    report: { label: '주간 리포트', badgeClass: 'bg-surface-secondary text-ink-secondary' },
+    notice: { label: '공지사항', badgeClass: 'bg-surface-secondary text-ink-secondary' }
+  };
+
+  function escapeHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function stripEmojis(text) {
+    return String(text || '')
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  var TAG_LABEL_MAP = {
+    'RECRUITMENT': '모집',
+    'RECRUIT': '모집',
+    '단원모집': '모집',
+    '모집공고': '모집',
+    'PROGRAM ANNOUNCEMENT': '프로그램',
+    'PROGRAM': '프로그램',
+    '프로그램 안내': '프로그램',
+    '프로그램공지': '프로그램',
+    'NOTICE': '공지',
+    'ANNOUNCEMENT': '공지',
+    '공지사항': '공지',
+    '공지': '공지',
+    'REPORT': '리포트',
+    'WEEKLY REPORT': '리포트',
+    'WEEKLY BRIEFING': '리포트',
+    'BRIEFING': '리포트',
+    'NEWS': '소식',
+    'FIELD NEWS': '소식',
+    'EVENT': '행사'
+  };
+
+  function parseEditorialTitle(rawTitle, postType) {
+    var cleaned = stripEmojis(rawTitle || '(제목 없음)');
+    var badges = [];
+    var seen = new Set();
+    var match;
+    while ((match = cleaned.match(/^\[([^\]]+)\]\s*/))) {
+      var rawTag = match[1].trim();
+      var upper = rawTag.replace(/\s+/g, ' ').toUpperCase();
+      var mapped = Object.prototype.hasOwnProperty.call(TAG_LABEL_MAP, upper) ? TAG_LABEL_MAP[upper] : rawTag;
+      var redundant =
+        (postType === 'notice' && (mapped === '공지' || mapped === '공지사항')) ||
+        (postType === 'report' && (mapped === '리포트' || mapped === '주간 리포트')) ||
+        (postType === 'news' && (mapped === '소식' || mapped === '인도네시아 소식'));
+      if (mapped && !redundant && !seen.has(mapped)) {
+        seen.add(mapped);
+        badges.push(mapped);
+      }
+      cleaned = cleaned.slice(match[0].length).trim();
     }
-
-    function _postSummary(post) {
-        if (post.summary) return post.summary;
-        return post.author + '의 현장 기록을 통해 이번 주 사역의 흐름과 기도 제목을 전합니다.';
-    }
-
-    function _extractFirstImage(post) {
-        if (!post) return '';
-        var rawThumb = post.thumbnail_url || post.thumbnail || '';
-        if (typeof rawThumb === 'string' && rawThumb.trim()) {
-            return rawThumb.trim();
-        }
-
-        var content = String(post.content || '').trim();
-        if (!content) return '';
-
-        // 1. Check HTML <img> tag
-        var imgMatch = content.match(/<img[^>]+src=["']([^"']+)["']/i);
-        if (imgMatch && imgMatch[1]) {
-            var src = imgMatch[1].trim();
-            if (!/^(javascript|vbscript):/i.test(src)) {
-                return src;
-            }
-        }
-
-        // 2. Check Markdown image ![alt](url)
-        var mdMatch = content.match(/!\[.*?\]\(\s*([^\s\)]+)/i);
-        if (mdMatch && mdMatch[1]) {
-            var mdSrc = mdMatch[1].trim().replace(/^<|>$/g, '');
-            if (!/^(javascript|vbscript):/i.test(mdSrc)) {
-                return mdSrc;
-            }
-        }
-
-        return '';
-    }
-
-    function _normalizeDbPost(post) {
-        const type = String(post.type || '').toLowerCase();
-        const created = String(post.created_at || post.date || '');
-        const date = created ? created.substring(0, 10) : '';
-        const thumb = _extractFirstImage(post);
-
-        return {
-            id: post.id,
-            file: '',
-            title: post.title || '(제목 없음)',
-            date: date || '-',
-            category: type === 'notice' ? '공지사항' : '주간 선교 소식',
-            author: post.author || 'K-WAVE MISSION',
-            summary: post.summary || post.excerpt || '',
-            thumbnail: thumb,
-            content: post.content || '',
-            source: 'db',
-            type: type
-        };
-    }
-
-    async function _fetchNewsPosts() {
-        try {
-            if (window.KWaveApi && typeof window.KWaveApi.fetchPosts === 'function') {
-                const dbNews = _unwrapItems(await window.KWaveApi.fetchPosts('news'));
-                return dbNews.map(_normalizeDbPost);
-            }
-            const res = await fetch('/api/get-posts?type=news');
-            if (res.ok) {
-                const json = await res.json();
-                return _unwrapItems(json).map(_normalizeDbPost);
-            }
-        } catch (err) {
-            console.warn('Failed to fetch news posts via primary path:', err);
-        }
-        return [];
-    }
-
-    async function _fetchNoticePost() {
-        try {
-            if (window.KWaveApi && typeof window.KWaveApi.fetchPosts === 'function') {
-                const notices = _unwrapItems(await window.KWaveApi.fetchPosts('notice'));
-                return notices.length > 0 ? _normalizeDbPost(notices[0]) : null;
-            }
-            const res = await fetch('/api/get-posts?type=notice');
-            if (res.ok) {
-                const json = await res.json();
-                const notices = _unwrapItems(json);
-                return notices.length > 0 ? _normalizeDbPost(notices[0]) : null;
-            }
-        } catch (err) {
-            console.warn('Failed to fetch notice post via primary path:', err);
-        }
-        return null;
-    }
-
-    async function loadMainNoticeBanner() {
-        const titleEl = document.getElementById('main-notice-title');
-        if (!titleEl) return;
-
-        try {
-            const target = await _fetchNoticePost();
-
-            if (target && target.title) {
-                titleEl.textContent = '📢 ' + target.title;
-                _currentNoticePost = {
-                    file: target.file || '',
-                    title: target.title,
-                    date: target.date || (target.created_at ? String(target.created_at).substring(0, 10) : '-'),
-                    category: target.category || (String(target.type || '').toLowerCase() === 'notice' ? '공지사항' : '주간 선교 소식'),
-                    id: target.id,
-                    source: target.file ? 'file' : 'db'
-                };
-            } else {
-                titleEl.textContent = '📢 등록된 공지사항이 없습니다.';
-                _currentNoticePost = null;
-            }
-
-        } catch (err) {
-            console.error('Failed to load main notice banner:', err);
-            titleEl.textContent = '📢 공지사항 로딩 실패';
-        }
-    }
-
-    window.openNoticeBannerModal = function () {
-        if (_currentNoticePost) {
-            window.openNewsModal(
-                _currentNoticePost.file,
-                _currentNoticePost.title,
-                _currentNoticePost.date,
-                _currentNoticePost.category,
-                _currentNoticePost.id,
-                _currentNoticePost.source
-            );
-        } else if (typeof window.openMdModal === 'function') {
-            window.openMdModal('notice-main');
-        }
+    return {
+      badges: badges,
+      title: cleaned || '(제목 없음)'
     };
+  }
 
-    async function loadNews() {
-        const container = document.getElementById('news-container');
-        if (!container) return;
+  function extractPlainText(content) {
+    var doc = new DOMParser().parseFromString(String(content || ''), 'text/html');
+    return stripEmojis((doc.body.textContent || '').replace(/[#*_`>~-]{2,}/g, ' '));
+  }
 
-        let posts;
-        try {
-            posts = await _fetchNewsPosts();
-        } catch (err) {
-            console.error('Failed to load news posts:', err);
-            container.innerHTML =
-                '<p class="text-slate-400 text-sm col-span-3 text-center py-8">소식을 불러오는 중 오류가 발생했습니다.</p>';
-            return;
-        }
+  function estimateReadMinutes(plainText) {
+    var chars = plainText.replace(/\s+/g, '').length;
+    return Math.max(1, Math.round(chars / 450));
+  }
 
-        const displayPosts = posts.slice(0, 1);
-        const featuredPost = displayPosts[0];
+  function makeExcerpt(plainText, maxLen) {
+    var limit = maxLen || 145;
+    if (!plainText) return '인도네시아 현장에서 전해 온 사역의 기록과 기도 제목을 함께 나눕니다.';
+    if (plainText.length <= limit) return plainText;
+    return plainText.slice(0, limit).trimEnd() + '…';
+  }
 
-        if (!featuredPost) {
-            container.innerHTML = '<p class="text-slate-600 text-sm text-center py-8">등록된 미션 리포트가 없습니다.</p>';
-            return;
-        }
+  function unwrapItems(payload) {
+    if (Array.isArray(payload)) return payload;
+    if (payload && Array.isArray(payload.posts)) return payload.posts;
+    return payload && Array.isArray(payload.data) ? payload.data : [];
+  }
 
-        var landscapeImages = [
-            './assets/images/indonesia-landscape.jpg',
-            './assets/images/indonesia-landscape2.jpg',
-            './assets/images/indonesia-landscape3.jpg',
-            './assets/images/indonesia-landscape4.jpg'
-        ];
-        var randomImg = landscapeImages[Math.floor(Math.random() * landscapeImages.length)];
-        var postImage = (featuredPost.thumbnail && typeof featuredPost.thumbnail === 'string') ? featuredPost.thumbnail.trim() : '';
-        var displayImg = postImage || randomImg;
-        var altText = postImage ? _escapeHtml(featuredPost.title) : '인도네시아의 비식별 풍경 이미지';
-
-        var summary = _escapeHtml(_postSummary(featuredPost));
-        container.innerHTML =
-            '<article class="news-feature-card group" data-news-index="0" tabindex="0" role="button">' +
-                '<div class="news-feature-media">' +
-                    '<img data-lazy-src="' + _safeImageUrl(displayImg) + '" src="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 16 9\'%3E%3C/svg%3E" alt="' + altText + '" width="480" height="380" loading="lazy" decoding="async" class="transition-opacity duration-300 opacity-0 w-full h-full object-cover" onerror="if(!this.dataset.fallbackApplied){this.dataset.fallbackApplied=\'1\';this.src=\'' + randomImg + '\';}else{this.parentElement.classList.add(\'is-empty\');this.remove();}">' +
-                    '<span class="news-security-badge"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i> SECURITY FILTERED</span>' +
-                '</div>' +
-                '<div class="news-feature-inner">' +
-                    '<div class="news-feature-meta">' +
-                        '<span class="news-badge">FEATURED REPORT</span>' +
-                        '<span class="text-xs text-stone-500 font-medium">' + _escapeHtml(featuredPost.date) + '</span>' +
-                    '</div>' +
-                    '<div>' +
-                        '<span class="news-feature-category">' + _escapeHtml(featuredPost.category) + '</span>' +
-                        '<h3 class="news-feature-title">' + _escapeHtml(featuredPost.title) + '</h3>' +
-                        '<p class="news-feature-desc">' + summary + '</p>' +
-                    '</div>' +
-                    '<div class="news-feature-footer">' +
-                        '<span class="news-read-link">자세히 보기 <i data-lucide="arrow-up-right" class="w-4 h-4"></i></span>' +
-                        '<span class="news-feature-publisher text-xs text-stone-500 font-medium">' + FEATURED_PUBLISHER_LABEL + '</span>' +
-                    '</div>' +
-                '</div>' +
-            '</article>' +
-            '<p class="news-security-caption">' +
-                '<i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>' +
-                '<span>K-Wave Mission은 현지 협력 기관과의 안전하고 지속 가능한 교류를 위해 국제 표준 개인정보 보호 및 보안 가이드라인(Security Protocol)을 엄격히 준수합니다. 이에 따라 일부 현장 사진 및 인물 정보는 비식별 처리되어 공개됩니다.</span>' +
-            '</p>' +
-            '<section class="field-voices" aria-labelledby="field-voices-title">' +
-                '<div class="field-voices-heading text-center sm:text-left">' +
-                    '<span class="text-xs font-semibold tracking-widest uppercase text-stone-500 block mb-1">ANONYMISED TESTIMONIES</span>' +
-                    '<h3 id="field-voices-title">VOICES FROM THE FIELD</h3>' +
-                '</div>' +
-                '<div class="field-voices-grid">' +
-                    FIELD_VOICES.map(function (voice) {
-                        return '<blockquote class="field-voice-card">' +
-                            '<span class="field-voice-mark" aria-hidden="true">“</span>' +
-                            '<p>' + _escapeHtml(voice.quote) + '</p>' +
-                            '<footer>' + _escapeHtml(voice.label) + '</footer>' +
-                        '</blockquote>';
-                    }).join('') +
-                '</div>' +
-            '</section>';
-
-        container.querySelectorAll('[data-news-index]').forEach(function (card) {
-            var openPost = function () {
-                var post = displayPosts[Number(card.dataset.newsIndex)];
-                if (!post) return;
-                window.openNewsModal(post.file, post.title, post.date, post.category, post.id, post.source || 'file');
-            };
-
-            card.addEventListener('click', openPost);
-            card.addEventListener('keydown', function (event) {
-                if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    openPost();
-                }
-            });
-        });
-
-        if (typeof window.observeLazyImages === 'function') window.observeLazyImages(container);
-        if (typeof lucide !== 'undefined') lucide.createIcons();
-
-        window.dispatchEvent(new Event('news:rendered'));
-        _openModalFromQuery(posts);
+  function normalizePost(post) {
+    var type = String(post.type || 'news').toLowerCase();
+    var meta = CATEGORY_META[type] || CATEGORY_META.news;
+    var parsed = parseEditorialTitle(post.title, type);
+    var excerptSource = post.excerpt ? stripEmojis(post.excerpt) : extractPlainText(post.content || post.summary || '');
+    var date = String(post.created_at || post.date || '').substring(0, 10) || '';
+    var readMinutes = Number(post.read_time_min);
+    if (!Number.isFinite(readMinutes) || readMinutes < 1) {
+      readMinutes = estimateReadMinutes(excerptSource);
     }
 
-    window.openNewsModal = async function (file, title, date, category, postId, source) {
-        var postSource = source || 'file';
-        _currentPost = { file: file, title: title, date: date, category: category, id: postId, source: postSource };
+    return {
+      id: post.id,
+      type: type,
+      categoryLabel: meta.label,
+      badgeClass: meta.badgeClass,
+      badges: parsed.badges,
+      title: parsed.title,
+      excerpt: makeExcerpt(excerptSource, 145),
+      readMinutes: readMinutes,
+      date: date,
+      href: '/blog/' + encodeURIComponent(post.id)
+    };
+  }
 
-        var modalContent = document.getElementById('modal-content');
-        
-        // Keep the panel fixed while only the article body scrolls.
-        if (modalContent) {
-            modalContent.className = 'modal-panel relative w-full max-w-xl max-h-[85vh] overflow-hidden bg-white border border-slate-200/90 text-slate-900 rounded-xl sm:rounded-xl shadow-2xl flex flex-col transition-all duration-200';
-        }
+  async function fetchAllPosts() {
+    if (window.KWaveApi && typeof window.KWaveApi.fetchPosts === 'function') {
+      return unwrapItems(await window.KWaveApi.fetchPosts({ page: 1, limit: 4, type: 'all' })).map(normalizePost);
+    }
+    var res = await fetch('/api/get-posts?page=1&limit=4&type=all');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    var json = await res.json();
+    return unwrapItems(json).map(normalizePost);
+  }
 
-modalContent.innerHTML =
-    '<div class="relative shrink-0 px-6 sm:px-8 pt-5 sm:pt-7 pb-4 sm:pb-5 border-b border-slate-100 bg-white">' +
-        '<button type="button" onclick="closeNewsModal()" aria-label="닫기" class="absolute top-4 right-4 sm:top-6 sm:right-6 bg-transparent hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition-colors p-2 min-w-[40px] min-h-[40px] flex items-center justify-center cursor-pointer z-10 rounded-xl">' +
-            '<i data-lucide="x" class="w-5 h-5"></i>' +
-        '</button>' +
-        '<div class="flex items-center gap-2 text-xs text-stone-500 font-medium mb-1 pr-10 tracking-wider">' +
-            '<span class="px-2.5 py-0.5 rounded-md bg-stone-100 text-stone-700 border border-stone-200/80 font-semibold text-[11px] sm:text-xs tracking-wider uppercase">' + _escapeHtml(category || '주간 선교 소식') + '</span>' +
-            '<span class="text-stone-300">•</span>' +
-            '<span class="text-stone-500 text-xs tracking-wide">' + _escapeHtml(date) + '</span>' +
+  function renderLeadFeature(post, media) {
+    var extraBadges = post.badges.map(function (b) {
+      return '<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-secondary text-ink-secondary text-xs font-medium whitespace-nowrap shrink-0">' + escapeHtml(b) + '</span>';
+    }).join('');
+
+    return (
+      '<article class="space-y-5 group">' +
+        '<a href="' + post.href + '" class="block">' +
+          '<figure>' +
+            '<div class="editorial-photo-frame aspect-[3/2] w-full rounded-md overflow-hidden bg-surface-secondary">' +
+              '<img src="' + escapeHtml(media.src) + '" alt="' + escapeHtml(media.alt) + '" width="' + (media.width || 1440) + '" height="' + (media.height || 960) + '" style="object-position:' + escapeHtml(media.objectPosition || 'center') + '" loading="lazy" decoding="async" class="editorial-photo w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.015]">' +
+            '</div>' +
+            '<figcaption class="mt-2.5 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs md:text-[13px] text-ink-muted">' +
+              '<span>' + escapeHtml(media.caption) + '</span>' +
+              '<span>' + escapeHtml(media.credit) + '</span>' +
+            '</figcaption>' +
+          '</figure>' +
+        '</a>' +
+
+        '<div class="space-y-3 pt-1">' +
+          '<div class="flex flex-wrap items-center gap-2.5 text-xs">' +
+            '<span class="inline-flex items-center px-2.5 py-0.5 rounded font-semibold whitespace-nowrap shrink-0 ' + post.badgeClass + '">' +
+              escapeHtml(post.categoryLabel) +
+            '</span>' +
+            extraBadges +
+            (post.date ? '<time class="font-mono text-ink-muted">' + escapeHtml(post.date) + '</time>' : '') +
+            '<span class="text-ink-muted">· 약 ' + post.readMinutes + '분 읽기</span>' +
+          '</div>' +
+
+          '<h3 class="text-2xl sm:text-3xl font-bold tracking-[-0.025em] leading-[1.3] text-ink-primary group-hover:text-accent transition-colors break-keep">' +
+            '<a href="' + post.href + '">' + escapeHtml(post.title) + '</a>' +
+          '</h3>' +
+
+          '<p class="text-[16px] text-ink-secondary leading-[1.75] break-keep">' +
+            escapeHtml(post.excerpt) +
+          '</p>' +
+
+          '<div class="pt-2">' +
+            '<a href="' + post.href + '" class="inline-flex items-center gap-1.5 text-[15px] font-semibold text-ink-primary group-hover:text-accent transition-colors">' +
+              '<span>전문 읽기</span><span aria-hidden="true">→</span>' +
+            '</a>' +
+          '</div>' +
         '</div>' +
-        '<h2 class="font-serif text-lg sm:text-2xl leading-snug font-bold text-slate-900 pr-8 mt-2.5 sm:mt-3">' + _escapeHtml(title) + '</h2>' +
-    '</div>' +
-    '<div id="modal-body" class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden no-scrollbar overscroll-contain px-6 sm:px-8 py-5 sm:py-6 text-sm sm:text-base text-slate-800 leading-relaxed space-y-4 bg-white font-sans">' +
-        '<p class="text-slate-400">내용을 불러오는 중...</p>' +
-    '</div>' +
-    '<div class="shrink-0 flex items-center justify-between border-t border-slate-100 px-6 sm:px-8 py-3.5 sm:py-4 bg-white font-sans gap-3">' +
-        '<button type="button" onclick="shareCurrentPost()" class="btn-share-footer flex items-center justify-center gap-1.5 px-4 py-2 min-h-[40px] bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-slate-700 text-xs font-semibold rounded-xl transition-all shadow-2xs cursor-pointer">' +
-            '<i data-lucide="link-2" class="w-4 h-4 text-slate-600"></i> <span>링크 공유</span>' +
-        '</button>' +
-        '<button type="button" onclick="closeNewsModal()" class="btn-close-footer flex items-center justify-center px-5 py-2 min-h-[40px] bg-slate-100 hover:bg-slate-200 border border-slate-200/70 text-slate-800 text-xs font-semibold rounded-xl transition-all cursor-pointer">닫기</button>' +
-    '</div>';
+      '</article>'
+    );
+  }
 
-        var modal = document.getElementById('news-modal');
-        if (typeof window.activateModal === 'function') {
-            window.activateModal(modal);
-        } else {
-            document.body.style.overflow = 'hidden';
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-        if (postId) history.replaceState(null, '', '?id=' + encodeURIComponent(postId));
-        if (typeof lucide !== 'undefined') lucide.createIcons();
-
-        try {
-            var markdownReady = typeof window.loadMarked === 'function'
-                ? window.loadMarked()
-                : Promise.resolve(Boolean(window.marked));
-            var md = '';
-            if (postSource === 'db' && postId) {
-                if (window.KWaveApi && typeof window.KWaveApi.fetchPostById === 'function') {
-                    var dbPost = await window.KWaveApi.fetchPostById(postId);
-                    md = dbPost && dbPost.content ? dbPost.content : '';
-                } else {
-                    var res = await fetch('/api/get-posts?id=' + encodeURIComponent(postId));
-                    if (res.ok) {
-                        var json = await res.json();
-                        md = json && json.data && json.data.content ? json.data.content : '';
-                    }
-                }
-            } else if (file) {
-                var res = await fetch(file);
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                md = await res.text();
-            }
-
-            await markdownReady;
-            if (!window.marked) throw new Error('Markdown parser unavailable');
-
-            var bodyEl = document.getElementById('modal-body');
-            if (bodyEl) {
-                var basePath = file.replace(/[^/]+$/, '');
-                var renderer = new marked.Renderer();
-                
-                renderer.image = function (hrefOrToken, title, text) {
-                    var href = hrefOrToken;
-                    var caption = text;
-                    var imageTitle = title;
-
-                    if (hrefOrToken && typeof hrefOrToken === 'object') {
-                        href = hrefOrToken.href || hrefOrToken.url || '';
-                        caption = hrefOrToken.text || hrefOrToken.alt || '';
-                        imageTitle = hrefOrToken.title || '';
-                    }
-
-                    if (!href || typeof href !== 'string') return '';
-
-                    var src = href;
-                    if (!/^(https?:\/\/|\/|data:)/.test(href)) {
-                        if (/^\.\/assets\//.test(href) || /^assets\//.test(href)) {
-                            src = './' + href.replace(/^\.\/$/, '');
-                        } else if (postSource === 'db') {
-                            src = './' + href.replace(/^\.\//, '');
-                        } else {
-                            src = (basePath + href).replace(/\/\.\//g, '/');
-                        }
-                    }
-                    var titleAttr = imageTitle ? ' title="' + imageTitle + '"' : '';
-                    
-                    return '<div class="my-5 w-full flex flex-col items-center justify-center overflow-hidden rounded-xl bg-slate-100/70 border border-slate-200/60 p-2 sm:p-2.5">' +
-                               '<img data-lazy-src="' + src + '" src="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 16 9\'%3E%3C/svg%3E" alt="' + (caption || '') + '"' + titleAttr + ' width="800" height="450" class="w-full max-w-full h-auto object-contain rounded-lg shadow-2xs transition-opacity duration-300 opacity-0" />' +
-                               (caption ? '<span class="text-xs text-slate-600 mt-2 text-center font-sans leading-snug px-2">' + caption + '</span>' : '') +
-                           '</div>';
-                };
-
-            var trimmed = (md || '').trim();
-            var hasHtml = trimmed.startsWith('<') || /<(?:div|span|table|tbody|thead|tr|th|td|p|h[1-6]|ul|ol|li|section|article|header|footer|style|iframe|svg|!--|img|b|strong|i|em|a)\b/i.test(trimmed);
-
-            // HTML 태그가 포함된 경우 마크다운의 4스페이스 코드블록 변환 방지 및 적절한 렌더링
-            if (trimmed.startsWith('<')) {
-                bodyEl.innerHTML = md;
-            } else if (hasHtml) {
-                var cleanHtml = (md || '').replace(/^[ \t]+(?=<|<!--)/gm, '');
-                bodyEl.innerHTML = marked.parse(cleanHtml, { renderer: renderer });
-            } else {
-                bodyEl.innerHTML = marked.parse(md, { renderer: renderer });
-            }
-            if (typeof window.observeLazyImages === 'function') window.observeLazyImages(bodyEl);
-        }
-        } catch (err) {
-            var bodyEl = document.getElementById('modal-body');
-            if (bodyEl) bodyEl.innerHTML = '<p class="text-rose-600 text-sm py-4 font-sans">내용을 불러올 수 없습니다.</p>';
-        }
-    };
-
-    window.shareCurrentPost = async function () {
-        if (!_currentPost) return;
-        var url = window.location.origin + window.location.pathname + '?id=' + encodeURIComponent(_currentPost.id);
-        var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-
-        if (isMobile && typeof navigator.share === 'function') {
-            try {
-                await navigator.share({ title: _currentPost.title, url: url });
-                return;
-            } catch (_) { }
-        }
-
-        try {
-            await navigator.clipboard.writeText(url);
-        } catch (_) {
-            var ta = document.createElement('textarea');
-            ta.value = url;
-            ta.setAttribute('readonly', '');
-            ta.style.position = 'absolute';
-            ta.style.left = '-9999px';
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-        }
-        if (typeof showShareToast === 'function') showShareToast('링크가 클립보드에 복사되었습니다.');
-    };
-
-    function _openModalFromQuery(posts) {
-        var id = new URLSearchParams(window.location.search).get('id');
-        if (!id) return;
-        var post = posts.find(function (p) { return String(p.id) === id; });
-        if (post) window.openNewsModal(post.file, post.title, post.date, post.category, post.id, post.source);
+  function renderBriefs(posts) {
+    if (!posts.length) {
+      return (
+        '<div class="py-6 space-y-2">' +
+          '<p class="text-[15px] text-ink-secondary leading-relaxed break-keep">' +
+            '새로운 인도네시아 현장 소식과 주간 리포트가 발행되면 이곳과 저널 아카이브에 순차적으로 기록됩니다.' +
+          '</p>' +
+        '</div>'
+      );
     }
 
-    function initializeNews() {
-        loadNews();
-        loadMainNoticeBanner();
+    return posts.map(function (post) {
+      return (
+        '<article class="py-4 group">' +
+          '<a href="' + post.href + '" class="block space-y-1.5">' +
+            '<div class="flex flex-wrap items-center gap-2 text-xs text-ink-muted">' +
+              '<span class="font-semibold text-ink-secondary">' + escapeHtml(post.categoryLabel) + '</span>' +
+              (post.date ? '<span aria-hidden="true">·</span><time class="font-mono">' + escapeHtml(post.date) + '</time>' : '') +
+            '</div>' +
+            '<h4 class="text-[16px] font-semibold text-ink-primary group-hover:text-accent transition-colors leading-snug break-keep">' +
+              escapeHtml(post.title) +
+            '</h4>' +
+          '</a>' +
+        '</article>'
+      );
+    }).join('');
+  }
+
+  function renderCalmEditorialFallback(featureEl, briefsEl, media) {
+    if (featureEl) {
+      featureEl.innerHTML =
+        '<article class="space-y-5">' +
+          '<figure>' +
+            '<div class="editorial-photo-frame aspect-[3/2] w-full rounded-md overflow-hidden bg-surface-secondary">' +
+              '<img src="' + escapeHtml(media.src) + '" alt="' + escapeHtml(media.alt) + '" width="' + (media.width || 1440) + '" height="' + (media.height || 960) + '" style="object-position:' + escapeHtml(media.objectPosition || 'center') + '" loading="lazy" decoding="async" class="editorial-photo w-full h-full object-cover">' +
+            '</div>' +
+            '<figcaption class="mt-2.5 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs md:text-[13px] text-ink-muted">' +
+              '<span>' + escapeHtml(media.caption) + '</span>' +
+              '<span>' + escapeHtml(media.credit) + '</span>' +
+            '</figcaption>' +
+          '</figure>' +
+          '<div class="space-y-3 pt-1">' +
+            '<span class="inline-flex items-center px-2.5 py-0.5 rounded bg-season/15 text-season text-xs font-semibold">미션 저널</span>' +
+            '<h3 class="text-2xl sm:text-3xl font-bold tracking-[-0.025em] leading-[1.3] text-ink-primary break-keep">' +
+              '인도네시아 현장 소식과 주간 미션 리포트' +
+            '</h3>' +
+            '<p class="text-[16px] text-ink-secondary leading-[1.75] break-keep">' +
+              '매주 발행되는 현장 소식과 기도 제목, 공식 공지사항은 저널 아카이브에서 편하게 열람하실 수 있습니다.' +
+            '</p>' +
+            '<div class="pt-2">' +
+              '<a href="/blog/" class="inline-flex items-center gap-1.5 text-[15px] font-semibold text-ink-primary hover:text-accent transition-colors">' +
+                '<span>저널 아카이브 바로가기</span><span aria-hidden="true">→</span>' +
+              '</a>' +
+            '</div>' +
+          '</div>' +
+        '</article>';
+      bindMediaFallbacks(featureEl, media);
     }
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initializeNews);
-    } else {
-        initializeNews();
+    if (briefsEl) {
+      briefsEl.innerHTML =
+        '<div class="py-6">' +
+          '<p class="text-[15px] text-ink-secondary leading-relaxed break-keep">' +
+            '최신 현장 리포트와 공지사항을 준비하고 있습니다. 저널 페이지에서 전체 기록을 확인하실 수 있습니다.' +
+          '</p>' +
+        '</div>';
     }
+  }
+
+  async function loadJournalPreview() {
+    var featureEl = document.getElementById('journal-feature');
+    var briefsEl = document.getElementById('journal-briefs');
+    if (!featureEl && !briefsEl) return;
+
+    var bannerMedia = getJournalBannerMedia();
+
+    try {
+      var posts = await fetchAllPosts();
+      if (!posts.length) {
+        renderCalmEditorialFallback(featureEl, briefsEl, bannerMedia);
+        return;
+      }
+
+      var lead = posts.find(function (p) { return p.type === 'news' || p.type === 'report'; }) || posts[0];
+      var rest = posts.filter(function (p) { return p.id !== lead.id; }).slice(0, 4);
+
+      if (featureEl) {
+        featureEl.innerHTML = renderLeadFeature(lead, bannerMedia);
+        bindMediaFallbacks(featureEl, bannerMedia);
+      }
+      if (briefsEl) briefsEl.innerHTML = renderBriefs(rest);
+    } catch (_) {
+      renderCalmEditorialFallback(featureEl, briefsEl, bannerMedia);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', loadJournalPreview);
+  } else {
+    loadJournalPreview();
+  }
+
+  window.JournalPreview = { load: loadJournalPreview };
 })();

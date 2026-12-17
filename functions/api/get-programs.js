@@ -13,10 +13,14 @@ export async function onRequestGet(context) {
     const status = url.searchParams.get('status');
 
     // 1. 특정 프로그램 1개 가져오기
-    if (id) {
+    if (id !== null && id.trim() !== '') {
+      const cleanId = id.trim();
+      if (!/^\d+$/.test(cleanId)) {
+        return jsonError('유효하지 않은 프로그램 ID입니다.', 400);
+      }
       const program = await env.DB.prepare(
-        "SELECT * FROM programs WHERE id = ? AND status != 'deleted'"
-      ).bind(id).first();
+        "SELECT * FROM programs WHERE id = ? AND (status IS NULL OR status != 'deleted')"
+      ).bind(Number(cleanId)).first();
 
       return jsonResponse({ success: true, data: program || null });
     }
@@ -25,11 +29,11 @@ export async function onRequestGet(context) {
     let stmt;
     if (status && status !== 'all') {
       stmt = env.DB.prepare(
-        "SELECT * FROM programs WHERE status = ? AND status != 'deleted' ORDER BY display_order ASC, id DESC"
+        "SELECT * FROM programs WHERE status = ? AND (status IS NULL OR status != 'deleted') ORDER BY display_order ASC, id DESC"
       ).bind(status);
     } else {
       stmt = env.DB.prepare(
-        "SELECT * FROM programs WHERE status != 'deleted' ORDER BY display_order ASC, id DESC"
+        "SELECT * FROM programs WHERE (status IS NULL OR status != 'deleted') ORDER BY display_order ASC, id DESC"
       );
     }
 

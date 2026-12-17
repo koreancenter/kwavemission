@@ -1,0 +1,103 @@
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[80] focus:px-4 focus:py-2.5 focus:bg-ink-primary focus:text-surface-primary focus:text-sm focus:font-semibold focus:rounded-md">
+    본문으로 바로가기
+  </a>
+
+  <div id="scroll-progress" aria-hidden="true">
+    <div id="scroll-progress-bar"></div>
+  </div>
+
+  <header class="sticky top-0 z-50 border-b border-hairline bg-surface-primary/95 backdrop-blur-sm">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 h-[72px] sm:h-20 flex items-center justify-between gap-6">
+      <!-- Editorial Wordmark -->
+      <a href="/" class="inline-flex items-center gap-3 group shrink-0" aria-label="K-WAVE MISSION 홈">
+        <span class="w-1 h-7 bg-accent rounded-full block shrink-0 transition-transform duration-200 group-hover:scale-y-110" aria-hidden="true"></span>
+        <span class="flex flex-col leading-tight">
+          <span class="font-sans font-bold text-[15px] sm:text-base tracking-[0.08em] uppercase text-ink-primary">K-WAVE MISSION</span>
+          <span class="hidden sm:block text-xs text-ink-muted mt-0.5">하나님 나라를 위한 한류</span>
+        </span>
+      </a>
+
+      <!-- Disciplined 5-Item Top-Level Navigation -->
+      <nav aria-label="주 메뉴" class="hidden md:flex items-center gap-8 text-base font-medium">
+        <a href="/about/" class="py-1 border-b-2 transition-colors {{navClass:about}}" {{ariaCurrent:about}}>소개</a>
+        <a href="/ministry/" class="py-1 border-b-2 transition-colors {{navClass:ministry}}" {{ariaCurrent:ministry}}>사역</a>
+        <a href="/blog/" class="py-1 border-b-2 transition-colors {{navClass:blog}}" {{ariaCurrent:blog}}>저널</a>
+        <a href="/k-alliance.html" class="py-1 border-b-2 transition-colors {{navClass:k-alliance}}" {{ariaCurrent:k-alliance}}>K-Alliance</a>
+        <a href="/partner/" class="py-1 border-b-2 transition-colors {{navClass:partner}}" {{ariaCurrent:partner}}>동역</a>
+      </nav>
+
+      <!-- Top-Right Utilities: Language Switcher + Theme Toggle + Single Primary CTA + Mobile Trigger -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <a href="/en/" hreflang="en" class="hidden sm:inline-flex items-center justify-center h-10 px-2.5 border border-hairline hover:border-ink-secondary text-ink-secondary hover:text-ink-primary text-xs font-semibold tracking-wider rounded-md transition-colors" title="English Overview">
+          EN
+        </a>
+
+        <button id="theme-toggle" type="button" class="inline-flex items-center justify-center w-10 h-10 border border-hairline hover:border-ink-secondary text-ink-secondary hover:text-ink-primary rounded-md transition-colors cursor-pointer bg-transparent" title="화면 테마 전환 (라이트/다크)">
+          <!-- Sun Icon (shown in Dark mode to switch to Light) -->
+          <svg class="theme-icon-sun w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <span class="sr-only theme-label-light">라이트 모드로 전환</span>
+          <!-- Moon Icon (shown in Light mode to switch to Dark) -->
+          <svg class="theme-icon-moon w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+          <span class="sr-only theme-label-dark">다크 모드로 전환</span>
+        </button>
+
+        <a href="/partner/" class="hidden sm:inline-flex items-center justify-center gap-1.5 h-10 px-5 bg-accent hover:bg-accent-hover text-white text-sm font-semibold rounded-md transition-colors whitespace-nowrap">
+          <span>동역하기</span>
+        </a>
+
+        <button id="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-menu" class="md:hidden inline-flex items-center justify-center w-11 h-11 border border-hairline hover:border-ink-primary text-ink-primary rounded-md transition-colors cursor-pointer bg-transparent">
+          <svg id="menu-icon-open" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16"></path>
+            <path d="M4 12h16"></path>
+            <path d="M4 17h16"></path>
+          </svg>
+          <svg id="menu-icon-close" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Panel -->
+    <nav id="mobile-menu" aria-label="모바일 주 메뉴" class="hidden md:hidden border-t border-hairline bg-surface-primary">
+      <div class="max-w-7xl mx-auto px-5 py-3 divide-y divide-hairline">
+        <a href="/about/" class="mobile-menu-item flex items-center justify-between min-h-[52px] py-3 text-base font-medium text-ink-primary hover:text-accent transition-colors" {{ariaCurrent:about}}>
+          <span>소개</span>
+          <span class="text-xs text-ink-muted">About</span>
+        </a>
+        <a href="/ministry/" class="mobile-menu-item flex items-center justify-between min-h-[52px] py-3 text-base font-medium text-ink-primary hover:text-accent transition-colors" {{ariaCurrent:ministry}}>
+          <span>사역</span>
+          <span class="text-xs text-ink-muted">Ministry</span>
+        </a>
+        <a href="/blog/" class="mobile-menu-item flex items-center justify-between min-h-[52px] py-3 text-base font-medium text-ink-primary hover:text-accent transition-colors" {{ariaCurrent:blog}}>
+          <span>저널</span>
+          <span class="text-xs text-ink-muted">Journal</span>
+        </a>
+        <a href="/k-alliance.html" class="mobile-menu-item flex items-center justify-between min-h-[52px] py-3 text-base font-medium text-ink-primary hover:text-accent transition-colors" {{ariaCurrent:k-alliance}}>
+          <span>K-Alliance</span>
+          <span class="text-xs text-ink-muted">Membership</span>
+        </a>
+        <a href="/partner/" class="mobile-menu-item flex items-center justify-between min-h-[52px] py-3 text-base font-medium text-ink-primary hover:text-accent transition-colors" {{ariaCurrent:partner}}>
+          <span>동역 및 문의</span>
+          <span class="text-xs text-ink-muted">Partner</span>
+        </a>
+        <a href="/en/" hreflang="en" class="mobile-menu-item flex items-center justify-between min-h-[52px] py-3 text-base font-medium text-ink-secondary hover:text-accent transition-colors">
+          <span>English Overview</span>
+          <span class="text-xs text-ink-muted">EN</span>
+        </a>
+      </div>
+    </nav>
+  </header>

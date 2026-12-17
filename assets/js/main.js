@@ -1,6 +1,8 @@
 (function () {
   'use strict';
 
+  const PREVIEW_THEME_KEY = 'kwave-admin-preview-theme';
+
   const listState = window.AdminState || (window.AdminState = {
     posts: [],
     programs: [],
@@ -9,10 +11,14 @@
     currentPostType: 'all'
   });
 
+  function hasSessionCookie() {
+    return document.cookie.split(';').some((cookie) => cookie.trim().startsWith('admin_session=active'));
+  }
+
   function getAccessToken() {
-    return document.cookie.split(';').some((cookie) => cookie.trim().startsWith('admin_session=active'))
-      ? 'cookie-based-session'
-      : (sessionStorage.getItem('adminAccessToken') || '');
+    const stored = sessionStorage.getItem('adminAccessToken') || '';
+    if (stored) return stored;
+    return hasSessionCookie() ? 'cookie-based-session' : '';
   }
 
   function getRefreshToken() {
@@ -24,7 +30,7 @@
     if (accessToken) sessionStorage.setItem('adminAccessToken', accessToken);
     if (refreshToken) sessionStorage.setItem('adminRefreshToken', refreshToken);
     if (window.AdminApi && window.AdminApi.api) {
-      window.AdminApi.api.setAccessToken(accessToken || getAccessToken());
+      window.AdminApi.api.setAccessToken(accessToken || sessionStorage.getItem('adminAccessToken') || '');
       window.AdminApi.api.setRefreshToken(refreshToken || getRefreshToken());
     }
   }
@@ -40,8 +46,22 @@
 
   const loginOverlay = document.getElementById('loginOverlay');
   const loginForm = document.getElementById('loginForm');
+  const adminWorkspace = document.getElementById('adminWorkspace');
+
+  function showAdminWorkspace() {
+    if (adminWorkspace) {
+      adminWorkspace.classList.remove('hidden');
+    }
+  }
+
+  function hideAdminWorkspace() {
+    if (adminWorkspace) {
+      adminWorkspace.classList.add('hidden');
+    }
+  }
 
   function showLoginOverlay() {
+    hideAdminWorkspace();
     if (!loginOverlay) return;
     loginOverlay.style.display = 'flex';
     const passwordInput = document.getElementById('loginPassword');
@@ -62,17 +82,11 @@
       tabName = 'posts';
     }
 
-    // 1. Update Tab Button Styles & Active state
     document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
       const target = btn.dataset.tab || btn.getAttribute('data-tab');
-      if (target === tabName) {
-        btn.classList.add('active');
-      } else {
-        btn.classList.remove('active');
-      }
+      btn.classList.toggle('active', target === tabName);
     });
 
-    // 2. Explicitly toggle visibility on all tab contents
     validTabs.forEach((t) => {
       const tabEl = document.getElementById(`tab-${t}`);
       if (tabEl) {
@@ -88,7 +102,10 @@
       }
     });
 
-    // 3. Load corresponding tab data safely
+    if (adminWorkspace && adminWorkspace.classList.contains('hidden')) {
+      return;
+    }
+
     try {
       if (tabName === 'posts') {
         if (typeof window.loadPostList === 'function') window.loadPostList();
@@ -108,11 +125,18 @@
     }
   }
 
-  function showPostEditor() {
+  function showPostEditor(options = {}) {
     const listView = document.getElementById('postListView');
     const editorView = document.getElementById('postEditorView');
     if (listView) listView.classList.remove('active');
     if (editorView) editorView.classList.add('active');
+
+    const isEditing = Boolean(document.getElementById('postId')?.value);
+    if (!isEditing && !options.preserveFields && window.PostManager?.prepareNewPostForm) {
+      window.PostManager.prepareNewPostForm();
+    } else if (window.PostManager?.checkPostDraftBanner) {
+      window.PostManager.checkPostDraftBanner();
+    }
   }
 
   function hidePostEditor() {
@@ -128,10 +152,19 @@
     }
     const fileInput = document.getElementById('postImage');
     if (fileInput) fileInput.value = '';
-
+    const bodyFileInput = document.getElementById('postBodyImage');
+    if (bodyFileInput) bodyFileInput.value = '';
+    if (window.PostManager && window.PostManager.clearProcessedImage) {
+      window.PostManager.clearProcessedImage();
+    }
     if (window.PostManager && window.PostManager.setTiptapContent) {
       window.PostManager.setTiptapContent('');
     }
+    if (window.PostManager && window.PostManager.hidePostDraftBanner) {
+      window.PostManager.hidePostDraftBanner();
+    }
+    const autoCleanChk = document.getElementById('postAutoCleanOnSave');
+    if (autoCleanChk) autoCleanChk.checked = true;
     const title = document.getElementById('postFormTitle');
     if (title) title.textContent = '새 글 작성';
     const listView = document.getElementById('postListView');
@@ -148,6 +181,10 @@
   }
 
   function hideProgramEditor() {
+    if (window.ProgramManager && typeof window.ProgramManager.hideProgramEditor === 'function') {
+      window.ProgramManager.hideProgramEditor();
+      return;
+    }
     const form = document.getElementById('programForm');
     if (form) form.reset();
     const idInput = document.getElementById('programId');
@@ -170,7 +207,6 @@
   }
 
   function bindStaticActions() {
-    // Global delegation for nav tabs
     document.addEventListener('click', (e) => {
       const tabBtn = e.target.closest('.nav-tab-btn');
       if (tabBtn && tabBtn.dataset.tab) {
@@ -192,7 +228,10 @@
     });
 
     document.querySelectorAll('[data-action="show-post-editor"]').forEach((button) => {
-      button.addEventListener('click', showPostEditor);
+      button.addEventListener('click', () => {
+        hidePostEditor();
+        showPostEditor();
+      });
     });
     document.querySelectorAll('[data-action="hide-post-editor"]').forEach((button) => {
       button.addEventListener('click', hidePostEditor);
@@ -236,13 +275,12 @@
 
         setAuthTokens(payload);
         hideLoginOverlay();
+        showAdminWorkspace();
+        switchTab('posts');
         showToast('로그인되었습니다.', 'success');
-        if (window.loadPostList) window.loadPostList();
-        if (window.DashboardManager && window.DashboardManager.refresh) {
-          window.DashboardManager.refresh();
-        }
       } catch (error) {
         clearAuthTokens();
+        showLoginOverlay();
         showToast(error.message || '로그인에 실패했습니다.', 'error');
       }
     });
@@ -255,12 +293,64 @@
             method: 'POST',
             credentials: 'same-origin'
           });
-        } catch (error) {
-          // Ignore logout response failures and clear local session state.
-        }
+        } catch (_) {}
         clearAuthTokens();
         showLoginOverlay();
       });
+    }
+  }
+
+  function applyPreviewTheme(theme) {
+    const modal = document.getElementById('previewModal');
+    const lightBtn = document.getElementById('previewThemeLightBtn');
+    const darkBtn = document.getElementById('previewThemeDarkBtn');
+    const nextTheme = theme === 'dark' ? 'dark' : 'light';
+
+    if (modal) {
+      modal.setAttribute('data-preview-theme', nextTheme);
+    }
+    if (lightBtn) lightBtn.classList.toggle('is-active', nextTheme === 'light');
+    if (darkBtn) darkBtn.classList.toggle('is-active', nextTheme === 'dark');
+
+    try {
+      localStorage.setItem(PREVIEW_THEME_KEY, nextTheme);
+    } catch (_) {}
+  }
+
+  function setPreviewModalPostActions(postId) {
+    const openLink = document.getElementById('modalOpenPublicLink');
+    const quickEditBtn = document.getElementById('modalQuickEditBtn');
+    const modal = document.getElementById('previewModal');
+
+    if (postId && /^\d+$/.test(String(postId))) {
+      if (openLink) {
+        openLink.href = `/blog/${encodeURIComponent(postId)}`;
+        openLink.classList.remove('hidden');
+      }
+      if (quickEditBtn) {
+        quickEditBtn.dataset.postId = String(postId);
+        quickEditBtn.classList.remove('hidden');
+      }
+    } else {
+      if (openLink) {
+        openLink.href = '/blog/';
+        openLink.classList.add('hidden');
+      }
+      if (quickEditBtn) {
+        delete quickEditBtn.dataset.postId;
+        quickEditBtn.classList.add('hidden');
+      }
+      if (modal && !postId) {
+        // Keep user's chosen preview theme for post drafts & programs
+      }
+    }
+  }
+
+  function closePreviewModal() {
+    const modal = document.getElementById('previewModal');
+    if (modal) {
+      modal.style.display = 'none';
+      document.body.style.overflow = '';
     }
   }
 
@@ -268,34 +358,58 @@
     const modal = document.getElementById('previewModal');
     const closeBtn = document.getElementById('modalCloseBtn');
     const previewBtn = document.getElementById('formPreviewBtn');
+    const lightBtn = document.getElementById('previewThemeLightBtn');
+    const darkBtn = document.getElementById('previewThemeDarkBtn');
+    const quickEditBtn = document.getElementById('modalQuickEditBtn');
+
+    try {
+      const savedTheme = localStorage.getItem(PREVIEW_THEME_KEY);
+      applyPreviewTheme(savedTheme === 'dark' ? 'dark' : 'light');
+    } catch (_) {
+      applyPreviewTheme('light');
+    }
+
+    if (lightBtn) lightBtn.addEventListener('click', () => applyPreviewTheme('light'));
+    if (darkBtn) darkBtn.addEventListener('click', () => applyPreviewTheme('dark'));
+
+    if (quickEditBtn) {
+      quickEditBtn.addEventListener('click', () => {
+        const targetId = quickEditBtn.dataset.postId;
+        closePreviewModal();
+        if (targetId && typeof window.editPost === 'function') {
+          window.editPost(Number(targetId));
+        }
+      });
+    }
 
     if (closeBtn) {
-      closeBtn.onclick = () => {
-        if (modal) {
-          modal.style.display = 'none';
-          document.body.style.overflow = '';
-        }
-      };
+      closeBtn.onclick = closePreviewModal;
     }
 
     if (modal) {
       modal.addEventListener('click', (e) => {
-        if (e.target === modal) {
-          modal.style.display = 'none';
-          document.body.style.overflow = '';
-        }
+        if (e.target === modal) closePreviewModal();
       });
     }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal && modal.style.display === 'flex') {
+        closePreviewModal();
+      }
+    });
 
     if (previewBtn) {
       previewBtn.addEventListener('click', () => {
         const type = document.getElementById('postType').value;
         const title = document.getElementById('postTitle').value || '(제목 없음)';
-        let content = window.PostManager?.getTiptapContent ? window.PostManager.getTiptapContent() : (document.getElementById('postContent').value || '(본문 없음)');
+        const dateVal = document.getElementById('postDate')?.value || '';
+        const rawContent = window.PostManager?.getTiptapContent
+          ? window.PostManager.getTiptapContent()
+          : (document.getElementById('postContent').value || '');
 
-        if (window.marked && typeof window.marked.parse === 'function' && !content.trim().startsWith('<')) {
-          content = window.marked.parse(content);
-        }
+        const sanitizedHtml = window.PostManager?.renderSanitizedEditorialHtml
+          ? window.PostManager.renderSanitizedEditorialHtml(rawContent)
+          : rawContent;
 
         const modalTypeChip = document.getElementById('modalTypeChip');
         const modalTitle = document.getElementById('modalTitle');
@@ -303,21 +417,31 @@
         const modalContent = document.getElementById('modalContent');
         const modalImg = document.getElementById('modalImg');
 
-        if (modalTypeChip) modalTypeChip.textContent = type === 'news' ? '뉴스' : '공지사항';
+        const typeLabels = { news: '인도네시아 소식', report: '주간 리포트', notice: '공지사항' };
+        const typeClasses = { news: 'type-news', report: 'type-report', notice: 'type-notice' };
+        if (modalTypeChip) {
+          modalTypeChip.textContent = typeLabels[type] || '인도네시아 소식';
+          modalTypeChip.className = `type-chip ${typeClasses[type] || 'type-news'} px-2.5 py-0.5 text-xs font-semibold rounded-full`;
+        }
         if (modalTitle) modalTitle.textContent = title;
-        if (modalDate) modalDate.textContent = '방금 전 (미리보기)';
-        if (modalContent) modalContent.innerHTML = content;
+        if (modalDate) modalDate.textContent = dateVal ? `${dateVal} (미리보기)` : '미리보기';
+        if (modalContent) modalContent.innerHTML = sanitizedHtml;
 
         const previewImg = document.getElementById('preview-img');
         if (modalImg) {
           if (previewImg && previewImg.src && previewImg.style.display !== 'none' && !previewImg.classList.contains('hidden')) {
             modalImg.src = previewImg.src;
             modalImg.style.display = 'block';
+            modalImg.classList.remove('hidden');
           } else {
             modalImg.src = '';
             modalImg.style.display = 'none';
+            modalImg.classList.add('hidden');
           }
         }
+
+        const editingId = document.getElementById('postId')?.value || '';
+        setPreviewModalPostActions(editingId ? Number(editingId) : null);
 
         if (modal) {
           modal.style.display = 'flex';
@@ -327,17 +451,119 @@
     }
   }
 
+  async function verifyAndRevealSession() {
+    const hasAnyCandidate = Boolean(
+      sessionStorage.getItem('adminAccessToken') ||
+      sessionStorage.getItem('adminRefreshToken') ||
+      hasSessionCookie()
+    );
+
+    if (!hasAnyCandidate) {
+      hideAdminWorkspace();
+      showLoginOverlay();
+      return;
+    }
+
+    hideAdminWorkspace();
+    if (window.AdminApi?.api?.refreshSession) {
+      const ok = await window.AdminApi.api.refreshSession();
+      if (ok) {
+        hideLoginOverlay();
+        showAdminWorkspace();
+        switchTab('posts');
+        return;
+      }
+    }
+
+    clearAuthTokens();
+    showLoginOverlay();
+  }
+
+  function initCustomDropzones() {
+    document.querySelectorAll('[data-dropzone-for]').forEach((zone) => {
+      const inputId = zone.getAttribute('data-dropzone-for');
+      const input = inputId ? document.getElementById(inputId) : null;
+      if (!input) return;
+
+      const nameEl = document.querySelector(`[data-dropzone-filename="${inputId}"]`);
+      const clearBtn = document.querySelector(`[data-dropzone-clear="${inputId}"]`);
+      const defaultLabel = nameEl ? nameEl.textContent : '선택된 파일 없음';
+
+      const syncFilename = () => {
+        const file = input.files && input.files[0];
+        if (nameEl) {
+          nameEl.textContent = file ? `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)` : defaultLabel;
+        }
+        if (clearBtn) {
+          clearBtn.classList.toggle('hidden', !file);
+        }
+      };
+
+      input.addEventListener('change', syncFilename);
+
+      if (clearBtn) {
+        clearBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          input.value = '';
+          if (inputId === 'postImage') {
+            const preview = document.getElementById('preview-img');
+            if (preview) {
+              preview.src = '';
+              preview.style.display = 'none';
+              preview.classList.add('hidden');
+            }
+          }
+          syncFilename();
+          input.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+      }
+
+      ['dragenter', 'dragover'].forEach((evt) => {
+        zone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          zone.classList.add('is-dragover');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach((evt) => {
+        zone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          zone.classList.remove('is-dragover');
+        });
+      });
+
+      zone.addEventListener('drop', (e) => {
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (!files || !files.length) return;
+        try {
+          const dt = new DataTransfer();
+          dt.items.add(files[0]);
+          input.files = dt.files;
+          input.dispatchEvent(new Event('change', { bubbles: true }));
+        } catch (_) {
+          syncFilename();
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-trigger-preview]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-trigger-preview');
+        const target = targetId ? document.getElementById(targetId) : null;
+        if (target) target.click();
+      });
+    });
+  }
+
   function initAdminShell() {
+    hideAdminWorkspace();
+
     window.addEventListener('admin:require-login', () => {
       clearAuthTokens();
       showLoginOverlay();
     });
-
-    if (getAccessToken()) {
-      hideLoginOverlay();
-    } else {
-      showLoginOverlay();
-    }
 
     if (window.PostManager && window.PostManager.init) {
       window.PostManager.init();
@@ -350,18 +576,12 @@
     }
 
     bindStaticActions();
+    initCustomDropzones();
     initLoginFlow();
     initModalPreview();
-
-    switchTab('posts');
     hidePostEditor();
 
-    if (getAccessToken()) {
-      if (window.loadPostList) window.loadPostList();
-      if (window.DashboardManager && window.DashboardManager.refresh) {
-        window.DashboardManager.refresh();
-      }
-    }
+    verifyAndRevealSession();
 
     if (typeof window.initBackToTop === 'function') {
       window.initBackToTop();
@@ -372,8 +592,8 @@
         btn.id = 'back-to-top-btn';
         btn.type = 'button';
         btn.setAttribute('aria-label', '맨 위로 이동');
-        btn.className = 'fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 w-11 h-11 sm:w-[52px] sm:h-[52px] rounded-full bg-slate-900/40 text-slate-200 border border-slate-700/50 shadow-xl backdrop-blur-md opacity-0 pointer-events-none transition-all duration-300 hover:bg-slate-800/70 hover:text-white hover:scale-110 active:scale-95 flex items-center justify-center cursor-pointer';
-        btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>';
+        btn.className = 'fixed bottom-6 left-6 z-40 w-10 h-10 rounded-full bg-slate-900/50 text-slate-100 border border-slate-700/50 shadow-lg backdrop-blur-sm opacity-0 pointer-events-none transition-all duration-300 hover:bg-slate-800 hover:text-white flex items-center justify-center cursor-pointer';
+        btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>';
         document.body.appendChild(btn);
       }
 
@@ -396,10 +616,13 @@
   }
 
   window.AdminApp = {
+    listState,
     getAccessToken,
     getRefreshToken,
     setAuthTokens,
     clearAuthTokens,
+    showAdminWorkspace,
+    hideAdminWorkspace,
     showLoginOverlay,
     hideLoginOverlay,
     switchTab,
@@ -407,6 +630,8 @@
     hidePostEditor,
     showProgramEditor,
     hideProgramEditor,
+    applyPreviewTheme,
+    setPreviewModalPostActions,
     showToast,
     init: initAdminShell
   };
@@ -416,6 +641,7 @@
   window.showProgramEditor = showProgramEditor;
   window.hideProgramEditor = hideProgramEditor;
   window.switchTab = switchTab;
+  window.setPreviewModalPostActions = setPreviewModalPostActions;
 
   initAdminShell();
 })();

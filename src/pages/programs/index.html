@@ -1,0 +1,73 @@
+<!-- @meta {
+  "output": "programs/index.html",
+  "title": "참여 프로그램 | K-WAVE MISSION",
+  "description": "인도네시아 현지 대학과 교회를 섬기는 K-Wave Mission의 모집 중·진행 중·준비 중 교육선교 프로그램을 확인하고 참여하세요.",
+  "canonicalPath": "/programs/",
+  "activeNav": "ministry",
+  "scripts": [
+    "/assets/js/api.min.js?v=20261216-v11",
+    "/assets/js/program-loader.min.js?v=20261216-v11"
+  ]
+} -->
+
+    <!-- Editorial Masthead -->
+    <section class="editorial-masthead editorial-grain">
+      <div class="editorial-wave-wrap -right-12 -top-6 w-[520px] max-w-[80vw]">
+        {{waveContour}}
+      </div>
+      <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 py-16 sm:py-24">
+        <div class="max-w-4xl">
+          <p class="editorial-eyebrow text-[13px] font-semibold tracking-[0.08em] uppercase text-season">Mission Programs</p>
+          <h1 class="editorial-subpage-h1 text-ink-primary mt-4">
+            선교적 주체로 함께하는<br>참여 프로그램
+          </h1>
+          <p class="editorial-deck text-ink-secondary max-w-3xl mt-4 md:mt-5">
+            한국교회와 성도, 전문가들이 각자의 은사와 시간으로 인도네시아 고등교육선교 현장에 동참할 수 있는 프로그램을 운영하고 있습니다. 항목을 선택하면 상세 안내가 펼쳐집니다.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filterable Inline Expandable Directory -->
+    <section class="bg-surface-primary border-t border-hairline">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
+        <!-- Filter Tabs & Count -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-hairline">
+          <div class="flex flex-wrap items-center gap-6 text-[15px] font-medium" role="tablist" aria-label="프로그램 상태 필터">
+            <button type="button" data-program-filter="all" class="editorial-filter-btn active pb-2 cursor-pointer bg-transparent border-x-0 border-t-0">전체</button>
+            <button type="button" data-program-filter="recruiting" class="editorial-filter-btn pb-2 cursor-pointer bg-transparent border-x-0 border-t-0">모집 중</button>
+            <button type="button" data-program-filter="ongoing" class="editorial-filter-btn pb-2 cursor-pointer bg-transparent border-x-0 border-t-0">진행 중</button>
+            <button type="button" data-program-filter="preparing" class="editorial-filter-btn pb-2 cursor-pointer bg-transparent border-x-0 border-t-0">준비 중</button>
+          </div>
+          <p id="programs-count" class="text-[13px] text-ink-muted">프로그램을 불러오는 중입니다...</p>
+        </div>
+
+        <!-- Directory List (Populated by program-loader.js) -->
+        <div id="programs-directory" class="divide-y divide-hairline border-b border-hairline">
+          <div class="py-12 text-[15px] text-ink-muted">
+            운영 중인 프로그램 목록을 불러오는 중입니다...
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Partnership Callout -->
+    <section class="bg-surface-secondary editorial-band-elevated editorial-grain">
+      <div data-reveal class="max-w-7xl mx-auto px-5 sm:px-8 py-16 sm:py-20 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="space-y-2 max-w-xl">
+          <h2 class="text-2xl font-bold text-ink-primary tracking-tight">맞춤형 교회·기관 파견을 준비 중이신가요?</h2>
+          <p class="text-[16px] text-ink-secondary leading-[1.75] break-keep">
+            지역 교회의 일정과 성도 구성에 맞춘 단기 비전트립, 학술 세미나, 호스트 패밀리 동역을 함께 기획해 드립니다.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+          <a href="/partner/" class="inline-flex items-center justify-center gap-2 h-12 px-6 bg-accent hover:bg-accent-hover text-white text-[15px] font-semibold rounded-md transition-colors">
+            <span>프로그램 및 동역 문의</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <a href="/ministry/" class="inline-flex items-center justify-center gap-2 h-12 px-6 border border-hairline hover:border-ink-primary text-ink-primary text-[15px] font-medium rounded-md transition-colors">
+            <span>사역 구조 살펴보기</span>
+          </a>
+        </div>
+      </div>
+    </section>

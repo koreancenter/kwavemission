@@ -1,13 +1,981 @@
 @config "../../tailwind.config.js";
+@source "../../src/partials";
+@source "../../src/pages";
+@source "../../scripts/build-pages.js";
 @source "../../index.html";
 @source "../../k-alliance.html";
-@source "../../docs";
+@source "../js/theme.js";
+@source "../js/editorial-media.js";
 @source "../js/api.js";
-@source "../js/animations.js";
-@source "../js/kwave-drawer.js";
 @source "../js/metrics-counter.js";
-@source "../js/modal-handler.js";
 @source "../js/news-loader.js";
 @source "../js/program-loader.js";
-@source "../js/ui-components.js";
+@source "../js/blog-index.js";
+@source "../js/blog-reader.js";
 @import "tailwindcss" source(none);
+
+/* ==========================================================================
+   K-WAVE MISSION — Editorial Design System & Korean Four-Seasons Quarterly Accents
+   Fixed Core Surfaces:
+     Light: Hanji (#F9F7F2) · Warm Sand (#EFECE3) · Deep Indigo Slate (#1C2733)
+     Dark:  Warm Charcoal (#141514) · Stone-Charcoal (#1B1C1A) · Deep Slate (#17202A / #1B232D) · Warm Stone (#E8E3D8)
+   Fixed Primary CTA: Warm Terracotta (#B83227 Light / #BF3428 Dark)
+   Seasonal Accents (data-season):
+     spring (청자 춘계) #2F6F62 / #6FA89B · summer (송엽 하계) #2B5B4C / #5FA38B
+     autumn (황토 추계) #9A6B2F / #D4A86A · winter (설청 동계) #3A546E / #7FA0C2
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  /* Light Mode Fixed Core Tokens */
+  --kw-light-surface-primary: #F9F7F2;
+  --kw-light-surface-secondary: #EFECE3;
+  --kw-light-surface-deep: #E7E2D6;
+  --kw-light-ink-primary: #181816;
+  --kw-light-ink-secondary: #45433E;
+  --kw-light-ink-muted: #636058;
+  --kw-light-border-hairline: #DCD7CC;
+  --kw-light-accent: #B83227;
+  --kw-light-accent-hover: #96271E;
+  --kw-light-ochre: #9A6B2F;
+
+  /* Dark Mode Fixed Core Tokens (3-Tier Multi-Tonal Editorial Dark) */
+  --kw-dark-surface-primary: #141514;
+  --kw-dark-surface-secondary: #1B1C1A;
+  --kw-dark-surface-deep: #17202A;
+  --kw-dark-ink-primary: #F2EFE9;
+  --kw-dark-ink-secondary: #C4C0B7;
+  --kw-dark-ink-muted: #969288;
+  --kw-dark-border-hairline: #2B2D2A;
+  --kw-dark-accent: #BF3428;
+  --kw-dark-accent-hover: #A82B20;
+  --kw-dark-ochre: #D4A86A;
+
+  /* Quarterly Season Defaults (Winter fallback before JS/attribute) */
+  --season-accent-light: #3A546E;
+  --season-accent-dark: #7FA0C2;
+  --season-accent: var(--season-accent-light);
+
+  /* Active Core Semantic Tokens (Light Fallback) */
+  --surface-primary: var(--kw-light-surface-primary);
+  --surface-secondary: var(--kw-light-surface-secondary);
+  --surface-deep: var(--kw-light-surface-deep);
+  --ink-primary: var(--kw-light-ink-primary);
+  --ink-secondary: var(--kw-light-ink-secondary);
+  --ink-muted: var(--kw-light-ink-muted);
+  --border-hairline: var(--kw-light-border-hairline);
+  --accent-terracotta: var(--kw-light-accent);
+  --accent-terracotta-hover: var(--kw-light-accent-hover);
+  --accent-ochre: var(--kw-light-ochre);
+
+  /* Signature Band: Deep Indigo Slate (Impact Metrics & Dark Rhythm) */
+  --band-impact-bg: #1C2733;
+  --band-impact-ink: #F4F1EA;
+  --band-impact-secondary: #D4DDE6;
+  --band-impact-muted: #B8C3CE;
+  --band-impact-border: #2F3E4E;
+  --band-impact-accent: #D4A86A;
+
+  /* Closing Contrast Band: Deep Indigo Slate (Light) -> Warm Stone Highlight (Dark) */
+  --band-closing-bg: #1C2733;
+  --band-closing-surface: #253342;
+  --band-closing-ink: #F3F4F6;
+  --band-closing-secondary: #D1D9E2;
+  --band-closing-muted: #A9B7C6;
+  --band-closing-border: #324354;
+  --band-closing-accent: #D4A86A;
+  --band-closing-btn: #B83227;
+  --band-closing-btn-hover: #96271E;
+  --band-closing-btn-ink: #F9F7F2;
+
+  /* Reflect <meta name="color-scheme"> override back into CSS cascade */
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+}
+
+/* Quarterly Korean Four-Seasons Accent Definitions */
+:root[data-season="spring"] {
+  --season-accent-light: #2F6F62;
+  --season-accent-dark: #6FA89B;
+}
+
+:root[data-season="summer"] {
+  --season-accent-light: #2B5B4C;
+  --season-accent-dark: #5FA38B;
+}
+
+:root[data-season="autumn"] {
+  --season-accent-light: #9A6B2F;
+  --season-accent-dark: #D4A86A;
+}
+
+:root[data-season="winter"] {
+  --season-accent-light: #3A546E;
+  --season-accent-dark: #7FA0C2;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface-primary: var(--kw-dark-surface-primary);
+    --surface-secondary: var(--kw-dark-surface-secondary);
+    --surface-deep: var(--kw-dark-surface-deep);
+    --ink-primary: var(--kw-dark-ink-primary);
+    --ink-secondary: var(--kw-dark-ink-secondary);
+    --ink-muted: var(--kw-dark-ink-muted);
+    --border-hairline: var(--kw-dark-border-hairline);
+    --accent-terracotta: var(--kw-dark-accent);
+    --accent-terracotta-hover: var(--kw-dark-accent-hover);
+    --accent-ochre: var(--kw-dark-ochre);
+    --season-accent: var(--season-accent-dark);
+
+    --band-impact-bg: #1B232D;
+    --band-impact-ink: #F2EFE9;
+    --band-impact-secondary: #CFD8E1;
+    --band-impact-muted: #B4BFC9;
+    --band-impact-border: #2D3744;
+    --band-impact-accent: #D4A86A;
+
+    --band-closing-bg: #E8E3D8;
+    --band-closing-surface: #DFD9CC;
+    --band-closing-ink: #181816;
+    --band-closing-secondary: #45433E;
+    --band-closing-muted: #5C5951;
+    --band-closing-border: #CBC3B4;
+    --band-closing-accent: #9A6B2F;
+    --band-closing-btn: #B83227;
+    --band-closing-btn-hover: #96271E;
+    --band-closing-btn-ink: #F9F7F2;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-primary: var(--kw-dark-surface-primary);
+  --surface-secondary: var(--kw-dark-surface-secondary);
+  --surface-deep: var(--kw-dark-surface-deep);
+  --ink-primary: var(--kw-dark-ink-primary);
+  --ink-secondary: var(--kw-dark-ink-secondary);
+  --ink-muted: var(--kw-dark-ink-muted);
+  --border-hairline: var(--kw-dark-border-hairline);
+  --accent-terracotta: var(--kw-dark-accent);
+  --accent-terracotta-hover: var(--kw-dark-accent-hover);
+  --accent-ochre: var(--kw-dark-ochre);
+  --season-accent: var(--season-accent-dark);
+
+  --band-impact-bg: #1B232D;
+  --band-impact-ink: #F2EFE9;
+  --band-impact-secondary: #CFD8E1;
+  --band-impact-muted: #B4BFC9;
+  --band-impact-border: #2D3744;
+  --band-impact-accent: #D4A86A;
+
+  --band-closing-bg: #E8E3D8;
+  --band-closing-surface: #DFD9CC;
+  --band-closing-ink: #181816;
+  --band-closing-secondary: #45433E;
+  --band-closing-muted: #5C5951;
+  --band-closing-border: #CBC3B4;
+  --band-closing-accent: #9A6B2F;
+  --band-closing-btn: #B83227;
+  --band-closing-btn-hover: #96271E;
+  --band-closing-btn-ink: #F9F7F2;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --surface-primary: var(--kw-light-surface-primary);
+  --surface-secondary: var(--kw-light-surface-secondary);
+  --surface-deep: var(--kw-light-surface-deep);
+  --ink-primary: var(--kw-light-ink-primary);
+  --ink-secondary: var(--kw-light-ink-secondary);
+  --ink-muted: var(--kw-light-ink-muted);
+  --border-hairline: var(--kw-light-border-hairline);
+  --accent-terracotta: var(--kw-light-accent);
+  --accent-terracotta-hover: var(--kw-light-accent-hover);
+  --accent-ochre: var(--kw-light-ochre);
+  --season-accent: var(--season-accent-light);
+
+  --band-impact-bg: #1C2733;
+  --band-impact-ink: #F4F1EA;
+  --band-impact-secondary: #D4DDE6;
+  --band-impact-muted: #B8C3CE;
+  --band-impact-border: #2F3E4E;
+  --band-impact-accent: #D4A86A;
+
+  --band-closing-bg: #1C2733;
+  --band-closing-surface: #253342;
+  --band-closing-ink: #F3F4F6;
+  --band-closing-secondary: #D1D9E2;
+  --band-closing-muted: #A9B7C6;
+  --band-closing-border: #324354;
+  --band-closing-accent: #D4A86A;
+}
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    --surface-primary: light-dark(var(--kw-light-surface-primary), var(--kw-dark-surface-primary));
+    --surface-secondary: light-dark(var(--kw-light-surface-secondary), var(--kw-dark-surface-secondary));
+    --surface-deep: light-dark(var(--kw-light-surface-deep), var(--kw-dark-surface-deep));
+    --ink-primary: light-dark(var(--kw-light-ink-primary), var(--kw-dark-ink-primary));
+    --ink-secondary: light-dark(var(--kw-light-ink-secondary), var(--kw-dark-ink-secondary));
+    --ink-muted: light-dark(var(--kw-light-ink-muted), var(--kw-dark-ink-muted));
+    --border-hairline: light-dark(var(--kw-light-border-hairline), var(--kw-dark-border-hairline));
+    --accent-terracotta: light-dark(var(--kw-light-accent), var(--kw-dark-accent));
+    --accent-terracotta-hover: light-dark(var(--kw-light-accent-hover), var(--kw-dark-accent-hover));
+    --accent-ochre: light-dark(var(--kw-light-ochre), var(--kw-dark-ochre));
+    --season-accent: light-dark(var(--season-accent-light), var(--season-accent-dark));
+  }
+}
+
+/* Explicit component-band theme overrides (kept outside light-dark() so component color-scheme never flips the band) */
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  --band-impact-bg: #1B232D;
+  --band-impact-ink: #F2EFE9;
+  --band-impact-secondary: #CFD8E1;
+  --band-impact-muted: #B4BFC9;
+  --band-impact-border: #2D3744;
+  --band-impact-accent: #D4A86A;
+
+  --band-closing-bg: #E8E3D8;
+  --band-closing-surface: #DFD9CC;
+  --band-closing-ink: #181816;
+  --band-closing-secondary: #45433E;
+  --band-closing-muted: #5C5951;
+  --band-closing-border: #CBC3B4;
+  --band-closing-accent: #9A6B2F;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  --band-impact-bg: #1C2733;
+  --band-impact-ink: #F4F1EA;
+  --band-impact-secondary: #D4DDE6;
+  --band-impact-muted: #B8C3CE;
+  --band-impact-border: #2F3E4E;
+  --band-impact-accent: #D4A86A;
+
+  --band-closing-bg: #1C2733;
+  --band-closing-surface: #253342;
+  --band-closing-ink: #F3F4F6;
+  --band-closing-secondary: #D1D9E2;
+  --band-closing-muted: #A9B7C6;
+  --band-closing-border: #324354;
+  --band-closing-accent: #D4A86A;
+}
+
+/* Base typography & accessible readability */
+@layer base {
+  html {
+    background-color: var(--surface-primary);
+    color: var(--ink-primary);
+    accent-color: var(--accent-terracotta);
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    scrollbar-color: var(--ink-muted) var(--surface-secondary);
+  }
+
+  body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Segoe UI', Roboto, sans-serif;
+    font-size: 1rem;
+    background-color: var(--surface-primary);
+    color: var(--ink-primary);
+    letter-spacing: -0.012em;
+    line-height: 1.75;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--accent-terracotta);
+    color: #F9F7F2;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--accent-terracotta);
+    outline-offset: 2px;
+  }
+}
+
+/* Unified Confident Editorial Typography Scale (Optical Korean SemiBold 600 Balance) */
+.editorial-display-h1 {
+  font-size: clamp(2.25rem, 4.4vw, 3.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+  word-break: keep-all;
+}
+
+.editorial-subpage-h1 {
+  font-size: clamp(2rem, 3.8vw, 3.25rem);
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+  word-break: keep-all;
+}
+
+.editorial-section-h2 {
+  font-size: clamp(1.625rem, 2.6vw, 2.25rem);
+  line-height: 1.24;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+  word-break: keep-all;
+}
+
+.editorial-deck {
+  font-size: clamp(1.125rem, 1.3vw, 1.25rem);
+  line-height: 1.65;
+  word-break: keep-all;
+}
+
+/* Ultra-Subtle Seasonal Ambient Wash Strictly Behind Top Masthead Band (5–8% opacity) */
+.editorial-masthead {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--surface-primary);
+  background-image: radial-gradient(
+    ellipse 78% 88% at 50% 0%,
+    color-mix(in srgb, var(--season-accent) 7%, transparent) 0%,
+    transparent 72%
+  );
+}
+
+/* Lightweight Tactile Fine-Paper / Film Grain Texture (Per-Band, Zero Fixed-Overlay Scroll Lag) */
+.editorial-grain {
+  position: relative;
+  isolation: isolate;
+}
+
+.editorial-grain::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+
+.editorial-grain > :not(.editorial-wave-wrap) {
+  position: relative;
+  z-index: 1;
+}
+
+.impact-band.editorial-grain::before {
+  opacity: 0.04;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])) .editorial-grain::before {
+    opacity: 0.04;
+  }
+}
+
+:root[data-theme="dark"] .editorial-grain::before,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .editorial-grain::before {
+  opacity: 0.04;
+}
+
+:root[data-theme="light"] .editorial-grain::before,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .editorial-grain::before {
+  opacity: 0.028;
+}
+
+:root[data-theme="light"] .impact-band.editorial-grain::before,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .impact-band.editorial-grain::before {
+  opacity: 0.04;
+}
+
+/* Restrained K-Wave Abstract Wave-Contour Motif (Strictly Placed in Impact & Subpage Mastheads) */
+.editorial-wave-wrap {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+  color: var(--season-accent);
+  opacity: 0.06;
+}
+
+.impact-band .editorial-wave-wrap {
+  color: var(--band-impact-accent);
+  opacity: 0.08;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])) .editorial-wave-wrap {
+    opacity: 0.08;
+  }
+}
+
+:root[data-theme="dark"] .editorial-wave-wrap,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .editorial-wave-wrap {
+  opacity: 0.08;
+}
+
+:root[data-theme="light"] .editorial-wave-wrap,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .editorial-wave-wrap {
+  opacity: 0.06;
+}
+
+:root[data-theme="light"] .impact-band .editorial-wave-wrap,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .impact-band .editorial-wave-wrap {
+  opacity: 0.08;
+}
+
+.editorial-wave-motif {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Elevated Dark-Mode Band Top Highlight Border for Clear Scroll Rhythm */
+.editorial-band-elevated {
+  border-top: 1px solid var(--border-hairline);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])) .editorial-band-elevated {
+    border-top-color: rgba(255, 255, 255, 0.08);
+  }
+}
+
+:root[data-theme="dark"] .editorial-band-elevated,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .editorial-band-elevated {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme="light"] .editorial-band-elevated,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .editorial-band-elevated {
+  border-top-color: var(--border-hairline);
+}
+
+/* Seasonal Accent Eyebrow Bar */
+.editorial-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.editorial-eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 1.5rem;
+  height: 2px;
+  background-color: currentColor;
+  flex-shrink: 0;
+}
+
+/* Editorial Utility Classes */
+.font-editorial {
+  font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+  font-feature-settings: 'lnum', 'tnum';
+}
+
+.break-keep {
+  word-break: keep-all;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Component-Scoped High-Contrast Editorial Bands */
+.impact-band {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color-scheme: only dark;
+  background-color: var(--band-impact-bg);
+  color: var(--band-impact-ink);
+  accent-color: var(--band-impact-accent);
+  border-top: 1px solid var(--band-impact-border);
+  border-bottom: 1px solid var(--band-impact-border);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])) .impact-band {
+    border-top-color: rgba(255, 255, 255, 0.08);
+  }
+}
+
+:root[data-theme="dark"] .impact-band,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .impact-band {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+.closing-band {
+  background-color: var(--band-closing-bg);
+  color: var(--band-closing-ink);
+  accent-color: var(--band-closing-btn);
+}
+
+/* Editorial Image Containment & Dark Mode Tonal Polish */
+:root {
+  --editorial-photo-start-brightness: 0.9;
+  --editorial-photo-end-brightness: 1;
+}
+
+.editorial-photo-frame {
+  border: 1px solid transparent;
+  transition: border-color 0.25s ease;
+}
+
+.editorial-photo {
+  transition: filter 0.25s ease;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])) {
+    --editorial-photo-start-brightness: 0.72;
+    --editorial-photo-end-brightness: 0.85;
+  }
+  :root:not([data-theme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])) .editorial-photo-frame {
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+  :root:not([data-theme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])) .editorial-photo {
+    filter: brightness(0.85) contrast(1.03);
+  }
+}
+
+:root[data-theme="dark"],
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  --editorial-photo-start-brightness: 0.72;
+  --editorial-photo-end-brightness: 0.85;
+}
+
+:root[data-theme="dark"] .editorial-photo-frame,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .editorial-photo-frame {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme="dark"] .editorial-photo,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .editorial-photo {
+  filter: brightness(0.85) contrast(1.03);
+}
+
+:root[data-theme="light"],
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  --editorial-photo-start-brightness: 0.9;
+  --editorial-photo-end-brightness: 1;
+}
+
+:root[data-theme="light"] .editorial-photo-frame,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .editorial-photo-frame {
+  border-color: transparent;
+}
+
+:root[data-theme="light"] .editorial-photo,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .editorial-photo {
+  filter: none;
+}
+
+/* Restrained Below-the-Fold Editorial Scroll Motion (Strictly Progressive Under html.js-motion-ready) */
+html.js-motion-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 550ms cubic-bezier(0.22, 1, 0.36, 1), transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+html.js-motion-ready [data-reveal-delay="80"] { --reveal-delay: 80ms; }
+html.js-motion-ready [data-reveal-delay="160"] { --reveal-delay: 160ms; }
+html.js-motion-ready [data-reveal-delay="240"] { --reveal-delay: 240ms; }
+
+html.js-motion-ready [data-reveal].is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+html.js-motion-ready [data-reveal-media] .editorial-photo {
+  transform: scale(1.02);
+  filter: brightness(var(--editorial-photo-start-brightness)) contrast(1.02);
+  transition: transform 700ms ease-out, filter 700ms ease-out;
+}
+
+html.js-motion-ready [data-reveal-media].is-revealed .editorial-photo {
+  transform: scale(1);
+  filter: brightness(var(--editorial-photo-end-brightness)) contrast(1.03);
+}
+
+html.js-motion-ready [data-reveal-line] {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.js-motion-ready [data-reveal-line].is-revealed {
+  transform: scaleX(1);
+}
+
+/* Native Details / Summary Disclosure Polish (Programs Directory) */
+details.program-disclosure > summary {
+  list-style: none;
+}
+details.program-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+details.program-disclosure[open] .disclosure-chevron {
+  transform: rotate(180deg);
+}
+
+/* Editorial Prose for Long-Form Legal, Journal & Program Content */
+.editorial-prose h2 {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin-top: 2.25rem;
+  margin-bottom: 0.75rem;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+
+.editorial-prose h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin-top: 1.75rem;
+  margin-bottom: 0.5rem;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+.editorial-prose h4 {
+  font-size: 1.025rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin-top: 1.4rem;
+  margin-bottom: 0.4rem;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.editorial-prose p {
+  font-size: 1rem;
+  line-height: 1.8;
+  color: var(--ink-secondary);
+  margin-bottom: 1rem;
+  word-break: keep-all;
+}
+
+.editorial-prose ul,
+.editorial-prose ol {
+  margin: 0.75rem 0 1.25rem 1.25rem;
+  color: var(--ink-secondary);
+  line-height: 1.8;
+}
+
+.editorial-prose ul {
+  list-style-type: disc;
+}
+
+.editorial-prose ol {
+  list-style-type: decimal;
+}
+
+.editorial-prose li {
+  margin-bottom: 0.4rem;
+}
+
+.editorial-prose strong {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.editorial-prose a {
+  color: var(--ink-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--border-hairline);
+  transition: color 0.18s ease, text-decoration-color 0.18s ease;
+}
+
+.editorial-prose a:hover {
+  color: var(--accent-terracotta);
+  text-decoration-color: var(--accent-terracotta);
+}
+
+.editorial-prose blockquote {
+  border-left: 2px solid var(--season-accent);
+  padding-left: 1.25rem;
+  margin: 1.75rem 0;
+  color: var(--ink-primary);
+  font-size: 1.0625rem;
+  line-height: 1.8;
+}
+
+.editorial-prose hr {
+  border: 0;
+  border-top: 1px solid var(--border-hairline);
+  margin: 2rem 0;
+}
+
+.editorial-prose .editorial-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 1.75rem 0;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.editorial-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.75rem 0;
+  font-size: 0.9375rem;
+}
+
+.editorial-prose .editorial-table-wrap table {
+  margin: 0;
+  min-width: 100%;
+}
+
+.editorial-prose th,
+.editorial-prose td {
+  border-bottom: 1px solid var(--border-hairline);
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.editorial-prose th {
+  color: var(--ink-primary);
+  font-weight: 600;
+  background-color: var(--surface-secondary);
+  white-space: nowrap;
+}
+
+.editorial-prose pre {
+  overflow-x: auto;
+  background-color: var(--surface-secondary);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  padding: 1rem 1.15rem;
+  margin: 1.5rem 0;
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+.editorial-prose pre code {
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+}
+
+.editorial-prose code {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.875em;
+  background-color: var(--surface-secondary);
+  padding: 0.125rem 0.35rem;
+  border-radius: 4px;
+}
+
+.editorial-prose figure {
+  margin: 2rem 0;
+}
+
+.editorial-prose figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+.editorial-prose img,
+.editorial-prose .editorial-prose-img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  transition: filter 0.25s ease, border-color 0.25s ease;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])) .editorial-prose img,
+  :root:not([data-theme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])) .editorial-prose .editorial-prose-img {
+    filter: brightness(0.9) contrast(1.02);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+}
+
+:root[data-theme="dark"] .editorial-prose img,
+:root[data-theme="dark"] .editorial-prose .editorial-prose-img,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .editorial-prose img,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .editorial-prose .editorial-prose-img {
+  filter: brightness(0.9) contrast(1.02);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme="light"] .editorial-prose img,
+:root[data-theme="light"] .editorial-prose .editorial-prose-img,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .editorial-prose img,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .editorial-prose .editorial-prose-img {
+  filter: none;
+  border-color: transparent;
+}
+
+/* Theme Toggle Icon Branching (Pure CSS — Accurate even before/without JS) */
+.theme-icon-sun,
+.theme-label-light {
+  display: none;
+}
+
+.theme-icon-moon,
+.theme-label-dark {
+  display: inline-flex;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-icon-sun,
+  :root:not([data-theme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-label-light {
+    display: inline-flex;
+  }
+  :root:not([data-theme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-icon-moon,
+  :root:not([data-theme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-label-dark {
+    display: none;
+  }
+}
+
+:root[data-theme="dark"] .theme-icon-sun,
+:root[data-theme="dark"] .theme-label-light,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-sun,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-label-light {
+  display: inline-flex;
+}
+
+:root[data-theme="dark"] .theme-icon-moon,
+:root[data-theme="dark"] .theme-label-dark,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-moon,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-label-dark {
+  display: none;
+}
+
+:root[data-theme="light"] .theme-icon-sun,
+:root[data-theme="light"] .theme-label-light,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-icon-sun,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-label-light {
+  display: none;
+}
+
+:root[data-theme="light"] .theme-icon-moon,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-icon-moon,
+:root[data-theme="light"] .theme-label-dark,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-label-dark {
+  display: inline-flex;
+}
+
+/* Reading Progress Hairline */
+#scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 60;
+  pointer-events: none;
+  background: transparent;
+}
+
+#scroll-progress-bar {
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background-color: var(--season-accent);
+  will-change: transform;
+}
+
+/* Editorial Filter Tabs (Uses Active Seasonal Accent) */
+.editorial-filter-btn {
+  border-bottom: 2px solid transparent;
+  color: var(--ink-secondary);
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.editorial-filter-btn:hover {
+  color: var(--ink-primary);
+}
+
+.editorial-filter-btn.active,
+.editorial-filter-btn[aria-selected="true"] {
+  color: var(--ink-primary);
+  font-weight: 600;
+  border-bottom-color: var(--season-accent);
+}
+
+/* Non-Blocking Editorial Toast */
+.editorial-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  transform: translateX(-50%) translateY(8px);
+  z-index: 70;
+  background-color: var(--ink-primary);
+  color: var(--surface-primary);
+  border: 1px solid var(--border-hairline);
+  padding: 0.75rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.editorial-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media print {
+  header,
+  footer,
+  #scroll-progress,
+  .editorial-toast {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    font-size: 11pt !important;
+  }
+
+  .editorial-prose p,
+  .editorial-prose li,
+  .editorial-prose blockquote {
+    color: #222222 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  [data-reveal],
+  [data-reveal-line],
+  [data-reveal-media] .editorial-photo {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
