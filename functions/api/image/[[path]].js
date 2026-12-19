@@ -82,6 +82,10 @@ export async function onRequestGet(context) {
       return textResponse('유효하지 않은 파일 경로입니다.', 400);
     }
 
+    if (key.startsWith('attachments/')) {
+      return textResponse('비공개 공문 첨부파일은 직접 접근할 수 없습니다.', 403);
+    }
+
     if (!env.BUCKET) {
       return textResponse("R2 바인딩 'BUCKET'이 설정되지 않았습니다.", 503);
     }
@@ -131,9 +135,8 @@ export async function onRequestGet(context) {
 export async function onRequestPost(context) {
   try {
     const { env, request } = context;
-    const formData = await request.formData();
 
-    const authContext = await requireAdminAuth(context, formData);
+    const authContext = await requireAdminAuth(context);
     if (!authContext.ok) {
       return jsonError(authContext.error || '관리자 인증이 필요합니다.', authContext.status || 401);
     }
@@ -142,6 +145,7 @@ export async function onRequestPost(context) {
       return missingBinding('BUCKET', 'R2');
     }
 
+    const formData = await request.formData();
     const imageFile = formData.get('image');
     const hasUpload = imageFile && typeof imageFile.arrayBuffer === 'function';
     if (!hasUpload) {

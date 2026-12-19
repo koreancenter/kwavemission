@@ -31,13 +31,17 @@ CREATE TABLE IF NOT EXISTS official_letters (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   doc_no TEXT UNIQUE NOT NULL,
   receiver TEXT NOT NULL,
-  sender TEXT DEFAULT 'K-Wave Mission 대표회장',
+  sender TEXT DEFAULT '케이웨이브 미션 대표선교사',
   title TEXT NOT NULL,
   content TEXT NOT NULL,
   attachment_url TEXT,
   attachment_name TEXT,
   secret_token TEXT UNIQUE NOT NULL,
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  revision INTEGER DEFAULT 1,
+  issue_date TEXT,
+  show_seal INTEGER DEFAULT 1
 );
 
 -- Recommended production composite index for fast paginated archive queries

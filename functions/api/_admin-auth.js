@@ -6,13 +6,27 @@ const LOCAL_AUTH_DEFAULTS = Object.freeze({
   secret: 'kwave-mission-local-development-secret'
 });
 
+const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
+
+export function isLocalRequest(request) {
+  if (!request?.url) return false;
+  try {
+    const hostname = new URL(request.url).hostname.toLowerCase();
+    return LOCAL_HOSTNAMES.has(hostname);
+  } catch {
+    return false;
+  }
+}
+
 export function getAdminConfig(context) {
   const env = context?.env || {};
+  const isLocal = isLocalRequest(context?.request);
 
   return {
-    email: String(env.ADMIN_EMAIL || LOCAL_AUTH_DEFAULTS.email).trim().toLowerCase(),
-    password: String(env.ADMIN_PASSWORD || LOCAL_AUTH_DEFAULTS.password),
-    secret: String(env.JWT_SECRET || LOCAL_AUTH_DEFAULTS.secret)
+    isLocal,
+    email: String(env.ADMIN_EMAIL || (isLocal ? LOCAL_AUTH_DEFAULTS.email : '')).trim().toLowerCase(),
+    password: String(env.ADMIN_PASSWORD || (isLocal ? LOCAL_AUTH_DEFAULTS.password : '')),
+    secret: String(env.JWT_SECRET || (isLocal ? LOCAL_AUTH_DEFAULTS.secret : ''))
   };
 }
 
@@ -127,11 +141,12 @@ function parseCookies(cookieHeader = '') {
 }
 
 export async function getAdminAuthContext(context) {
-  const secret = getAdminConfig(context).secret;
-  if (!secret) {
-    return { ok: false, status: 503, error: 'JWT_SECRET 환경 변수가 설정되지 않았습니다.' };
+  const config = getAdminConfig(context);
+  if (!config.secret || !config.password) {
+    return { ok: false, status: 503, error: '관리자 인증 환경 변수가 설정되지 않았습니다.' };
   }
 
+  const secret = config.secret;
   const authHeader = context.request.headers.get('authorization') || '';
   const tokenFromHeader = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
   const cookieHeader = context.request.headers.get('cookie') || '';
@@ -150,17 +165,6 @@ export async function getAdminAuthContext(context) {
   return { ok: true, user: payload };
 }
 
-export async function requireAdminAuth(context, formData) {
-  const authContext = await getAdminAuthContext(context);
-  if (authContext.ok) {
-    return authContext;
-  }
-
-  const configuredPassword = getAdminConfig(context).password;
-  const legacyPassword = String(formData?.get('password') || '');
-  if (configuredPassword && legacyPassword && legacyPassword === configuredPassword) {
-    return { ok: true, legacy: true };
-  }
-
-  return authContext;
+export async function requireAdminAuth(context) {
+  return getAdminAuthContext(context);
 }

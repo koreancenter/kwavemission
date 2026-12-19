@@ -14,15 +14,16 @@ const VALID_POST_TYPES = new Set(['news', 'report', 'notice']);
 export async function onRequestPost(context) {
   try {
     const { env, request } = context;
-    const formData = await request.formData();
 
-    const authContext = await requireAdminAuth(context, formData);
+    const authContext = await requireAdminAuth(context);
     if (!authContext.ok) {
       return jsonError(authContext.error || '관리자 인증이 필요합니다.', authContext.status || 401);
     }
     if (!env.DB) {
       return missingBinding('DB', 'D1');
     }
+
+    const formData = await request.formData();
 
     const rawType = String(formData.get('type') || 'news').trim().toLowerCase();
     if (!VALID_POST_TYPES.has(rawType)) {

@@ -6,7 +6,8 @@
   <link rel="icon" href="/assets/images/favicon.ico">
     <title>K-Wave Mission - 비공개 공식 문서</title>
 
-  <!-- Strict Search Engine & Web Crawler Blocking -->
+  <!-- Strict Search Engine & Web Crawler Blocking + Referrer Hygiene -->
+  <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
   <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet">
   <meta name="naverbot" content="noindex, nofollow">
@@ -46,15 +47,15 @@
     <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
   </noscript>
 
-  <link rel="preload" href="./assets/css/tailwind.official.css?v=20260907-split-v1" as="style">
-  <link rel="stylesheet" href="./assets/css/tailwind.official.css?v=20260907-split-v1">
+  <link rel="preload" href="./assets/css/tailwind.official.css?v=20261219-v2" as="style">
+  <link rel="stylesheet" href="./assets/css/tailwind.official.css?v=20261219-v2">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <style>
-    /* Paper and print layout */
+    /* Paper and A4 precision print layout */
     @page {
       size: A4 portrait;
-      margin: 18mm 16mm 18mm 16mm;
+      margin: 18mm 18mm 18mm 18mm;
     }
 
     body {
@@ -73,13 +74,27 @@
       position: relative;
     }
 
+    .official-seal {
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .print-keep-together {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
     /* Print Specific Styles */
     @media print {
+      html,
       body {
         background: #ffffff !important;
         color: #000000 !important;
         padding: 0 !important;
         margin: 0 !important;
+        min-height: auto !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
@@ -93,15 +108,49 @@
       .doc-paper {
         box-shadow: none !important;
         border: none !important;
+        border-radius: 0 !important;
         width: 100% !important;
         max-width: 100% !important;
         min-height: auto !important;
         margin: 0 !important;
         padding: 0 !important;
+        overflow: visible !important;
+      }
+
+      .watermark-wrap {
+        position: fixed !important;
+        inset: 0 !important;
       }
 
       .watermark-img {
-        opacity: 0.05 !important;
+        opacity: 0.045 !important;
+      }
+
+      .print-keep-together,
+      header,
+      #metaSection,
+      #signatureSection,
+      #attachmentSection,
+      footer {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+
+      #docBody {
+        min-height: 0 !important;
+        overflow: visible !important;
+        color: #000000 !important;
+        line-height: 1.75 !important;
+      }
+
+      #docBody h1, #docBody h2, #docBody h3 {
+        break-after: avoid !important;
+        page-break-after: avoid !important;
+      }
+
+      #docBody table, #docBody blockquote, #docBody figure, #docBody pre {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
       }
 
       .prose {
@@ -110,6 +159,11 @@
 
       .prose h1, .prose h2, .prose h3, .prose strong {
         color: #000000 !important;
+      }
+
+      .official-seal {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
 
       a {
@@ -176,7 +230,7 @@
   <main id="letterPaper" class="hidden doc-paper p-6 sm:p-14 md:p-16 rounded-xl sm:rounded-2xl transition-all relative overflow-hidden">
     
     <!-- Background Watermark Logo (중앙 은은한 워터마크) -->
-    <div class="pointer-events-none absolute inset-0 flex items-center justify-center z-0 overflow-hidden select-none" aria-hidden="true">
+    <div class="watermark-wrap pointer-events-none absolute inset-0 flex items-center justify-center z-0 overflow-hidden select-none" aria-hidden="true">
       <img src="/assets/images/logo.webp" alt="K-Wave Mission Watermark" width="440" height="440" class="watermark-img w-[280px] sm:w-[380px] md:w-[440px] max-w-full opacity-[0.045] select-none pointer-events-none transform -rotate-6">
     </div>
 
@@ -207,7 +261,7 @@
     </header>
 
     <!-- B. Official Letter Metadata Grid -->
-    <section class="relative z-10 py-5 text-xs sm:text-sm text-slate-800 space-y-2.5">
+    <section id="metaSection" class="print-keep-together relative z-10 py-5 text-xs sm:text-sm text-slate-800 space-y-2.5">
       <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
         <div class="sm:col-span-6 flex">
           <span class="w-20 font-bold text-slate-700 shrink-0">문서번호 :</span>
@@ -217,6 +271,10 @@
           <span class="w-20 sm:w-auto sm:mr-2 font-bold text-slate-700 shrink-0">시행일자 :</span>
           <span id="docDate" class="font-medium text-slate-800">-</span>
         </div>
+      </div>
+
+      <div id="revisionNotice" class="hidden flex items-center sm:justify-end">
+        <span id="revisionBadge" class="inline-flex items-center px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-medium font-mono">개정 v2</span>
       </div>
 
       <div class="flex flex-col sm:flex-row">
@@ -243,37 +301,53 @@
       <!-- Dynamic Content Injection -->
     </article>
 
-    <!-- Document Attachment Section -->
-    <div id="attachmentSection" class="relative z-10 hidden mt-6 pt-4 border-t border-slate-200 no-print">
+    <!-- Document Attachment Section (Visible summary in print, button hidden in print) -->
+    <div id="attachmentSection" class="print-keep-together relative z-10 hidden mt-6 pt-4 border-t border-slate-200">
       <div class="flex items-center gap-3 p-3 bg-slate-50/80 rounded-xl border border-slate-200/60 shadow-xs">
         <div class="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center shrink-0">
           <span class="text-sm">📎</span>
         </div>
         <div class="flex-1 min-w-0">
-          <div class="text-[10px] font-bold text-slate-600 uppercase tracking-wider">첨부파일</div>
+          <div class="text-[10px] font-bold text-slate-600 uppercase tracking-wider">붙임 / 첨부파일</div>
           <div id="attachmentNameDisplay" class="text-xs sm:text-sm font-semibold text-slate-800 truncate">파일명.pdf</div>
         </div>
-        <a id="attachmentDownloadLink" href="#" target="_blank" class="px-4 py-1.5 bg-slate-900 text-white hover:bg-slate-800 text-xs font-bold rounded-lg transition-colors whitespace-nowrap shrink-0 shadow-sm flex items-center gap-1.5">
+        <a id="attachmentDownloadLink" href="#" rel="noopener noreferrer" class="no-print px-4 py-1.5 bg-slate-900 text-white hover:bg-slate-800 text-xs font-bold rounded-lg transition-colors whitespace-nowrap shrink-0 shadow-sm flex items-center gap-1.5">
           <span>다운로드</span>
           <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
         </a>
       </div>
     </div>
 
-    <!-- E. Signature & Digital Verification Area (직인 대체 전자 검증 QR 및 발신 명의 영역) -->
-    <section class="relative z-10 mt-12 pt-6 text-center space-y-4">
+    <!-- E. Signature, Official Seal & Digital Verification Area -->
+    <section id="signatureSection" class="print-keep-together relative z-10 mt-12 pt-6 text-center space-y-4">
       <div class="text-xs text-slate-600 font-medium">위와 같이 정히 발송 및 통지합니다.</div>
 
       <div class="text-sm font-semibold text-slate-700 font-mono" id="signatureDate">
-        2026년 08월 28일
+        -
       </div>
 
-      <!-- Signature & QR Verification Section (글자와 겹치지 않는 분리 배치) -->
+      <!-- Signature & QR Verification Section -->
       <div class="pt-4 pb-2 flex flex-col sm:flex-row items-center justify-between gap-6 px-4 sm:px-8 bg-slate-50/70 rounded-2xl border border-slate-200">
-        <!-- Sender Title & Organization Info -->
+        <!-- Sender Title, Official Seal (직인) & Organization Info -->
         <div class="text-center sm:text-left space-y-1.5 flex-1">
-          <div class="text-xl sm:text-2xl font-black text-slate-950 tracking-wider">
-            케이웨이브 미션 대표선교사
+          <div class="relative inline-flex items-center pr-12 sm:pr-14 py-2">
+            <span id="signatureSenderTitle" class="text-xl sm:text-2xl font-black text-slate-950 tracking-wider">
+              케이웨이브 미션 대표선교사
+            </span>
+            <!--
+              Official Seal (직인):
+              Replace the inline SVG placeholder below with your final transparent PNG/WebP seal image when ready:
+              <img id="officialSeal" src="/assets/images/official-seal.webp" alt="케이웨이브 미션 직인" draggable="false" class="official-seal absolute right-0 top-1/2 -translate-y-1/2 w-16 h-16 sm:w-[70px] sm:h-[70px] object-contain opacity-90">
+            -->
+            <span id="officialSeal" class="official-seal absolute right-0 top-1/2 -translate-y-1/2 w-16 h-16 sm:w-[70px] sm:h-[70px] flex items-center justify-center opacity-85" aria-label="케이웨이브 미션 직인" draggable="false">
+              <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="직인">
+                <rect x="6" y="6" width="88" height="88" rx="8" ry="8" fill="none" stroke="#B83227" stroke-width="5.5"/>
+                <rect x="13" y="13" width="74" height="74" rx="4" ry="4" fill="none" stroke="#B83227" stroke-width="1.5"/>
+                <text x="50" y="38" text-anchor="middle" fill="#B83227" font-size="18" font-weight="900" font-family="serif" letter-spacing="2">케이</text>
+                <text x="50" y="60" text-anchor="middle" fill="#B83227" font-size="18" font-weight="900" font-family="serif" letter-spacing="2">웨이브</text>
+                <text x="50" y="80" text-anchor="middle" fill="#B83227" font-size="14" font-weight="800" font-family="serif" letter-spacing="1.5">대표인</text>
+              </svg>
+            </span>
           </div>
           <div class="text-xs sm:text-sm font-bold text-slate-700 tracking-wide">
             비영리단체 고유번호: 106-82-76139
@@ -391,15 +465,40 @@
           }
 
           // Populate Paper
+          const senderTitle = letter.sender || '케이웨이브 미션 대표선교사';
           document.getElementById('docNo').textContent = letter.doc_no || 'KWM-2026-호';
           document.getElementById('receiver').textContent = letter.receiver || '';
-          document.getElementById('sender').textContent = letter.sender || 'K-Wave Mission 대표회장';
+          document.getElementById('sender').textContent = senderTitle;
           document.getElementById('title').textContent = letter.title || '';
+          const sigSender = document.getElementById('signatureSenderTitle');
+          if (sigSender) sigSender.textContent = senderTitle;
           
-          const formattedDate = formatDateKorean(letter.created_at);
+          const displayDateSource = letter.issue_date || letter.created_at;
+          const formattedDate = formatDateKorean(displayDateSource);
           document.getElementById('docDate').textContent = formattedDate || '-';
           const sigDate = document.getElementById('signatureDate');
           if (sigDate && formattedDate) sigDate.textContent = formattedDate;
+
+          // Revision Stamp (shown when revision > 1)
+          const revision = Number(letter.revision || 1);
+          const revisionNotice = document.getElementById('revisionNotice');
+          const revisionBadge = document.getElementById('revisionBadge');
+          if (revisionNotice && revisionBadge) {
+            if (revision > 1) {
+              const updatedRaw = letter.updated_at ? String(letter.updated_at).slice(0, 10) : '';
+              revisionBadge.textContent = updatedRaw ? `개정 v${revision} · ${updatedRaw} 수정` : `개정 v${revision}`;
+              revisionNotice.classList.remove('hidden');
+            } else {
+              revisionNotice.classList.add('hidden');
+            }
+          }
+
+          // Official Seal visibility toggle
+          const sealEl = document.getElementById('officialSeal');
+          if (sealEl) {
+            const showSeal = letter.show_seal === undefined || letter.show_seal === null ? true : Number(letter.show_seal) !== 0;
+            sealEl.classList.toggle('hidden', !showSeal);
+          }
 
           const tokenDisplay = document.getElementById('tokenDisplay');
           if (tokenDisplay) tokenDisplay.textContent = letter.secret_token || token;
@@ -409,27 +508,75 @@
 
           function sanitizeOfficialHtml(dirtyHtml) {
             if (!dirtyHtml) return '';
+            const allowedTags = new Set([
+              'p', 'br', 'hr', 'div', 'span', 'strong', 'b', 'em', 'i', 'u', 's', 'del', 'mark', 'small', 'sub', 'sup',
+              'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+              'ul', 'ol', 'li', 'dl', 'dt', 'dd',
+              'blockquote', 'pre', 'code',
+              'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'caption', 'colgroup', 'col',
+              'a', 'img', 'figure', 'figcaption'
+            ]);
+            const globalAllowed = new Set(['class', 'align', 'dir', 'style']);
+            const tagAllowed = {
+              a: new Set(['href', 'title', 'target', 'rel']),
+              img: new Set(['src', 'alt', 'title', 'width', 'height']),
+              td: new Set(['colspan', 'rowspan', 'align', 'valign']),
+              th: new Set(['colspan', 'rowspan', 'align', 'valign', 'scope']),
+              col: new Set(['span', 'width']),
+              colgroup: new Set(['span']),
+              ol: new Set(['start', 'type'])
+            };
+            const isSafeUrl = (raw, allowDataImg) => {
+              const cleaned = String(raw || '').replace(/[\u0000-\u0020\u007F]+/g, '').toLowerCase();
+              if (!cleaned) return false;
+              if (cleaned.startsWith('javascript:') || cleaned.startsWith('vbscript:')) return false;
+              if (cleaned.startsWith('data:')) {
+                return allowDataImg && /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(cleaned);
+              }
+              if (cleaned.startsWith('#') || cleaned.startsWith('/') || cleaned.startsWith('./') || cleaned.startsWith('../')) {
+                return !cleaned.startsWith('//');
+              }
+              return /^(https?:|mailto:|tel:)/i.test(cleaned);
+            };
             try {
               const parser = new DOMParser();
               const doc = parser.parseFromString(dirtyHtml, 'text/html');
-              const dangerousTags = ['script', 'iframe', 'object', 'embed', 'link', 'style', 'base', 'form'];
-              dangerousTags.forEach(tag => {
-                doc.querySelectorAll(tag).forEach(el => el.remove());
+              ['script', 'iframe', 'object', 'embed', 'svg', 'math', 'link', 'style', 'base', 'form', 'noscript', 'template', 'meta'].forEach((tag) => {
+                doc.querySelectorAll(tag).forEach((el) => el.remove());
               });
-              const allElements = doc.querySelectorAll('*');
-              allElements.forEach(el => {
-                const attrs = Array.from(el.attributes);
-                attrs.forEach(attr => {
+              const allElements = Array.from(doc.body.querySelectorAll('*'));
+              allElements.forEach((el) => {
+                const tag = el.tagName.toLowerCase();
+                if (!allowedTags.has(tag)) {
+                  const parent = el.parentNode;
+                  if (parent) {
+                    while (el.firstChild) parent.insertBefore(el.firstChild, el);
+                    parent.removeChild(el);
+                  }
+                  return;
+                }
+                const allowed = tagAllowed[tag];
+                Array.from(el.attributes).forEach((attr) => {
                   const name = attr.name.toLowerCase();
-                  const val = attr.value.toLowerCase().replace(/\s+/g, '');
-                  if (name.startsWith('on') || val.startsWith('javascript:') || val.startsWith('data:text/html') || val.startsWith('vbscript:')) {
+                  if (name.startsWith('on') || (!globalAllowed.has(name) && !(allowed && allowed.has(name)))) {
+                    el.removeAttribute(attr.name);
+                    return;
+                  }
+                  if (name === 'href' && !isSafeUrl(attr.value, false)) {
+                    el.removeAttribute(attr.name);
+                  } else if (name === 'src' && !isSafeUrl(attr.value, true)) {
+                    el.removeAttribute(attr.name);
+                  } else if (name === 'style' && /expression\s*\(|javascript:|vbscript:|url\s*\(|@import|behavior\s*:/i.test(attr.value)) {
                     el.removeAttribute(attr.name);
                   }
                 });
+                if (tag === 'a' && el.getAttribute('target') === '_blank') {
+                  el.setAttribute('rel', 'noopener noreferrer');
+                }
               });
               return doc.body.innerHTML;
             } catch {
-              return dirtyHtml;
+              return '';
             }
           }
 
@@ -439,7 +586,7 @@
             bodyEl.innerHTML = sanitizeOfficialHtml(letter.content || '');
           }
 
-          // Attachment Rendering
+          // Attachment Rendering (token-gated proxy endpoint)
           const attachmentSection = document.getElementById('attachmentSection');
           const attachmentNameDisplay = document.getElementById('attachmentNameDisplay');
           const attachmentDownloadLink = document.getElementById('attachmentDownloadLink');
@@ -447,7 +594,8 @@
           if (letter.attachment_url && letter.attachment_name) {
             if (attachmentNameDisplay) attachmentNameDisplay.textContent = letter.attachment_name;
             if (attachmentDownloadLink) {
-              attachmentDownloadLink.href = letter.attachment_url;
+              const proxyUrl = `/api/official/view/${encodeURIComponent(letter.secret_token || token)}/attachment`;
+              attachmentDownloadLink.href = proxyUrl;
               attachmentDownloadLink.download = letter.attachment_name;
             }
             if (attachmentSection) attachmentSection.classList.remove('hidden');

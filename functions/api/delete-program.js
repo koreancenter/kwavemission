@@ -5,15 +5,15 @@ export async function onRequestPost(context) {
   try {
     const { env, request } = context;
 
-    const formData = await request.formData();
-
-    const authContext = await requireAdminAuth(context, formData);
+    const authContext = await requireAdminAuth(context);
     if (!authContext.ok) {
       return jsonError(authContext.error || "관리자 인증이 필요합니다.", authContext.status || 401);
     }
     if (!env.DB) {
       return missingBinding('DB', 'D1');
     }
+
+    const formData = await request.formData();
 
     // 단일 id 또는 다중 ids 수신
     const idInput = formData.getAll("ids").concat(formData.getAll("id"));

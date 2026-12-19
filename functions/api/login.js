@@ -6,7 +6,7 @@ export async function onRequest(context) {
     const { env, request } = context;
     const adminConfig = getAdminConfig(context);
 
-    if (!adminConfig.email || !adminConfig.password || !adminConfig.secret) {
+    if (!adminConfig.password || !adminConfig.secret) {
       return jsonError('관리자 인증 환경 변수가 완전히 설정되지 않았습니다.', 503);
     }
 

@@ -150,13 +150,38 @@
     return editor;
   }
 
-  function generateRecommendedDocNo() {
+  function getTodayDateString() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function generateFallbackDocNo() {
     const now = new Date();
     const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
-    const randomSeq = String(Math.floor(Math.random() * 90) + 10);
-    return `KWM-${year}-${month}${day}-${randomSeq}호`;
+    return `KWM-${year}-0001호`;
+  }
+
+  async function fetchNextDocNo(yearOverride) {
+    const docNoInput = document.getElementById('officialDocNo');
+    const issueDateInput = document.getElementById('officialIssueDate');
+    const year = yearOverride || (issueDateInput?.value ? issueDateInput.value.slice(0, 4) : String(new Date().getFullYear()));
+    try {
+      const res = await window.AdminApi.api.get(`/api/official/next-doc-no?year=${encodeURIComponent(year)}`);
+      const nextNo = res?.doc_no || res?.data?.doc_no;
+      if (nextNo && docNoInput) {
+        docNoInput.value = nextNo;
+        return nextNo;
+      }
+    } catch (err) {
+      console.warn('Failed to fetch next doc_no:', err);
+      if (docNoInput && !docNoInput.value.trim()) {
+        docNoInput.value = generateFallbackDocNo();
+      }
+    }
+    return docNoInput?.value || '';
   }
 
   function getOfficialShareUrl(token) {
@@ -219,7 +244,11 @@
 
     const html = letters.map((letter) => {
       const shareUrl = getOfficialShareUrl(letter.secret_token);
-      const createdAt = letter.created_at ? letter.created_at.slice(0, 10) : '-';
+      const displayDate = letter.issue_date || (letter.created_at ? letter.created_at.slice(0, 10) : '-');
+      const revision = Number(letter.revision || 1);
+      const revBadge = revision > 1
+        ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-mono text-[10px] font-semibold">v${revision}</span>`
+        : '';
       const safeTitle = (letter.title || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       const safeReceiver = (letter.receiver || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       const safeDocNo = (letter.doc_no || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -235,8 +264,9 @@
             ${safeReceiver}
           </td>
           <td class="p-3">
-            <div class="font-semibold text-slate-900 text-sm hover:text-amber-700 transition-colors cursor-pointer line-clamp-1 btn-view-letter" title="${safeTitle}">
-              ${safeTitle}
+            <div class="font-semibold text-slate-900 text-sm hover:text-amber-700 transition-colors cursor-pointer line-clamp-1 btn-view-letter flex items-center gap-1.5" title="${safeTitle}">
+              <span>${safeTitle}</span>
+              ${revBadge}
             </div>
             <div class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1.5">
               <span>발신: ${safeSender}</span>
@@ -244,7 +274,7 @@
               <span class="font-mono text-emerald-600">🔒 보안 난수 링크 발급됨</span>
             </div>
           </td>
-          <td class="p-3 text-xs text-slate-600 font-mono text-center whitespace-nowrap">${createdAt}</td>
+          <td class="p-3 text-xs text-slate-600 font-mono text-center whitespace-nowrap">${displayDate}</td>
           <td class="p-3 text-center whitespace-nowrap">
             <div class="flex items-center justify-center gap-1.5">
               <button type="button" class="btn-copy-official-link px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition-colors flex items-center gap-1 shadow-2xs cursor-pointer" data-token="${letter.secret_token}" data-url="${shareUrl}" title="비공개 열람 링크 복사">
@@ -298,15 +328,23 @@
     const submitBtn = document.getElementById('officialSubmitBtn');
     if (submitBtn) submitBtn.innerHTML = '<span>📄</span> 공문 생성 및 보안 링크 발급';
 
+    const issueDateInput = document.getElementById('officialIssueDate');
+    if (issueDateInput && !issueDateInput.value) {
+      issueDateInput.value = getTodayDateString();
+    }
+
+    const showSealInput = document.getElementById('officialShowSeal');
+    if (showSealInput) showSealInput.checked = true;
+
     const listView = document.getElementById('officialListView');
     const editorView = document.getElementById('officialEditorView');
     if (listView) listView.classList.remove('active');
     if (editorView) editorView.classList.add('active');
 
-    // 추천 문서번호 자동 입력 (비어있을 경우)
+    // 서버 기반 다음 문서번호 자동 채번 (비어있을 경우)
     const docNoInput = document.getElementById('officialDocNo');
     if (docNoInput && !docNoInput.value.trim()) {
-      docNoInput.value = generateRecommendedDocNo();
+      fetchNextDocNo();
     }
   }
 
@@ -340,6 +378,16 @@
     const docNoInput = document.getElementById('officialDocNo');
     if (docNoInput) docNoInput.value = letter.doc_no || '';
 
+    const issueDateInput = document.getElementById('officialIssueDate');
+    if (issueDateInput) {
+      issueDateInput.value = letter.issue_date || (letter.created_at ? String(letter.created_at).slice(0, 10) : getTodayDateString());
+    }
+
+    const showSealInput = document.getElementById('officialShowSeal');
+    if (showSealInput) {
+      showSealInput.checked = letter.show_seal === undefined || letter.show_seal === null ? true : Number(letter.show_seal) !== 0;
+    }
+
     const receiverInput = document.getElementById('officialReceiver');
     if (receiverInput) receiverInput.value = letter.receiver || '';
 
@@ -358,10 +406,11 @@
     const sourceTextarea = document.querySelector('#officialEditorView .blogger-html-source');
     if (sourceTextarea) sourceTextarea.value = letter.content || '';
 
-    // Handle Attachment Display
+    // Handle Attachment Display (use admin proxy download URL)
     const fileInput = document.getElementById('officialAttachment');
     const displayBox = document.getElementById('officialAttachmentDisplay');
     const displayName = document.getElementById('officialAttachmentName');
+    const displayLink = document.getElementById('officialAttachmentDownloadLink');
     const keepAttachment = document.getElementById('officialKeepAttachment');
     
     if (fileInput) fileInput.value = ''; // Reset file input
@@ -370,13 +419,18 @@
     if (letter.attachment_url && letter.attachment_name) {
       if (displayBox) displayBox.classList.remove('hidden');
       if (displayName) displayName.textContent = letter.attachment_name;
+      if (displayLink) {
+        displayLink.href = `/api/official/${encodeURIComponent(letter.id)}/attachment`;
+      }
     } else {
       if (displayBox) displayBox.classList.add('hidden');
       if (displayName) displayName.textContent = '';
+      if (displayLink) displayLink.href = '#';
     }
 
+    const revision = Number(letter.revision || 1);
     const formTitle = document.getElementById('officialFormTitle');
-    if (formTitle) formTitle.textContent = `공문 수정 (문서번호: ${letter.doc_no})`;
+    if (formTitle) formTitle.textContent = `공문 수정 (문서번호: ${letter.doc_no}${revision > 1 ? ` · v${revision}` : ''})`;
 
     const submitBtn = document.getElementById('officialSubmitBtn');
     if (submitBtn) submitBtn.innerHTML = '<span>💾</span> 공문 수정 저장';
@@ -443,7 +497,7 @@
     const senderInput = document.getElementById('officialSender');
     const titleInput = document.getElementById('officialTitle');
 
-    if (docNoInput && !docNoInput.value.trim()) docNoInput.value = generateRecommendedDocNo();
+    if (docNoInput && !docNoInput.value.trim()) fetchNextDocNo();
     if (receiverInput && !receiverInput.value.trim()) receiverInput.value = '동역교회 담임목사 및 선교위원장 귀하';
     if (senderInput && !senderInput.value.trim()) senderInput.value = '케이웨이브 미션 대표선교사';
     if (titleInput && !titleInput.value.trim()) titleInput.value = '2026년 하반기 K-WAVE 고등교육선교 협력 및 단원 파견의 건';
@@ -519,10 +573,28 @@
       });
     }
 
-    // 2. 표준 공문 템플릿 버튼
+    // 2. 표준 공문 템플릿 & 문서번호 다시 채번 버튼
     const templateBtn = document.getElementById('btnApplyOfficialTemplate');
     if (templateBtn) {
       templateBtn.addEventListener('click', applyOfficialTemplate);
+    }
+
+    const refreshDocNoBtn = document.getElementById('btnRefreshOfficialDocNo');
+    if (refreshDocNoBtn) {
+      refreshDocNoBtn.addEventListener('click', async () => {
+        refreshDocNoBtn.disabled = true;
+        const originalText = refreshDocNoBtn.textContent;
+        refreshDocNoBtn.textContent = '채번 중...';
+        try {
+          const nextNo = await fetchNextDocNo();
+          if (nextNo && window.AdminApi?.toast) {
+            window.AdminApi.toast.show(`다음 문서번호가 채번되었습니다: ${nextNo}`, 'info');
+          }
+        } finally {
+          refreshDocNoBtn.disabled = false;
+          refreshDocNoBtn.textContent = originalText;
+        }
+      });
     }
 
     // 3. 검색 및 필터링
@@ -631,9 +703,15 @@
           content = sourceTextarea.value.trim();
         }
 
-        if (!docNo || !receiver || !title || !content) {
+        if (!receiver || !title || !content) {
           if (window.AdminApi?.toast) {
-            window.AdminApi.toast.show('문서번호, 수신처, 공문 제목, 본문 내용을 모두 입력해 주세요.', 'warning');
+            window.AdminApi.toast.show('수신처, 공문 제목, 본문 내용을 모두 입력해 주세요.', 'warning');
+          }
+          return;
+        }
+        if (editId && !docNo) {
+          if (window.AdminApi?.toast) {
+            window.AdminApi.toast.show('문서번호를 입력해 주세요.', 'warning');
           }
           return;
         }
@@ -645,11 +723,15 @@
 
         try {
           const formData = new FormData();
-          formData.append('doc_no', docNo);
+          formData.append('doc_no', docNo || '');
           formData.append('receiver', receiver);
           formData.append('sender', sender);
           formData.append('title', title);
           formData.append('content', content);
+          const issueDateVal = document.getElementById('officialIssueDate')?.value?.trim() || '';
+          if (issueDateVal) formData.append('issue_date', issueDateVal);
+          const showSealChecked = document.getElementById('officialShowSeal')?.checked !== false;
+          formData.append('show_seal', showSealChecked ? '1' : '0');
 
           const attachmentFile = document.getElementById('officialAttachment')?.files[0];
           if (attachmentFile) {

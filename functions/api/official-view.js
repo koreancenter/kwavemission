@@ -1,4 +1,9 @@
 import { errorMessage, jsonError, jsonResponse, missingBinding } from './_api-utils.js';
+import {
+  decorateOfficialForView,
+  getOfficialSecurityHeaders,
+  streamOfficialAttachment
+} from './_official-utils.js';
 
 export async function onRequestGet(context) {
   try {
@@ -8,17 +13,23 @@ export async function onRequestGet(context) {
     }
 
     const url = new URL(request.url);
-    
+    const securityHeaders = getOfficialSecurityHeaders();
+
     // Extract token from params.token, params.path, or query string
-    let token = params?.token || '';
-    if (!token && params?.path) {
-      token = Array.isArray(params.path) ? params.path[0] : params.path;
-    }
-    if (!token) {
-      token = url.searchParams.get('token') || '';
+    let rawSegments = [];
+    if (Array.isArray(params?.token)) {
+      rawSegments = params.token;
+    } else if (typeof params?.token === 'string' && params.token) {
+      rawSegments = params.token.split('/').filter(Boolean);
+    } else if (Array.isArray(params?.path)) {
+      rawSegments = params.path;
+    } else if (typeof params?.path === 'string' && params.path) {
+      rawSegments = params.path.split('/').filter(Boolean);
     }
 
-    // Also check if url path ends with the token
+    let token = rawSegments[0] || url.searchParams.get('token') || '';
+    const isAttachmentSubroute = rawSegments.length === 2 && rawSegments[1] === 'attachment';
+
     if (!token) {
       const match = url.pathname.match(/\/api\/official\/view\/([^/?#]+)/i);
       if (match) {
@@ -34,8 +45,9 @@ export async function onRequestGet(context) {
 
     // Query single official letter strictly by secret_token
     const letter = await env.DB.prepare(
-      `SELECT id, doc_no, receiver, sender, title, content, attachment_url, attachment_name, secret_token, created_at 
-       FROM official_letters 
+      `SELECT id, doc_no, receiver, sender, title, content, attachment_url, attachment_name,
+              secret_token, created_at, updated_at, revision, issue_date, show_seal
+       FROM official_letters
        WHERE secret_token = ?`
     ).bind(token).first();
 
@@ -43,13 +55,14 @@ export async function onRequestGet(context) {
       return jsonError('유효하지 않거나 만료된 비공개 공문 링크입니다.', 404);
     }
 
+    if (isAttachmentSubroute) {
+      return await streamOfficialAttachment(env, letter);
+    }
+
     return jsonResponse({
       success: true,
-      data: letter
-    }, 200, {
-      'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
-      'X-Robots-Tag': 'noindex, nofollow, noarchive'
-    });
+      data: decorateOfficialForView(letter)
+    }, 200, securityHeaders);
 
   } catch (err) {
     return jsonError(errorMessage(err, '공문 열람 처리 중 오류가 발생했습니다.'), 500);

@@ -9,8 +9,8 @@ database_id = "019a1533-6e94-4b95-bca3-f4dec0772857"
 
 [vars]
 ADMIN_EMAIL = "admin@kwavemission.org"
-JWT_SECRET = "kwave-mission-secure-jwt-secret-key-2026!"
-ADMIN_PASSWORD = "680923"
+# Set JWT_SECRET and ADMIN_PASSWORD via Cloudflare Pages Secrets (production)
+# or .dev.vars (local development). Never commit plaintext secrets here.
 
 [[r2_buckets]]
 binding = "BUCKET"
