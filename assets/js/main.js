@@ -77,7 +77,7 @@
   }
 
   function switchTab(tabName) {
-    const validTabs = ['posts', 'programs', 'official'];
+    const validTabs = ['posts', 'programs', 'official', 'k-alliance'];
     if (!validTabs.includes(tabName)) {
       tabName = 'posts';
     }
@@ -118,6 +118,10 @@
           window.loadOfficialList();
         } else if (window.OfficialManager?.loadOfficialList) {
           window.OfficialManager.loadOfficialList();
+        }
+      } else if (tabName === 'k-alliance') {
+        if (window.KAllianceManager?.loadList) {
+          window.KAllianceManager.loadList();
         }
       }
     } catch (err) {

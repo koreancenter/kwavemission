@@ -150,7 +150,7 @@
             K-Alliance는 하나님께서 주신 K-Culture의 흐름 속에 복음의 씨앗을 심고, 현지 리더를 세우는 K-Wave Mission의 특별한 동역 멤버십입니다.
           </p>
           <div class="pt-4 flex flex-wrap items-center gap-6">
-            <a href="#roles" class="inline-flex items-center justify-center gap-2 h-12 px-6 bg-accent hover:bg-accent-hover text-white text-[15px] font-semibold rounded-md transition-colors">
+            <a href="#apply" class="inline-flex items-center justify-center gap-2 h-12 px-6 bg-accent hover:bg-accent-hover text-white text-[15px] font-semibold rounded-md transition-colors">
               <span>선교적 주체로 동역하기</span>
               <span aria-hidden="true">→</span>
             </a>
@@ -325,6 +325,198 @@
       </div>
     </section>
 
+    <!-- Online K-Alliance Membership Application Form -->
+    <section id="apply" class="bg-surface-secondary editorial-band-elevated editorial-grain border-t border-hairline">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 py-20 sm:py-28">
+        <div data-reveal class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          <div class="lg:col-span-4 space-y-4">
+            <p class="text-[13px] font-semibold tracking-[0.06em] uppercase text-season">Join K-Alliance</p>
+            <h2 class="editorial-section-h2 text-ink-primary">
+              동역 멤버십<br>온라인 신청
+            </h2>
+            <p class="text-[16px] text-ink-secondary leading-[1.75] break-keep">
+              기도, 재정, 공동체, 전문성 중 원하시는 동역 방식을 자유롭게 선택해 주세요. 접수 후 담당자가 확인하여 안내 연락을 드립니다.
+            </p>
+            <div class="pt-4 border-t border-hairline space-y-1.5 text-[14px] text-ink-secondary">
+              <p class="font-semibold text-ink-primary">재정 동역 기준 안내</p>
+              <p>1구좌 = 5만 원 (정기/비정기 선택 가능)</p>
+              <p>고유번호 106-82-76139</p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-8">
+            <form id="k-alliance-form" class="bg-surface-primary border border-hairline rounded-md p-6 sm:p-10 space-y-8" novalidate>
+              <!-- Honeypot field for basic spam prevention -->
+              <div class="hidden" aria-hidden="true">
+                <label for="ka-website">Website</label>
+                <input type="text" id="ka-website" name="website" tabindex="-1" autocomplete="off">
+              </div>
+
+              <!-- Step 1: Roles Multi-Select -->
+              <fieldset class="space-y-3">
+                <legend class="text-[15px] font-semibold text-ink-primary">
+                  동역 분야 선택 <span class="text-accent">*</span>
+                  <span class="block sm:inline sm:ml-2 text-[13px] font-normal text-ink-muted">복수 선택 가능</span>
+                </legend>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <label data-role-card class="flex items-start gap-3 p-4 rounded-md border border-hairline hover:border-season cursor-pointer transition-colors">
+                    <input type="checkbox" name="roles" value="기도" class="mt-1 h-4 w-4 accent-accent shrink-0">
+                    <span class="space-y-0.5">
+                      <span class="block text-[15px] font-semibold text-ink-primary">기도로 동역하기</span>
+                      <span class="block text-[13px] text-ink-secondary">주간 미션 리포트 구독 및 중보기도</span>
+                    </span>
+                  </label>
+
+                  <label data-role-card class="flex items-start gap-3 p-4 rounded-md border border-hairline hover:border-season cursor-pointer transition-colors">
+                    <input type="checkbox" name="roles" value="재정" class="mt-1 h-4 w-4 accent-accent shrink-0">
+                    <span class="space-y-0.5">
+                      <span class="block text-[15px] font-semibold text-ink-primary">재정으로 동역하기</span>
+                      <span class="block text-[13px] text-ink-secondary">정기/비정기 멤버십 (1구좌 5만 원)</span>
+                    </span>
+                  </label>
+
+                  <label data-role-card class="flex items-start gap-3 p-4 rounded-md border border-hairline hover:border-season cursor-pointer transition-colors">
+                    <input type="checkbox" name="roles" value="공동체" class="mt-1 h-4 w-4 accent-accent shrink-0">
+                    <span class="space-y-0.5">
+                      <span class="block text-[15px] font-semibold text-ink-primary">공동체로 동역하기</span>
+                      <span class="block text-[13px] text-ink-secondary">1교회 1캠퍼스, 호스트 패밀리 등</span>
+                    </span>
+                  </label>
+
+                  <label data-role-card class="flex items-start gap-3 p-4 rounded-md border border-hairline hover:border-season cursor-pointer transition-colors">
+                    <input type="checkbox" name="roles" value="전문성" class="mt-1 h-4 w-4 accent-accent shrink-0">
+                    <span class="space-y-0.5">
+                      <span class="block text-[15px] font-semibold text-ink-primary">전문성으로 동역하기</span>
+                      <span class="block text-[13px] text-ink-secondary">평생의 한 달, 한국어 강사, 이사회 등</span>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <!-- Conditional Pledge Details (shown when 재정 is checked) -->
+              <div id="ka-pledge-section" class="hidden p-5 rounded-md bg-surface-secondary border border-hairline space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <p class="text-[14px] font-semibold text-ink-primary">재정 동역 약정 정보</p>
+                  <p id="ka-pledge-amount" class="text-[14px] font-semibold text-season tabular-nums">매월 정기 · 1구좌 (50,000원)</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <fieldset class="space-y-2">
+                    <legend class="text-[13px] font-medium text-ink-secondary">동역 방식</legend>
+                    <div class="flex items-center gap-4 pt-1">
+                      <label class="inline-flex items-center gap-2 text-[14px] text-ink-primary cursor-pointer">
+                        <input type="radio" name="pledge_type" value="regular" checked class="h-4 w-4 accent-accent">
+                        <span>정기 (매월)</span>
+                      </label>
+                      <label class="inline-flex items-center gap-2 text-[14px] text-ink-primary cursor-pointer">
+                        <input type="radio" name="pledge_type" value="one-time" class="h-4 w-4 accent-accent">
+                        <span>비정기 (지정)</span>
+                      </label>
+                    </div>
+                  </fieldset>
+                  <div class="space-y-1.5">
+                    <label for="ka-pledge-units" class="block text-[13px] font-medium text-ink-secondary">약정 구좌 수 (1구좌 = 5만 원)</label>
+                    <input type="number" id="ka-pledge-units" name="pledge_units" min="1" max="1000" value="1" class="w-full h-11 px-3.5 rounded-md border border-hairline bg-surface-primary text-ink-primary text-[15px] tabular-nums focus:outline-none focus:border-accent">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Step 2: Contact Details -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div class="space-y-1.5">
+                  <label for="ka-name" class="block text-[14px] font-semibold text-ink-primary">성함 <span class="text-accent">*</span></label>
+                  <input type="text" id="ka-name" name="name" required maxlength="80" placeholder="홍길동" class="w-full h-11 px-3.5 rounded-md border border-hairline bg-surface-primary text-ink-primary text-[15px] placeholder:text-ink-muted focus:outline-none focus:border-accent">
+                </div>
+
+                <div class="space-y-1.5">
+                  <label for="ka-phone" class="block text-[14px] font-semibold text-ink-primary">연락처 <span class="text-accent">*</span></label>
+                  <input type="tel" id="ka-phone" name="phone" required maxlength="40" placeholder="010-0000-0000" class="w-full h-11 px-3.5 rounded-md border border-hairline bg-surface-primary text-ink-primary text-[15px] placeholder:text-ink-muted focus:outline-none focus:border-accent">
+                </div>
+
+                <div class="space-y-1.5">
+                  <label for="ka-email" class="block text-[14px] font-semibold text-ink-primary">이메일 <span class="text-accent">*</span></label>
+                  <input type="email" id="ka-email" name="email" required maxlength="160" placeholder="name@example.com" class="w-full h-11 px-3.5 rounded-md border border-hairline bg-surface-primary text-ink-primary text-[15px] placeholder:text-ink-muted focus:outline-none focus:border-accent">
+                </div>
+
+                <div class="space-y-1.5">
+                  <label for="ka-organization" class="block text-[14px] font-semibold text-ink-primary">소속 <span class="text-[13px] font-normal text-ink-muted">(선택 · 교회/기관)</span></label>
+                  <input type="text" id="ka-organization" name="organization" maxlength="120" placeholder="OO교회 / OO대학교" class="w-full h-11 px-3.5 rounded-md border border-hairline bg-surface-primary text-ink-primary text-[15px] placeholder:text-ink-muted focus:outline-none focus:border-accent">
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <label for="ka-message" class="block text-[14px] font-semibold text-ink-primary">관심 분야 및 남기실 말씀 <span class="text-[13px] font-normal text-ink-muted">(선택)</span></label>
+                <textarea id="ka-message" name="message" rows="4" maxlength="2000" placeholder="동역하고자 하는 영역이나 문의 사항을 자유롭게 남겨 주세요." class="w-full px-3.5 py-3 rounded-md border border-hairline bg-surface-primary text-ink-primary text-[15px] placeholder:text-ink-muted focus:outline-none focus:border-accent resize-y"></textarea>
+              </div>
+
+              <!-- Privacy Consent -->
+              <div class="space-y-2 pt-2 border-t border-hairline">
+                <label class="flex items-start gap-3 cursor-pointer">
+                  <input type="checkbox" id="ka-privacy" name="privacy_agreed" required class="mt-1 h-4 w-4 accent-accent shrink-0">
+                  <span class="text-[14px] text-ink-secondary leading-relaxed break-keep">
+                    <span class="font-semibold text-ink-primary">[필수]</span> 동역 멤버십 신청 접수 및 안내 연락을 위한 개인정보(성함, 연락처, 이메일, 소속) 수집·이용에 동의합니다.
+                    <a href="/privacy/" target="_blank" rel="noopener noreferrer" class="underline text-ink-primary hover:text-accent ml-1">개인정보처리방침 보기</a>
+                  </span>
+                </label>
+              </div>
+
+              <div id="ka-form-error" role="alert" class="hidden px-4 py-3 rounded-md bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-sm text-red-700 dark:text-red-300"></div>
+
+              <div class="flex flex-wrap items-center justify-between gap-4">
+                <p class="text-[13px] text-ink-muted">접수 후 영업일 기준 순차적으로 연락드립니다.</p>
+                <button type="submit" id="ka-submit-btn" class="inline-flex items-center justify-center gap-2 h-12 px-7 bg-accent hover:bg-accent-hover text-white text-[15px] font-semibold rounded-md transition-colors cursor-pointer">
+                  <span id="ka-submit-label">동역 신청 제출하기</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            </form>
+
+            <!-- Post-submission Confirmation Panel -->
+            <div id="ka-form-success" class="hidden bg-surface-primary border border-season rounded-md p-6 sm:p-10 space-y-6" role="status" aria-live="polite">
+              <div class="space-y-2">
+                <p class="text-[13px] font-semibold tracking-[0.06em] uppercase text-season">Application Received</p>
+                <h3 class="text-2xl font-bold text-ink-primary break-keep">
+                  <span id="ka-summary-name"></span>님, 동역 신청이 접수되었습니다.
+                </h3>
+                <p class="text-[15px] text-ink-secondary leading-relaxed break-keep">
+                  소중한 동역의 마음을 보내주셔서 감사합니다. 확인 후 남겨주신 연락처로 안내드리겠습니다.
+                </p>
+              </div>
+
+              <dl class="border-t border-b border-hairline divide-y divide-hairline text-[15px]">
+                <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                  <dt class="text-ink-muted">선택한 동역 분야</dt>
+                  <dd id="ka-summary-roles" class="font-semibold text-ink-primary"></dd>
+                </div>
+                <div class="py-3.5 hidden flex-col sm:flex-row sm:items-center justify-between gap-1">
+                  <dt class="text-ink-muted">재정 동역 약정</dt>
+                  <dd id="ka-summary-pledge" class="font-semibold text-ink-primary tabular-nums"></dd>
+                </div>
+              </dl>
+
+              <div id="ka-success-bank" class="hidden p-5 rounded-md bg-surface-secondary border border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-1">
+                  <p class="text-xs font-semibold text-ink-muted">재정 동역 입금 계좌</p>
+                  <p class="text-[17px] font-bold text-ink-primary">
+                    국민은행 <span class="font-mono tracking-tight ml-1">233001-04-416923</span>
+                  </p>
+                  <p class="text-[13px] text-ink-secondary">예금주: 케이웨이브 미션 · 고유번호 106-82-76139</p>
+                </div>
+                <button type="button" data-copy-text="233001-04-416923" data-copy-message="국민은행 계좌번호(233001-04-416923)가 복사되었습니다." class="inline-flex items-center justify-center h-11 px-5 bg-accent hover:bg-accent-hover text-white text-sm font-semibold rounded-md transition-colors cursor-pointer shrink-0">
+                  계좌번호 복사
+                </button>
+              </div>
+
+              <div class="pt-2">
+                <button type="button" id="ka-reset-btn" class="inline-flex items-center gap-1.5 text-[14px] font-semibold text-ink-secondary hover:text-ink-primary underline cursor-pointer bg-transparent border-0">
+                  다른 내용으로 추가 신청하기
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Closing Contrast CTA Band (Preserved Indigo Slate Light / Warm Stone Dark) -->
     <section class="closing-band editorial-grain">
       <div class="max-w-7xl mx-auto px-5 sm:px-8 py-20 sm:py-24">
@@ -423,5 +615,6 @@
   </footer>
 
   <script src="/assets/js/theme.min.js?v=20261216-v12" defer></script>
+  <script src="/assets/js/k-alliance-form.min.js?v=20261219-v1" defer></script>
 </body>
 </html>
