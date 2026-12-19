@@ -415,10 +415,10 @@
   </main>
 
   <footer class="border-t border-hairline bg-surface-primary text-ink-secondary">
-    <div class="max-w-7xl mx-auto px-5 sm:px-8 py-16 sm:py-20">
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-12">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 py-12 sm:py-16 md:py-20">
+      <div class="grid grid-cols-2 md:grid-cols-12 gap-x-6 gap-y-8 md:gap-12">
         <!-- Col 1: Mission Colophon -->
-        <div class="md:col-span-5 space-y-4">
+        <div class="col-span-2 md:col-span-5 space-y-3.5 md:space-y-4">
           <div class="flex items-center gap-2.5">
             <span class="w-1 h-5 bg-accent rounded-full block shrink-0" aria-hidden="true"></span>
             <span class="font-sans text-sm font-bold tracking-[0.08em] uppercase text-ink-primary">K-WAVE MISSION</span>
@@ -426,31 +426,41 @@
           <p class="font-editorial italic text-xl sm:text-2xl text-ink-primary leading-snug">
             Since 2011, Connecting South Korea and Indonesia
           </p>
-          <p class="text-[15px] text-ink-secondary leading-relaxed break-keep max-w-md">
+          <p class="text-[14px] sm:text-[15px] text-ink-secondary leading-relaxed break-keep max-w-md">
             한국학 기반 고등교육선교 전문가 그룹. 대한민국의 경제발전과 교회부흥의 경험을 교육을 통해 세계선교의 자원으로 연결합니다.
           </p>
-          <p class="text-[13px] text-ink-muted pt-1">
+          <p class="text-[13px] text-ink-muted pt-0.5">
             케이웨이브 미션 · 고유번호 106-82-76139
           </p>
         </div>
 
         <!-- Col 2: Directory -->
-        <div class="md:col-span-2 space-y-3.5">
+        <div class="col-span-1 md:col-span-2 md:order-2 pt-7 md:pt-0 border-t border-hairline md:border-t-0 space-y-3">
           <h2 class="text-xs font-semibold tracking-[0.08em] uppercase text-ink-muted">바로가기</h2>
-          <ul class="space-y-2.5 text-[15px]">
-            <li><a href="/about/" class="text-ink-secondary hover:text-ink-primary transition-colors">소개</a></li>
-            <li><a href="/ministry/" class="text-ink-secondary hover:text-ink-primary transition-colors">사역</a></li>
-            <li><a href="/programs/" class="text-ink-secondary hover:text-ink-primary transition-colors">프로그램</a></li>
-            <li><a href="/blog/" class="text-ink-secondary hover:text-ink-primary transition-colors">저널</a></li>
-            <li><a href="/k-alliance.html" class="text-ink-secondary hover:text-ink-primary transition-colors">K-Alliance</a></li>
-            <li><a href="/partner/" class="text-ink-secondary hover:text-ink-primary transition-colors">동역</a></li>
+          <ul class="space-y-2 text-[15px]">
+            <li><a href="/about/" class="inline-block py-0.5 text-ink-secondary hover:text-ink-primary transition-colors">소개</a></li>
+            <li><a href="/ministry/" class="inline-block py-0.5 text-ink-secondary hover:text-ink-primary transition-colors">사역</a></li>
+            <li><a href="/programs/" class="inline-block py-0.5 text-ink-secondary hover:text-ink-primary transition-colors">프로그램</a></li>
+            <li><a href="/blog/" class="inline-block py-0.5 text-ink-secondary hover:text-ink-primary transition-colors">저널</a></li>
+            <li><a href="/k-alliance.html" class="inline-block py-0.5 text-ink-secondary hover:text-ink-primary transition-colors">K-Alliance</a></li>
+            <li><a href="/partner/" class="inline-block py-0.5 text-ink-secondary hover:text-ink-primary transition-colors">동역</a></li>
           </ul>
         </div>
 
-        <!-- Col 3: Contact -->
-        <div class="md:col-span-3 space-y-3.5">
+        <!-- Col 4: Governance (paired beside Directory on mobile) -->
+        <div class="col-span-1 md:col-span-2 md:order-4 pt-7 md:pt-0 border-t border-hairline md:border-t-0 space-y-3">
+          <h2 class="text-xs font-semibold tracking-[0.08em] uppercase text-ink-muted">안내 및 약관</h2>
+          <ul class="space-y-2 text-[15px]">
+            <li><a href="/terms/" class="inline-block py-0.5 text-ink-secondary hover:text-ink-primary transition-colors">이용약관</a></li>
+            <li><a href="/privacy/" class="inline-block py-0.5 text-ink-secondary hover:text-ink-primary transition-colors">개인정보처리방침</a></li>
+            <li><a href="/contact/" class="inline-block py-0.5 text-ink-secondary hover:text-ink-primary transition-colors">문의하기</a></li>
+          </ul>
+        </div>
+
+        <!-- Col 3: Contact (full-width below links on mobile, middle column on desktop) -->
+        <div class="col-span-2 md:col-span-3 md:order-3 pt-7 md:pt-0 border-t border-hairline md:border-t-0 space-y-3">
           <h2 class="text-xs font-semibold tracking-[0.08em] uppercase text-ink-muted">문의 및 연락처</h2>
-          <ul class="space-y-3 text-[15px]">
+          <ul class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-4 md:gap-3 text-[15px]">
             <li>
               <a href="tel:070-7781-2585" class="font-medium text-ink-primary hover:text-accent transition-colors">070-7781-2585</a>
               <span class="block text-[13px] text-ink-muted mt-0.5">카카오톡 @kwavemission · 평일 09:00–18:00</span>
@@ -461,22 +471,18 @@
             </li>
           </ul>
         </div>
-
-        <!-- Col 4: Governance -->
-        <div class="md:col-span-2 space-y-3.5">
-          <h2 class="text-xs font-semibold tracking-[0.08em] uppercase text-ink-muted">안내 및 약관</h2>
-          <ul class="space-y-2.5 text-[15px]">
-            <li><a href="/terms/" class="text-ink-secondary hover:text-ink-primary transition-colors">이용약관</a></li>
-            <li><a href="/privacy/" class="text-ink-secondary hover:text-ink-primary transition-colors">개인정보처리방침</a></li>
-            <li><a href="/contact/" class="text-ink-secondary hover:text-ink-primary transition-colors">문의하기</a></li>
-            <li><a href="/en/" hreflang="en" class="text-ink-secondary hover:text-ink-primary transition-colors">English</a></li>
-          </ul>
-        </div>
       </div>
 
-      <div class="mt-14 pt-6 border-t border-hairline flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[13px] text-ink-muted">
-        <p>© 2026 K-WAVE MISSION. All rights reserved.</p>
-        <p>문화의 물결을 넘어, 하나님 나라의 물결로</p>
+      <div class="mt-10 md:mt-14 pt-6 border-t border-hairline flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[13px] text-ink-muted">
+        <div class="space-y-1 sm:space-y-0 sm:flex sm:items-center sm:gap-4">
+          <p class="text-ink-secondary sm:text-ink-muted">문화의 물결을 넘어, 하나님 나라의 물결로</p>
+          <span class="hidden sm:inline text-hairline" aria-hidden="true">|</span>
+          <p>© 2026 K-WAVE MISSION. All rights reserved.</p>
+        </div>
+        <a href="/en/" hreflang="en" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-hairline text-xs font-medium text-ink-secondary hover:text-ink-primary hover:border-ink-muted transition-colors shrink-0">
+          <span aria-hidden="true">🌐</span>
+          <span>English</span>
+        </a>
       </div>
     </div>
   </footer>
