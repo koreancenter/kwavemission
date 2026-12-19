@@ -53,6 +53,39 @@
     pledgeAmountLabel.textContent = `${typeLabel} · ${units}구좌 (${formatKrw(units * UNIT_KRW)})`;
   }
 
+  function formatKoreanPhone(value) {
+    const raw = String(value || '');
+    if (raw.trimStart().startsWith('+')) {
+      return raw.replace(/[^\d+\s-]/g, '').slice(0, 24);
+    }
+
+    const digits = raw.replace(/\D/g, '').slice(0, 11);
+    if (!digits) return '';
+
+    if (digits.startsWith('02')) {
+      const capped = digits.slice(0, 10);
+      if (capped.length <= 2) return capped;
+      if (capped.length <= 5) return `${capped.slice(0, 2)}-${capped.slice(2)}`;
+      if (capped.length <= 9) return `${capped.slice(0, 2)}-${capped.slice(2, 5)}-${capped.slice(5)}`;
+      return `${capped.slice(0, 2)}-${capped.slice(2, 6)}-${capped.slice(6)}`;
+    }
+
+    if (digits.length <= 3) return digits;
+    if (digits.length <= 6) return `${digits.slice(0, 3)}-${digits.slice(3)}`;
+    if (digits.length <= 10) return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
+    return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
+  }
+
+  const phoneInput = form.querySelector('#ka-phone');
+  if (phoneInput) {
+    phoneInput.addEventListener('input', () => {
+      const formatted = formatKoreanPhone(phoneInput.value);
+      if (phoneInput.value !== formatted) {
+        phoneInput.value = formatted;
+      }
+    });
+  }
+
   function showError(message) {
     if (!errorBox) return;
     errorBox.textContent = message;
