@@ -70,7 +70,7 @@
     submitBtn.disabled = isSubmitting;
     submitBtn.classList.toggle('opacity-70', isSubmitting);
     submitBtn.classList.toggle('cursor-not-allowed', isSubmitting);
-    submitLabel.textContent = isSubmitting ? '신청 접수 중...' : '동역 신청 제출하기';
+    submitLabel.textContent = isSubmitting ? '신청 접수 중...' : '동역하기';
   }
 
   roleInputs.forEach((input) => {
