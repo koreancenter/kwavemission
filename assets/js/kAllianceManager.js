@@ -121,7 +121,7 @@
             <td class="px-4 py-3 text-xs font-mono text-[#6B645A] whitespace-nowrap">${escapeHtml(formatDate(item.created_at))}</td>
             <td class="px-4 py-3 text-sm font-semibold text-[#1E1B18] whitespace-nowrap">${escapeHtml(item.name)}</td>
             <td class="px-4 py-3 text-xs text-[#4A443C]">
-              <div>${escapeHtml(item.phone)}</div>
+              <div>${escapeHtml(item.phone || '-')}</div>
               <div class="text-[#787167]">${escapeHtml(item.email)}</div>
             </td>
             <td class="px-4 py-3 text-xs text-[#4A443C]">${escapeHtml(item.organization || '-')}</td>

@@ -112,7 +112,7 @@ export async function onRequestPost(context) {
     if (!name) {
       return jsonError('성함을 입력해 주세요.', 400);
     }
-    if (!phone || phone.replace(/[^0-9]/g, '').length < 8) {
+    if (phone && phone.replace(/[^0-9]/g, '').length < 8) {
       return jsonError('유효한 연락처를 입력해 주세요.', 400);
     }
     if (!email || !EMAIL_REGEX.test(email)) {

@@ -161,7 +161,7 @@
       form.querySelector('#ka-name')?.focus();
       return;
     }
-    if (!phone || phone.replace(/[^0-9]/g, '').length < 8) {
+    if (phone && phone.replace(/[^0-9]/g, '').length < 8) {
       showError('유효한 연락처를 입력해 주세요.');
       form.querySelector('#ka-phone')?.focus();
       return;
