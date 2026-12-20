@@ -468,7 +468,7 @@
 
       var thumb = String(post.thumbnail_url || '').trim();
       var hasCustomThumb = isSafeImageSrc(thumb) && thumb.indexOf('indonesia-landscape') === -1;
-      var bodyHasEmbeddedImg = Boolean(tempDoc.body.querySelector('img'));
+      var bodyHasEmbeddedMedia = Boolean(tempDoc.body.querySelector('img, iframe'));
       var articleMedia = null;
 
       if (hasCustomThumb) {
@@ -482,7 +482,7 @@
           credit: 'K-Wave Mission',
           fallbackSrc: window.KWaveEditorialMedia ? window.KWaveEditorialMedia.buildFallbackDataUri(Number(post.id) || 0) : ''
         };
-      } else if (rawType === 'news' && !bodyHasEmbeddedImg && window.KWaveEditorialMedia && typeof window.KWaveEditorialMedia.getDeterministicMedia === 'function') {
+      } else if (rawType === 'news' && !bodyHasEmbeddedMedia && window.KWaveEditorialMedia && typeof window.KWaveEditorialMedia.getDeterministicMedia === 'function') {
         var det = window.KWaveEditorialMedia.getDeterministicMedia(post.id);
         articleMedia = {
           src: det.src,
