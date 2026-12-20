@@ -16,6 +16,7 @@
   var _currentPage = 1;
   var _pagination = { page: 1, limit: PAGE_LIMIT, total: 0, totalPages: 0, hasMore: false };
   var _posts = [];
+  var _pinnedNotices = [];
   var _debounceTimer = null;
   var _activeController = null;
 
@@ -124,6 +125,13 @@
       ? post.takeaways.map(stripEmojis).filter(Boolean).slice(0, 3)
       : [];
 
+    var thumbnail = safeImageUrl(post.thumbnail || post.thumbnail_url || '');
+    var isVideoThumbnail = Boolean(thumbnail && /^https:\/\/img\.youtube\.com\/vi\/[a-zA-Z0-9_-]{11}\//i.test(thumbnail));
+    var isPinned = Number(post.is_pinned || 0) === 1;
+    var expiresAt = post.expires_at ? String(post.expires_at).slice(0, 10) : '';
+    var todayStr = new Date().toISOString().slice(0, 10);
+    var isExpired = Boolean(expiresAt && expiresAt < todayStr);
+
     return {
       id: post.id,
       type: type,
@@ -135,7 +143,11 @@
       takeaways: takeaways,
       readMinutes: readMinutes,
       date: date,
-      thumbnail: safeImageUrl(post.thumbnail || post.thumbnail_url || ''),
+      thumbnail: thumbnail,
+      isVideoThumbnail: isVideoThumbnail,
+      isPinned: isPinned,
+      expiresAt: expiresAt,
+      isExpired: isExpired,
       href: '/blog/' + encodeURIComponent(post.id)
     };
   }
@@ -276,19 +288,72 @@
     );
   }
 
-  /* ---- Format 3: Notices (Utilitarian Editorial Index/Table) ---- */
-  function renderNoticeSection(posts) {
+  /* ---- Format 3: Notices (Utilitarian Editorial Index/Table with Optional Featured Thumbnail) ---- */
+  function renderNoticeBadgesHtml(post) {
+    var parts = [];
+    if (post.isPinned) {
+      parts.push('<span class="inline-flex items-center px-2 py-0.5 rounded bg-accent/15 text-accent text-xs font-semibold whitespace-nowrap shrink-0">고정</span>');
+    }
+    parts.push(renderBadgesHtml(post, true));
+    if (post.expiresAt) {
+      var label = post.isExpired ? ('만료 ' + post.expiresAt) : ('마감 ' + post.expiresAt);
+      var cls = post.isExpired
+        ? 'inline-flex items-center px-2 py-0.5 rounded bg-surface-secondary text-ink-muted text-[11px] font-mono whitespace-nowrap shrink-0 line-through'
+        : 'inline-flex items-center px-2 py-0.5 rounded bg-surface-secondary text-ink-secondary text-[11px] font-mono whitespace-nowrap shrink-0';
+      parts.push('<span class="' + cls + '">' + escapeHtml(label) + '</span>');
+    }
+    return parts.join('');
+  }
+
+  function renderNoticeSection(posts, options) {
+    var opts = options || {};
+    var showFirstThumb = Boolean(opts.featuredFirstThumbnail);
+
     return (
       '<div class="border-t border-b border-hairline divide-y divide-hairline">' +
-        posts.map(function (post) {
+        posts.map(function (post, idx) {
+          var useThumb = showFirstThumb && idx === 0 && Boolean(post.thumbnail);
+          if (useThumb) {
+            var playBadge = post.isVideoThumbnail
+              ? '<span aria-hidden="true" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;">' +
+                  '<span style="width:2.5rem;height:2.5rem;border-radius:9999px;background:rgba(24,24,22,0.72);border:1px solid rgba(255,255,255,0.28);display:flex;align-items:center;justify-content:center;">' +
+                    '<svg width="16" height="16" viewBox="0 0 24 24" fill="#FAF8F4" style="margin-left:2px;"><path d="M8 5v14l11-7z"/></svg>' +
+                  '</span>' +
+                '</span>'
+              : '';
+            return (
+              '<article class="py-5 group">' +
+                '<a href="' + post.href + '" class="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-6 items-center">' +
+                  '<div class="sm:col-span-4 md:col-span-3">' +
+                    '<div class="aspect-[16/9] w-full rounded-md overflow-hidden bg-surface-secondary" style="position:relative;">' +
+                      '<img src="' + escapeHtml(post.thumbnail) + '" alt="' + escapeHtml(post.title) + '" loading="lazy" decoding="async" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]">' +
+                      playBadge +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="sm:col-span-7 md:col-span-8 space-y-2">' +
+                    '<div class="flex flex-wrap items-center gap-1.5 text-xs">' +
+                      renderNoticeBadgesHtml(post) +
+                      (post.date ? '<time class="font-mono text-ink-muted ml-1">' + escapeHtml(post.date) + '</time>' : '') +
+                    '</div>' +
+                    '<h2 class="text-[17px] sm:text-lg font-bold text-ink-primary group-hover:text-accent transition-colors leading-snug break-keep">' +
+                      escapeHtml(post.title) +
+                    '</h2>' +
+                    (post.excerpt ? '<p class="text-[14px] text-ink-secondary leading-relaxed break-keep">' + escapeHtml(post.excerpt) + '</p>' : '') +
+                  '</div>' +
+                  '<div class="hidden sm:block sm:col-span-1 text-right text-sm text-ink-muted group-hover:text-accent transition-colors" aria-hidden="true">→</div>' +
+                '</a>' +
+              '</article>'
+            );
+          }
+
           return (
-            '<article class="py-5 group">' +
+            '<article class="py-4 group">' +
               '<a href="' + post.href + '" class="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-6 items-baseline">' +
                 '<div class="md:col-span-2 font-mono text-[13px] text-ink-muted whitespace-nowrap">' +
                   escapeHtml(post.date || '—') +
                 '</div>' +
                 '<div class="md:col-span-3 flex flex-wrap items-center gap-1.5">' +
-                  renderBadgesHtml(post, true) +
+                  renderNoticeBadgesHtml(post) +
                 '</div>' +
                 '<div class="md:col-span-6">' +
                   '<h2 class="text-[16px] sm:text-[17px] font-semibold text-ink-primary group-hover:text-accent transition-colors leading-snug break-keep">' +
@@ -468,11 +533,33 @@
       return;
     }
 
-    // "all" tab: render each non-empty category on the current page in its own editorial format
+    // "all" tab: Notices FIRST (pinned/active strip on page 1 without search, deduplicated below)
+    var topNotices = (!trimmedQuery && _currentPage === 1 && _pinnedNotices.length)
+      ? _pinnedNotices.slice(0, 3)
+      : _posts.filter(function (p) { return p.type === 'notice'; });
+    var topNoticeIds = new Set(topNotices.map(function (p) { return String(p.id); }));
+
     var newsPosts = _posts.filter(function (p) { return p.type === 'news'; });
     var reportPosts = _posts.filter(function (p) { return p.type === 'report'; });
-    var noticePosts = _posts.filter(function (p) { return p.type === 'notice'; });
+    var remainingNotices = (!trimmedQuery && _currentPage === 1 && _pinnedNotices.length)
+      ? _posts.filter(function (p) { return p.type === 'notice' && !topNoticeIds.has(String(p.id)); })
+      : [];
     var sections = [];
+
+    if (topNotices.length) {
+      sections.push(
+        '<section class="space-y-4 rounded-lg bg-surface-secondary/50 border-t-2 border-season px-5 sm:px-6 py-5">' +
+          '<div class="flex flex-wrap items-baseline justify-between gap-2">' +
+            '<div class="flex items-baseline gap-2.5">' +
+              '<h2 class="text-[13px] font-semibold tracking-[0.06em] uppercase text-season">공지사항 · Notices</h2>' +
+              '<span class="text-xs text-ink-muted">' + topNotices.length + '건</span>' +
+            '</div>' +
+            '<button type="button" data-blog-jump-notice="1" class="text-xs font-semibold text-ink-secondary hover:text-accent transition-colors cursor-pointer bg-transparent border-0">전체 공지 보기 →</button>' +
+          '</div>' +
+          renderNoticeSection(topNotices, { featuredFirstThumbnail: true }) +
+        '</section>'
+      );
+    }
 
     if (newsPosts.length) {
       sections.push(
@@ -498,19 +585,28 @@
       );
     }
 
-    if (noticePosts.length) {
+    if (remainingNotices.length) {
       sections.push(
         '<section class="space-y-4">' +
           '<div class="flex items-baseline justify-between">' +
-            '<h2 class="text-[13px] font-semibold tracking-[0.06em] uppercase text-ink-muted">공지사항 · Notices</h2>' +
-            '<span class="text-xs text-ink-muted">' + noticePosts.length + '건</span>' +
+            '<h2 class="text-[13px] font-semibold tracking-[0.06em] uppercase text-ink-muted">이전 공지 · Earlier Notices</h2>' +
+            '<span class="text-xs text-ink-muted">' + remainingNotices.length + '건</span>' +
           '</div>' +
-          renderNoticeSection(noticePosts) +
+          renderNoticeSection(remainingNotices) +
         '</section>'
       );
     }
 
-    feedEl.innerHTML = '<div class="space-y-16">' + sections.join('') + '</div>';
+    feedEl.innerHTML = '<div class="space-y-14">' + sections.join('') + '</div>';
+    feedEl.querySelectorAll('[data-blog-jump-notice]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        _activeTab = 'notice';
+        _currentPage = 1;
+        updateTabButtons();
+        syncUrlState();
+        fetchArchivePage({ scrollTop: true });
+      });
+    });
     attachImageFallbacks(feedEl);
     renderPagination();
   }
@@ -591,26 +687,31 @@
 
     try {
       var payload = null;
-      var queryOpts = {
-        page: _currentPage,
-        limit: PAGE_LIMIT,
-        type: _activeTab,
-        q: _searchQuery.trim(),
-        signal: controller ? controller.signal : undefined
-      };
+      var trimmedQuery = _searchQuery.trim();
+      var shouldFetchTopNotices = _activeTab === 'all' && _currentPage === 1 && !trimmedQuery;
 
-      if (window.KWaveApi && typeof window.KWaveApi.fetchPosts === 'function') {
-        payload = await window.KWaveApi.fetchPosts(queryOpts);
-      } else {
-        var params = new URLSearchParams();
-        params.set('page', String(queryOpts.page));
-        params.set('limit', String(queryOpts.limit));
-        params.set('type', queryOpts.type);
-        if (queryOpts.q) params.set('q', queryOpts.q);
-        var res = await fetch('/api/get-posts?' + params.toString(), controller ? { signal: controller.signal } : {});
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        payload = await res.json();
-      }
+      var queryParams = new URLSearchParams();
+      queryParams.set('page', String(_currentPage));
+      queryParams.set('limit', String(PAGE_LIMIT));
+      queryParams.set('type', _activeTab);
+      if (trimmedQuery) queryParams.set('q', trimmedQuery);
+      if (_activeTab === 'notice') queryParams.set('pinned_first', '1');
+
+      var mainPromise = fetch('/api/get-posts?' + queryParams.toString(), controller ? { signal: controller.signal } : {})
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        });
+
+      var noticesPromise = shouldFetchTopNotices
+        ? fetch('/api/get-posts?type=notice&page=1&limit=3&active_only=1&pinned_first=1', controller ? { signal: controller.signal } : {})
+            .then(function (res) { return res.ok ? res.json() : null; })
+            .catch(function () { return null; })
+        : Promise.resolve(null);
+
+      var results = await Promise.all([mainPromise, noticesPromise]);
+      payload = results[0];
+      var noticesPayload = results[1];
 
       if (controller && controller.signal.aborted) return;
 
@@ -620,6 +721,13 @@
         _currentPage = parsed.pagination.totalPages;
         syncUrlState();
         return fetchArchivePage({ scrollTop: false, _clamped: true });
+      }
+
+      if (shouldFetchTopNotices) {
+        var parsedNotices = parseApiResponse(noticesPayload);
+        _pinnedNotices = parsedNotices.posts.map(normalizePost);
+      } else {
+        _pinnedNotices = [];
       }
 
       _posts = parsed.posts.map(normalizePost);

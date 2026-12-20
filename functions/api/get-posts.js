@@ -1,4 +1,4 @@
-import { errorMessage, jsonError, jsonResponse, missingBinding } from './_api-utils.js';
+import { errorMessage, isMissingColumnError, jsonError, jsonResponse, missingBinding } from './_api-utils.js';
 
 const VALID_TYPES = new Set(['all', 'news', 'report', 'notice']);
 const DEFAULT_LIMIT = 12;
@@ -210,40 +210,76 @@ export async function onRequestGet(context) {
     const type = VALID_TYPES.has(rawType) ? rawType : 'all';
 
     const rawQuery = String(url.searchParams.get('q') || '').trim().slice(0, 120);
+    const activeOnly = ['1', 'true'].includes(String(url.searchParams.get('active_only') || '').trim().toLowerCase());
+    const pinnedFirst = ['1', 'true'].includes(String(url.searchParams.get('pinned_first') || '').trim().toLowerCase());
+    const todayDate = new Date().toISOString().slice(0, 10);
 
-    const whereClauses = ["(status IS NULL OR status != 'deleted')"];
-    const filterBindings = [];
+    const baseWhereClauses = ["(status IS NULL OR status != 'deleted')"];
+    const baseFilterBindings = [];
 
     if (type !== 'all') {
-      whereClauses.push('type = ?');
-      filterBindings.push(type);
+      baseWhereClauses.push('type = ?');
+      baseFilterBindings.push(type);
     }
 
     if (rawQuery) {
       const likeTerm = `%${escapeLikePattern(rawQuery)}%`;
-      whereClauses.push("(title LIKE ? ESCAPE '\\' OR content LIKE ? ESCAPE '\\')");
-      filterBindings.push(likeTerm, likeTerm);
+      baseWhereClauses.push("(title LIKE ? ESCAPE '\\' OR content LIKE ? ESCAPE '\\')");
+      baseFilterBindings.push(likeTerm, likeTerm);
     }
 
-    const whereSql = `WHERE ${whereClauses.join(' AND ')}`;
+    const whereClauses = [...baseWhereClauses];
+    const filterBindings = [...baseFilterBindings];
+    if (activeOnly) {
+      whereClauses.push("(expires_at IS NULL OR expires_at = '' OR expires_at >= ?)");
+      filterBindings.push(todayDate);
+    }
 
-    const countRow = await env.DB.prepare(
-      `SELECT COUNT(*) AS total FROM posts ${whereSql}`
-    ).bind(...filterBindings).first();
+    const orderBySql = pinnedFirst
+      ? 'ORDER BY is_pinned DESC, created_at DESC, id DESC'
+      : 'ORDER BY created_at DESC, id DESC';
 
-    const total = Number(countRow?.total || 0);
-    const totalPages = Math.max(1, Math.ceil(total / limit));
     const offset = (page - 1) * limit;
+    let total = 0;
+    let results = [];
 
-    const { results } = await env.DB.prepare(
-      `SELECT id, type, title, content, thumbnail_url, created_at
-       FROM posts
-       ${whereSql}
-       ORDER BY created_at DESC, id DESC
-       LIMIT ? OFFSET ?`
-    ).bind(...filterBindings, limit, offset).all();
+    try {
+      const whereSql = `WHERE ${whereClauses.join(' AND ')}`;
+      const countRow = await env.DB.prepare(
+        `SELECT COUNT(*) AS total FROM posts ${whereSql}`
+      ).bind(...filterBindings).first();
+      total = Number(countRow?.total || 0);
 
-    const posts = (results || []).map((row) => {
+      const queryResult = await env.DB.prepare(
+        `SELECT id, type, title, content, thumbnail_url, is_pinned, expires_at, created_at
+         FROM posts
+         ${whereSql}
+         ${orderBySql}
+         LIMIT ? OFFSET ?`
+      ).bind(...filterBindings, limit, offset).all();
+      results = queryResult.results || [];
+    } catch (queryErr) {
+      if (!isMissingColumnError(queryErr)) throw queryErr;
+      // Graceful fallback before 003_post_notice_pin_and_expiry.sql is applied
+      const fallbackWhereSql = `WHERE ${baseWhereClauses.join(' AND ')}`;
+      const countRow = await env.DB.prepare(
+        `SELECT COUNT(*) AS total FROM posts ${fallbackWhereSql}`
+      ).bind(...baseFilterBindings).first();
+      total = Number(countRow?.total || 0);
+
+      const queryResult = await env.DB.prepare(
+        `SELECT id, type, title, content, thumbnail_url, created_at
+         FROM posts
+         ${fallbackWhereSql}
+         ORDER BY created_at DESC, id DESC
+         LIMIT ? OFFSET ?`
+      ).bind(...baseFilterBindings, limit, offset).all();
+      results = queryResult.results || [];
+    }
+
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+
+    const posts = results.map((row) => {
       const plainText = toPlainText(row.content);
       const normalizedType = VALID_TYPES.has(String(row.type || '').toLowerCase()) && row.type !== 'all'
         ? String(row.type).toLowerCase()
@@ -255,6 +291,8 @@ export async function onRequestGet(context) {
         type: normalizedType,
         created_at: row.created_at || null,
         thumbnail: extractThumbnail(row.thumbnail_url, row.content),
+        is_pinned: Number(row.is_pinned || 0) === 1 ? 1 : 0,
+        expires_at: row.expires_at ? String(row.expires_at).slice(0, 10) : null,
         excerpt: buildExcerpt(plainText, EXCERPT_MAX_LEN),
         read_time_min: estimateReadMinutes(plainText)
       };

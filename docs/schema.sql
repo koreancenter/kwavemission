@@ -19,8 +19,13 @@ CREATE TABLE IF NOT EXISTS posts (
   content TEXT,
   thumbnail_url TEXT,
   status TEXT DEFAULT 'active',
+  is_pinned INTEGER NOT NULL DEFAULT 0, -- 공지 상단 고정 여부 (1: 고정, 0: 일반)
+  expires_at TEXT,                      -- 공지 게시 종료일 YYYY-MM-DD (NULL이면 무기한)
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE INDEX IF NOT EXISTS idx_posts_type_pinned_created
+  ON posts (type, is_pinned DESC, created_at DESC);
 
 -- 3. 비공개 보안 공문(Official Letters) 관리 테이블
 CREATE TABLE IF NOT EXISTS official_letters (

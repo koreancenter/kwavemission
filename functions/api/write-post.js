@@ -1,10 +1,13 @@
 import { requireAdminAuth } from './_admin-auth.js';
 import {
   errorMessage,
+  isMissingColumnError,
   jsonError,
   jsonSuccess,
   missingBinding,
   normalizeOptionalCreatedAt,
+  normalizeOptionalExpiresAt,
+  normalizePinnedFlag,
   sanitizeThumbnailUrl,
   validateAndUploadImage
 } from './_api-utils.js';
@@ -35,10 +38,16 @@ export async function onRequestPost(context) {
     const imageFile = formData.get('image');
     const thumbnailUrl = formData.get('thumbnail_url');
     const parsedDate = normalizeOptionalCreatedAt(formData.get('created_at'));
+    const parsedExpires = normalizeOptionalExpiresAt(formData.get('expires_at'));
+    const isPinned = rawType === 'notice' ? normalizePinnedFlag(formData.get('is_pinned')) : 0;
 
     if (!parsedDate.ok) {
       return jsonError(parsedDate.error, 400);
     }
+    if (!parsedExpires.ok) {
+      return jsonError(parsedExpires.error, 400);
+    }
+    const expiresAt = rawType === 'notice' ? parsedExpires.value : null;
     if (!title || !content) {
       return jsonError('제목과 본문은 필수 입력 항목입니다.', 400);
     }
@@ -65,13 +74,25 @@ export async function onRequestPost(context) {
       }
     }
 
-    const info = parsedDate.value
-      ? await env.DB.prepare(
-          'INSERT INTO posts (type, title, content, thumbnail_url, created_at) VALUES (?, ?, ?, ?, ?)'
-        ).bind(rawType, title, content, imageUrl, parsedDate.value).run()
-      : await env.DB.prepare(
-          'INSERT INTO posts (type, title, content, thumbnail_url) VALUES (?, ?, ?, ?)'
-        ).bind(rawType, title, content, imageUrl).run();
+    let info;
+    try {
+      info = parsedDate.value
+        ? await env.DB.prepare(
+            'INSERT INTO posts (type, title, content, thumbnail_url, is_pinned, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
+          ).bind(rawType, title, content, imageUrl, isPinned, expiresAt, parsedDate.value).run()
+        : await env.DB.prepare(
+            'INSERT INTO posts (type, title, content, thumbnail_url, is_pinned, expires_at) VALUES (?, ?, ?, ?, ?, ?)'
+          ).bind(rawType, title, content, imageUrl, isPinned, expiresAt).run();
+    } catch (insertErr) {
+      if (!isMissingColumnError(insertErr)) throw insertErr;
+      info = parsedDate.value
+        ? await env.DB.prepare(
+            'INSERT INTO posts (type, title, content, thumbnail_url, created_at) VALUES (?, ?, ?, ?, ?)'
+          ).bind(rawType, title, content, imageUrl, parsedDate.value).run()
+        : await env.DB.prepare(
+            'INSERT INTO posts (type, title, content, thumbnail_url) VALUES (?, ?, ?, ?)'
+          ).bind(rawType, title, content, imageUrl).run();
+    }
 
     return jsonSuccess({ url: imageUrl, info });
   } catch (err) {

@@ -147,3 +147,24 @@ export function normalizeOptionalCreatedAt(rawValue) {
     dateOnly
   };
 }
+
+export function normalizeOptionalExpiresAt(rawValue) {
+  if (rawValue == null) return { ok: true, value: null };
+  const trimmed = String(rawValue).trim();
+  if (!trimmed) return { ok: true, value: null };
+
+  const match = trimmed.match(/^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/);
+  if (!match) {
+    return { ok: false, error: '게시 종료일 형식이 올바르지 않습니다. (YYYY-MM-DD)' };
+  }
+  return { ok: true, value: `${match[1]}-${match[2]}-${match[3]}` };
+}
+
+export function normalizePinnedFlag(rawValue) {
+  const normalized = String(rawValue ?? '').trim().toLowerCase();
+  return (normalized === '1' || normalized === 'true' || normalized === 'on' || normalized === 'yes') ? 1 : 0;
+}
+
+export function isMissingColumnError(err) {
+  return /no such column/i.test(String(err?.message || err || ''));
+}

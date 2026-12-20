@@ -668,11 +668,24 @@
     }, 600);
   }
 
+  function syncNoticeOptionsVisibility() {
+    const typeSelect = document.getElementById('postType');
+    const optionsEl = document.getElementById('postNoticeOptions');
+    if (!optionsEl) return;
+    const isNotice = Boolean(typeSelect && typeSelect.value === 'notice');
+    optionsEl.classList.toggle('hidden', !isNotice);
+  }
+
   function prepareNewPostForm() {
     const dateInput = document.getElementById('postDate');
     if (dateInput && !dateInput.value) {
       dateInput.value = getTodayDateString();
     }
+    const pinnedInput = document.getElementById('postIsPinned');
+    if (pinnedInput) pinnedInput.checked = false;
+    const expiresInput = document.getElementById('postExpiresAt');
+    if (expiresInput) expiresInput.value = '';
+    syncNoticeOptionsVisibility();
     checkPostDraftBanner();
   }
 
@@ -900,8 +913,13 @@
           </td>
           <td class="p-3 min-w-0">
             <div class="min-w-0">
-              <button type="button" onclick="previewPost(${post.id})" class="table-title-btn truncate" title="${window.AdminUI.escapeHtml(post.title)}">${window.AdminUI.escapeHtml(post.title)}</button>
-              <p class="text-xs text-slate-400 font-normal truncate mt-0.5 m-0">${window.AdminUI.escapeHtml(plainExcerpt || '내용 없음')}</p>
+              <div class="flex items-center gap-1.5 min-w-0">
+                ${post.type === 'notice' && Number(post.is_pinned) === 1
+                  ? '<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold whitespace-nowrap shrink-0">고정</span>'
+                  : ''}
+                <button type="button" onclick="previewPost(${post.id})" class="table-title-btn truncate" title="${window.AdminUI.escapeHtml(post.title)}">${window.AdminUI.escapeHtml(post.title)}</button>
+              </div>
+              <p class="text-xs text-slate-400 font-normal truncate mt-0.5 m-0">${window.AdminUI.escapeHtml(plainExcerpt || '내용 없음')}${post.type === 'notice' && post.expires_at ? ` · 마감 ${window.AdminUI.escapeHtml(post.expires_at)}` : ''}</p>
             </div>
           </td>
           <td class="p-3 text-center text-xs text-slate-600 font-mono whitespace-nowrap">${post.created_at ? post.created_at.substring(0, 10) : '-'}</td>
@@ -990,6 +1008,11 @@
         if (dateInput) {
           dateInput.value = post.created_at ? String(post.created_at).substring(0, 10) : getTodayDateString();
         }
+        const pinnedInput = document.getElementById('postIsPinned');
+        if (pinnedInput) pinnedInput.checked = Number(post.is_pinned || 0) === 1;
+        const expiresInput = document.getElementById('postExpiresAt');
+        if (expiresInput) expiresInput.value = post.expires_at ? String(post.expires_at).substring(0, 10) : '';
+        syncNoticeOptionsVisibility();
         setTiptapContent(post.content || '');
         clearProcessedImage();
         const fileInput = document.getElementById('postImage');
@@ -1392,6 +1415,15 @@
         formData.append('created_at', postDateVal);
       }
 
+      if (document.getElementById('postType').value === 'notice') {
+        const isPinned = Boolean(document.getElementById('postIsPinned')?.checked);
+        const expiresVal = (document.getElementById('postExpiresAt')?.value || '').trim();
+        formData.append('is_pinned', isPinned ? '1' : '0');
+        if (expiresVal) {
+          formData.append('expires_at', expiresVal);
+        }
+      }
+
       const rawSelectedFile = document.getElementById('postImage').files[0];
       if (rawSelectedFile) {
         if (!processedUploadFile) {
@@ -1428,6 +1460,11 @@
   function initPostManager() {
     initTiptapEditor();
     bindPostEvents();
+    const postTypeSelect = document.getElementById('postType');
+    if (postTypeSelect) {
+      postTypeSelect.addEventListener('change', syncNoticeOptionsVisibility);
+      syncNoticeOptionsVisibility();
+    }
   }
 
   window.PostManager = {

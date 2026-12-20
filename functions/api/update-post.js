@@ -1,10 +1,13 @@
 import { requireAdminAuth } from './_admin-auth.js';
 import {
   errorMessage,
+  isMissingColumnError,
   jsonError,
   jsonSuccess,
   missingBinding,
   normalizeOptionalCreatedAt,
+  normalizeOptionalExpiresAt,
+  normalizePinnedFlag,
   sanitizeThumbnailUrl,
   validateAndUploadImage
 } from './_api-utils.js';
@@ -41,10 +44,16 @@ export async function onRequestPost(context) {
     const imageFile = formData.get('image');
     const thumbnailUrl = formData.get('thumbnail_url');
     const parsedDate = normalizeOptionalCreatedAt(formData.get('created_at'));
+    const parsedExpires = normalizeOptionalExpiresAt(formData.get('expires_at'));
+    const isPinned = rawType === 'notice' ? normalizePinnedFlag(formData.get('is_pinned')) : 0;
 
     if (!parsedDate.ok) {
       return jsonError(parsedDate.error, 400);
     }
+    if (!parsedExpires.ok) {
+      return jsonError(parsedExpires.error, 400);
+    }
+    const expiresAt = rawType === 'notice' ? parsedExpires.value : null;
     if (!title || !content) {
       return jsonError('제목과 본문은 필수 입력 항목입니다.', 400);
     }
@@ -82,22 +91,40 @@ export async function onRequestPost(context) {
       }
     }
 
-    if (imageUrl && nextCreatedAt) {
+    try {
+      const setClauses = ['type = ?', 'title = ?', 'content = ?', 'is_pinned = ?', 'expires_at = ?'];
+      const bindings = [rawType, title, content, isPinned, expiresAt];
+      if (imageUrl) {
+        setClauses.push('thumbnail_url = ?');
+        bindings.push(imageUrl);
+      }
+      if (nextCreatedAt) {
+        setClauses.push('created_at = ?');
+        bindings.push(nextCreatedAt);
+      }
+      bindings.push(postId);
       await env.DB.prepare(
-        'UPDATE posts SET type = ?, title = ?, content = ?, thumbnail_url = ?, created_at = ? WHERE id = ?'
-      ).bind(rawType, title, content, imageUrl, nextCreatedAt, postId).run();
-    } else if (imageUrl) {
-      await env.DB.prepare(
-        'UPDATE posts SET type = ?, title = ?, content = ?, thumbnail_url = ? WHERE id = ?'
-      ).bind(rawType, title, content, imageUrl, postId).run();
-    } else if (nextCreatedAt) {
-      await env.DB.prepare(
-        'UPDATE posts SET type = ?, title = ?, content = ?, created_at = ? WHERE id = ?'
-      ).bind(rawType, title, content, nextCreatedAt, postId).run();
-    } else {
-      await env.DB.prepare(
-        'UPDATE posts SET type = ?, title = ?, content = ? WHERE id = ?'
-      ).bind(rawType, title, content, postId).run();
+        `UPDATE posts SET ${setClauses.join(', ')} WHERE id = ?`
+      ).bind(...bindings).run();
+    } catch (updateErr) {
+      if (!isMissingColumnError(updateErr)) throw updateErr;
+      if (imageUrl && nextCreatedAt) {
+        await env.DB.prepare(
+          'UPDATE posts SET type = ?, title = ?, content = ?, thumbnail_url = ?, created_at = ? WHERE id = ?'
+        ).bind(rawType, title, content, imageUrl, nextCreatedAt, postId).run();
+      } else if (imageUrl) {
+        await env.DB.prepare(
+          'UPDATE posts SET type = ?, title = ?, content = ?, thumbnail_url = ? WHERE id = ?'
+        ).bind(rawType, title, content, imageUrl, postId).run();
+      } else if (nextCreatedAt) {
+        await env.DB.prepare(
+          'UPDATE posts SET type = ?, title = ?, content = ?, created_at = ? WHERE id = ?'
+        ).bind(rawType, title, content, nextCreatedAt, postId).run();
+      } else {
+        await env.DB.prepare(
+          'UPDATE posts SET type = ?, title = ?, content = ? WHERE id = ?'
+        ).bind(rawType, title, content, postId).run();
+      }
     }
 
     return jsonSuccess({ url: imageUrl });
