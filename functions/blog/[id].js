@@ -51,6 +51,82 @@ function toIsoPublishedDate(raw) {
   return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString();
 }
 
+const SITE_ORIGIN = 'https://kwavemission.org';
+const YOUTUBE_ALLOWED_HOSTS = new Set([
+  'youtube.com',
+  'www.youtube.com',
+  'm.youtube.com',
+  'youtu.be',
+  'youtube-nocookie.com',
+  'www.youtube-nocookie.com'
+]);
+const YOUTUBE_VIDEO_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
+
+function escapeHtmlAttr(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function toAbsoluteSafeImageUrl(rawUrl) {
+  const trimmed = String(rawUrl || '').replace(/[\u0000-\u001F\u007F]+/g, '').trim();
+  if (!trimmed) return null;
+  if (/^(javascript|vbscript|data):/i.test(trimmed)) return null;
+  if (trimmed.includes('indonesia-landscape')) return null;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (/^\/[^/]/.test(trimmed)) return `${SITE_ORIGIN}${trimmed}`;
+  return null;
+}
+
+function extractYouTubeVideoId(rawContent) {
+  const content = String(rawContent || '');
+  const iframeRegex = /<iframe\b[^>]*\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))/gi;
+  let match;
+  while ((match = iframeRegex.exec(content)) !== null) {
+    const candidate = String(match[1] || match[2] || match[3] || '').trim();
+    try {
+      const parsed = new URL(candidate);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') continue;
+      const host = parsed.hostname.toLowerCase();
+      if (!YOUTUBE_ALLOWED_HOSTS.has(host)) continue;
+      let videoId = '';
+      const pathParts = parsed.pathname.split('/').filter(Boolean);
+      if (host === 'youtu.be') videoId = pathParts[0] || '';
+      else if (pathParts[0] === 'embed' || pathParts[0] === 'shorts' || pathParts[0] === 'live' || pathParts[0] === 'v') videoId = pathParts[1] || '';
+      else videoId = parsed.searchParams.get('v') || '';
+      if (YOUTUBE_VIDEO_ID_RE.test(videoId)) return videoId;
+    } catch (_) {}
+  }
+  return null;
+}
+
+function extractOgImageUrl(thumbnailUrl, rawContent) {
+  const direct = toAbsoluteSafeImageUrl(thumbnailUrl);
+  if (direct) return direct;
+
+  const content = String(rawContent || '');
+  const htmlImgMatch = content.match(/<img\b[^>]*\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))/i);
+  if (htmlImgMatch) {
+    const candidate = toAbsoluteSafeImageUrl(htmlImgMatch[1] || htmlImgMatch[2] || htmlImgMatch[3] || '');
+    if (candidate) return candidate;
+  }
+
+  const mdImgMatch = content.match(/!\[[^\]]*\]\(\s*([^)\s]+)(?:\s+"[^"]*")?\s*\)/);
+  if (mdImgMatch) {
+    const candidate = toAbsoluteSafeImageUrl(mdImgMatch[1]);
+    if (candidate) return candidate;
+  }
+
+  const videoId = extractYouTubeVideoId(content);
+  if (videoId) {
+    return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+  }
+
+  return null;
+}
+
 function buildSafeArticleJsonLd(meta) {
   const payload = {
     '@context': 'https://schema.org',
@@ -81,6 +157,9 @@ function buildSafeArticleJsonLd(meta) {
   }
   if (meta.articleSection) {
     payload.articleSection = meta.articleSection;
+  }
+  if (meta.ogImage) {
+    payload.image = meta.ogImage;
   }
   // CRITICAL XSS Guard: escape '<' so '</script>' can never break out of JSON-LD script block
   return JSON.stringify(payload).replace(/</g, '\\u003c');
@@ -131,7 +210,7 @@ async function renderArticleWithRewriter(context, postId, reqUrl) {
   let post = null;
   try {
     post = await env.DB.prepare(
-      "SELECT id, type, title, content, created_at FROM posts WHERE id = ? AND (status IS NULL OR status != 'deleted') LIMIT 1"
+      "SELECT id, type, title, content, thumbnail_url, created_at FROM posts WHERE id = ? AND (status IS NULL OR status != 'deleted') LIMIT 1"
     ).bind(Number(postId)).first();
   } catch (_) {
     // Graceful fallback if local D1 tables are not yet initialized
@@ -171,11 +250,13 @@ async function renderArticleWithRewriter(context, postId, reqUrl) {
   const categoryLabel = CATEGORY_LABELS[String(post.type || '').toLowerCase()] || '미션 저널';
   const pageTitle = `${cleanTitle} — ${categoryLabel} | K-WAVE MISSION`;
   const description = makePlainDescription(post.content, cleanTitle);
+  const ogImage = extractOgImageUrl(post.thumbnail_url, post.content);
 
   const rewritten = applyMetaRewriter(shellResponse, {
     pageTitle,
     ogTitle: cleanTitle,
     description,
+    ogImage,
     canonicalUrl,
     datePublished: toIsoPublishedDate(post.created_at),
     articleSection: categoryLabel,
@@ -235,9 +316,27 @@ function applyMetaRewriter(response, meta) {
     })
     .on('head', {
       element(el) {
+        const extraTags = [];
+        if (meta.ogImage) {
+          const safeImg = escapeHtmlAttr(meta.ogImage);
+          const safeTitle = escapeHtmlAttr(meta.ogTitle);
+          const safeDesc = escapeHtmlAttr(meta.description);
+          extraTags.push(`<meta property="og:image" content="${safeImg}">`);
+          extraTags.push('<meta name="twitter:card" content="summary_large_image">');
+          extraTags.push(`<meta name="twitter:title" content="${safeTitle}">`);
+          extraTags.push(`<meta name="twitter:description" content="${safeDesc}">`);
+          extraTags.push(`<meta name="twitter:image" content="${safeImg}">`);
+        } else if (meta.includeJsonLd) {
+          extraTags.push('<meta name="twitter:card" content="summary">');
+          extraTags.push(`<meta name="twitter:title" content="${escapeHtmlAttr(meta.ogTitle)}">`);
+          extraTags.push(`<meta name="twitter:description" content="${escapeHtmlAttr(meta.description)}">`);
+        }
         if (meta.includeJsonLd) {
           const safeJson = buildSafeArticleJsonLd(meta);
-          el.append(`\n  <script type="application/ld+json">${safeJson}</script>\n`, { html: true });
+          extraTags.push(`<script type="application/ld+json">${safeJson}</script>`);
+        }
+        if (extraTags.length) {
+          el.append(`\n  ${extraTags.join('\n  ')}\n`, { html: true });
         }
       }
     })
