@@ -119,6 +119,14 @@
     return payload && Array.isArray(payload.data) ? payload.data : [];
   }
 
+  function isSafeImageUrl(url) {
+    var trimmed = String(url || '').trim();
+    if (!trimmed) return false;
+    if (/^(javascript|vbscript|data):/i.test(trimmed)) return false;
+    if (trimmed.indexOf('indonesia-landscape') !== -1) return false;
+    return /^(https?:\/\/|\/)/i.test(trimmed);
+  }
+
   function normalizePost(post) {
     var type = String(post.type || 'news').toLowerCase();
     var meta = CATEGORY_META[type] || CATEGORY_META.news;
@@ -129,6 +137,9 @@
     if (!Number.isFinite(readMinutes) || readMinutes < 1) {
       readMinutes = estimateReadMinutes(excerptSource);
     }
+    var rawThumb = post.thumbnail || post.thumbnail_url || '';
+    var thumbnail = isSafeImageUrl(rawThumb) ? String(rawThumb).trim() : null;
+    var isVideoThumbnail = Boolean(thumbnail && /^https:\/\/img\.youtube\.com\/vi\/[a-zA-Z0-9_-]{11}\//i.test(thumbnail));
 
     return {
       id: post.id,
@@ -140,6 +151,8 @@
       excerpt: makeExcerpt(excerptSource, 145),
       readMinutes: readMinutes,
       date: date,
+      thumbnail: thumbnail,
+      isVideoThumbnail: isVideoThumbnail,
       href: '/blog/' + encodeURIComponent(post.id)
     };
   }
@@ -154,17 +167,42 @@
     return unwrapItems(json).map(normalizePost);
   }
 
+  function resolveFeatureMedia(post, fallbackMedia) {
+    if (post && post.thumbnail) {
+      return {
+        src: post.thumbnail,
+        width: 1440,
+        height: 960,
+        alt: post.title,
+        caption: post.title,
+        credit: post.isVideoThumbnail ? 'YouTube 영상' : 'K-Wave Mission',
+        objectPosition: 'center',
+        isVideo: Boolean(post.isVideoThumbnail),
+        fallbackSrc: fallbackMedia ? fallbackMedia.src : FALLBACK_MEDIA.src
+      };
+    }
+    return fallbackMedia || FALLBACK_MEDIA;
+  }
+
   function renderLeadFeature(post, media) {
     var extraBadges = post.badges.map(function (b) {
       return '<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-secondary text-ink-secondary text-xs font-medium whitespace-nowrap shrink-0">' + escapeHtml(b) + '</span>';
     }).join('');
+    var videoBadge = media.isVideo
+      ? '<span aria-hidden="true" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;">' +
+          '<span style="width:4rem;height:4rem;border-radius:9999px;background:rgba(24,24,22,0.72);border:1px solid rgba(255,255,255,0.28);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,0.28);">' +
+            '<svg width="24" height="24" viewBox="0 0 24 24" fill="#FAF8F4" style="margin-left:3px;"><path d="M8 5v14l11-7z"/></svg>' +
+          '</span>' +
+        '</span>'
+      : '';
 
     return (
       '<article class="space-y-5 group">' +
         '<a href="' + post.href + '" class="block">' +
           '<figure>' +
-            '<div class="editorial-photo-frame aspect-[3/2] w-full rounded-md overflow-hidden bg-surface-secondary">' +
+            '<div class="editorial-photo-frame aspect-[3/2] w-full rounded-md overflow-hidden bg-surface-secondary" style="position:relative;">' +
               '<img src="' + escapeHtml(media.src) + '" alt="' + escapeHtml(media.alt) + '" width="' + (media.width || 1440) + '" height="' + (media.height || 960) + '" style="object-position:' + escapeHtml(media.objectPosition || 'center') + '" loading="lazy" decoding="async" class="editorial-photo w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.015]">' +
+              videoBadge +
             '</div>' +
             '<figcaption class="mt-2.5 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs md:text-[13px] text-ink-muted">' +
               '<span>' + escapeHtml(media.caption) + '</span>' +
@@ -286,10 +324,11 @@
 
       var lead = posts.find(function (p) { return p.type === 'news' || p.type === 'report'; }) || posts[0];
       var rest = posts.filter(function (p) { return p.id !== lead.id; }).slice(0, 4);
+      var leadMedia = resolveFeatureMedia(lead, bannerMedia);
 
       if (featureEl) {
-        featureEl.innerHTML = renderLeadFeature(lead, bannerMedia);
-        bindMediaFallbacks(featureEl, bannerMedia);
+        featureEl.innerHTML = renderLeadFeature(lead, leadMedia);
+        bindMediaFallbacks(featureEl, leadMedia);
       }
       if (briefsEl) briefsEl.innerHTML = renderBriefs(rest);
     } catch (_) {

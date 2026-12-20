@@ -63,6 +63,54 @@ function isSafeImageUrl(url) {
   return /^(https?:\/\/|\/)/i.test(trimmed);
 }
 
+const YOUTUBE_ALLOWED_HOSTS = new Set([
+  'youtube.com',
+  'www.youtube.com',
+  'm.youtube.com',
+  'youtu.be',
+  'youtube-nocookie.com',
+  'www.youtube-nocookie.com'
+]);
+const YOUTUBE_VIDEO_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
+
+function extractYouTubeVideoIdFromUrl(rawUrl) {
+  const trimmed = String(rawUrl || '').replace(/[\u0000-\u001F\u007F]+/g, '').trim();
+  if (!trimmed) return null;
+  let parsed;
+  try {
+    parsed = new URL(trimmed);
+  } catch (_) {
+    return null;
+  }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+  const host = parsed.hostname.toLowerCase();
+  if (!YOUTUBE_ALLOWED_HOSTS.has(host)) return null;
+
+  let videoId = '';
+  const pathParts = parsed.pathname.split('/').filter(Boolean);
+  if (host === 'youtu.be') {
+    videoId = pathParts[0] || '';
+  } else if (pathParts[0] === 'embed' || pathParts[0] === 'shorts' || pathParts[0] === 'live' || pathParts[0] === 'v') {
+    videoId = pathParts[1] || '';
+  } else {
+    videoId = parsed.searchParams.get('v') || '';
+  }
+
+  return YOUTUBE_VIDEO_ID_RE.test(videoId) ? videoId : null;
+}
+
+function extractYouTubeVideoId(rawContent) {
+  const content = String(rawContent || '');
+  const iframeRegex = /<iframe\b[^>]*\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))/gi;
+  let match;
+  while ((match = iframeRegex.exec(content)) !== null) {
+    const candidate = match[1] || match[2] || match[3] || '';
+    const videoId = extractYouTubeVideoIdFromUrl(candidate);
+    if (videoId) return videoId;
+  }
+  return null;
+}
+
 function extractThumbnail(thumbnailUrl, rawContent) {
   if (isSafeImageUrl(thumbnailUrl)) {
     return String(thumbnailUrl).trim();
@@ -78,6 +126,11 @@ function extractThumbnail(thumbnailUrl, rawContent) {
   const mdImgMatch = content.match(/!\[[^\]]*\]\(\s*([^)\s]+)(?:\s+"[^"]*")?\s*\)/);
   if (mdImgMatch && isSafeImageUrl(mdImgMatch[1])) {
     return mdImgMatch[1].trim();
+  }
+
+  const videoId = extractYouTubeVideoId(content);
+  if (videoId) {
+    return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
   }
 
   return null;

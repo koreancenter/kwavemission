@@ -807,6 +807,16 @@ details.program-disclosure[open] .disclosure-chevron {
   transition: filter 0.25s ease, border-color 0.25s ease;
 }
 
+.editorial-prose iframe,
+.editorial-prose .editorial-prose-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 8px;
+  background-color: #000;
+}
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])) .editorial-prose img,
   :root:not([data-theme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])) .editorial-prose .editorial-prose-img {

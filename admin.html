@@ -295,6 +295,17 @@
                     <p id="postBodyImageStatus" class="text-[11px] font-medium text-emerald-700 hidden"></p>
                   </div>
 
+                  <!-- 본문 유튜브 영상 링크 삽입 -->
+                  <div class="space-y-1.5 pt-3 border-t border-[#E2DDD2]">
+                    <label for="postVideoUrl" class="block text-xs font-semibold text-[#45433E]">영상 링크 삽입 <span class="font-normal text-[#636058]">(YouTube)</span></label>
+                    <div class="flex items-center gap-1.5">
+                      <input type="url" id="postVideoUrl" placeholder="https://youtu.be/... 또는 YouTube 링크" class="admin-input h-8 px-2.5 text-xs flex-1 min-w-0">
+                      <button type="button" id="btnInsertPostVideo" class="admin-btn-secondary h-8 px-2.5 text-xs shrink-0 whitespace-nowrap">본문 삽입</button>
+                    </div>
+                    <p id="postVideoStatus" class="text-[11px] font-medium text-emerald-700 hidden"></p>
+                    <p class="text-[11px] text-[#636058] leading-snug">유튜브 공유 링크(youtu.be, watch, shorts, live)를 입력하면 본문에서 바로 재생됩니다.</p>
+                  </div>
+
                   <!-- 자동 정제 옵션 -->
                   <div class="pt-3 border-t border-[#E2DDD2]">
                     <label class="flex items-start gap-2 text-xs text-[#45433E] cursor-pointer select-none leading-snug">

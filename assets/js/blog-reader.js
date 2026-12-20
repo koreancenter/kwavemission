@@ -118,6 +118,56 @@
     return /^(https?:\/\/|\/)/i.test(trimmed);
   }
 
+  var YOUTUBE_ALLOWED_HOSTS = new Set([
+    'youtube.com',
+    'www.youtube.com',
+    'm.youtube.com',
+    'youtu.be',
+    'youtube-nocookie.com',
+    'www.youtube-nocookie.com'
+  ]);
+  var YOUTUBE_VIDEO_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
+  var YOUTUBE_IFRAME_ALLOW = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+
+  function parseYouTubeStartSeconds(raw) {
+    var val = String(raw || '').trim();
+    if (!val) return 0;
+    if (/^\d+$/.test(val)) return parseInt(val, 10);
+    var match = val.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/i);
+    if (!match) return 0;
+    return parseInt(match[1] || '0', 10) * 3600
+      + parseInt(match[2] || '0', 10) * 60
+      + parseInt(match[3] || '0', 10);
+  }
+
+  function extractYouTubeEmbedUrl(rawUrl) {
+    var trimmed = String(rawUrl || '').replace(/[\u0000-\u001F\u007F]+/g, '').trim();
+    if (!trimmed) return null;
+    var parsed;
+    try {
+      parsed = new URL(trimmed);
+    } catch (_) {
+      return null;
+    }
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+    var host = parsed.hostname.toLowerCase();
+    if (!YOUTUBE_ALLOWED_HOSTS.has(host)) return null;
+
+    var videoId = '';
+    var pathParts = parsed.pathname.split('/').filter(Boolean);
+    if (host === 'youtu.be') {
+      videoId = pathParts[0] || '';
+    } else if (pathParts[0] === 'embed' || pathParts[0] === 'shorts' || pathParts[0] === 'live' || pathParts[0] === 'v') {
+      videoId = pathParts[1] || '';
+    } else {
+      videoId = parsed.searchParams.get('v') || '';
+    }
+
+    if (!YOUTUBE_VIDEO_ID_RE.test(videoId)) return null;
+    var startSec = parseYouTubeStartSeconds(parsed.searchParams.get('t') || parsed.searchParams.get('start'));
+    return 'https://www.youtube-nocookie.com/embed/' + videoId + (startSec > 0 ? '?start=' + startSec : '');
+  }
+
   function hasBlockChild(el) {
     return Array.from(el.children || []).some(function (child) {
       return BLOCK_TAG_NAMES.has(child.tagName.toUpperCase());
@@ -142,6 +192,26 @@
         if (child.nodeType !== 1) return;
 
         var tag = child.tagName.toUpperCase();
+
+        // Allow only strictly validated YouTube embed iframes; drop all other iframes
+        if (tag === 'IFRAME') {
+          var embedSrc = extractYouTubeEmbedUrl(child.getAttribute('src') || '');
+          if (!embedSrc) {
+            child.remove();
+            return;
+          }
+          var safeTitle = (child.getAttribute('title') || 'YouTube 동영상 플레이어').trim() || 'YouTube 동영상 플레이어';
+          while (child.firstChild) child.firstChild.remove();
+          Array.from(child.attributes).forEach(function (attr) { child.removeAttribute(attr.name); });
+          child.setAttribute('src', embedSrc);
+          child.setAttribute('title', safeTitle);
+          child.setAttribute('loading', 'lazy');
+          child.setAttribute('allow', YOUTUBE_IFRAME_ALLOW);
+          child.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+          child.setAttribute('allowfullscreen', '');
+          child.setAttribute('class', 'editorial-prose-video');
+          return;
+        }
 
         // Completely drop dangerous elements and their subtrees
         if (DROP_ENTIRE_TAGS.has(tag)) {
