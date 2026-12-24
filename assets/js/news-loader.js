@@ -5,8 +5,8 @@
     src: '/assets/images/editorial/journal-placeholder.webp',
     width: 1440,
     height: 960,
-    alt: '현장의 시선으로 기록한 오늘의 인도네시아 풍경',
-    caption: '현장의 시선으로 차분히 기록하는 오늘의 인도네시아',
+    alt: '한국 언니는 왜 이 먼 발리의 시골 교회까지 왔을까',
+    caption: '한국 언니는 왜 이 먼 발리의 시골 교회까지 왔을까',
     credit: 'Photo by Gading Ihsan · Unsplash'
   };
 
